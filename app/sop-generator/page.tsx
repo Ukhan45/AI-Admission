@@ -5,6 +5,10 @@ import { incrementStat } from '@/lib/stats';
 import { auth } from '@/lib/firebase';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
+import AIDisclaimer, { DraftNotice } from '@/components/AIDisclaimer';
+import { parseAcademicScore } from '@/lib/academicScore';
+import { cleanLetterText } from '@/lib/cleanText';
+import { checkLetterInputs, formatProblems, problemsToFieldErrors } from '@/lib/inputQuality';
 import Link from 'next/link';
 
 type LetterType = 'sop' | 'lor_academic' | 'lor_professional' | 'motivation_letter' | 'visa_letter';
@@ -76,6 +80,10 @@ export default function SopGenerator() {
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [copied, setCopied] = useState(false);
+  // Checks returned by the server: figures the AI added by itself, and [placeholders] left to fill in
+  const [warnings, setWarnings] = useState<{ unsupportedNumbers: string[]; placeholders: number } | null>(null);
+  // Boxes whose text does not look real or relevant (highlighted in red)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // ── Saved profile: pre-fill once (only fields the user hasn't typed in) ──
   const { profile, displayName } = useAcademicProfile();
@@ -124,8 +132,16 @@ export default function SopGenerator() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const field = e.target.name;
+    setForm({ ...form, [field]: e.target.value });
     setError('');
+    // Editing a box clears its red highlight
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -146,10 +162,28 @@ export default function SopGenerator() {
       return;
     }
 
+    if (letterType !== 'visa_letter') {
+      const score = parseAcademicScore(form.cgpa);
+      if (!score.ok) {
+        setError(score.error);
+        return;
+      }
+    }
+
+    // Do not write a letter around text that is not made of real words
+    const problems = checkLetterInputs({ ...form } as Record<string, unknown>, letterType);
+    if (problems.length) {
+      setFieldErrors(problemsToFieldErrors(problems));
+      setError(formatProblems(problems));
+      return;
+    }
+    setFieldErrors({});
+
     setLoading(true);
     setError('');
     setSuccessMessage('');
     setResult('');
+    setWarnings(null);
 
     try {
       const user = auth.currentUser;
@@ -176,8 +210,10 @@ export default function SopGenerator() {
 
       if (!res.ok) {
         setError(data?.error || 'Failed to generate your document. Please try again.');
+        setFieldErrors(data?.fieldErrors ?? {});
       } else {
-        setResult(data.result);
+        setResult(cleanLetterText(String(data.result ?? '')));
+        setWarnings(data.warnings ?? null);
         setGeneratedTitle(data.title || currentCfg.label);
         setSuccessMessage(`${currentCfg.label} generated successfully!`);
         incrementStat('sopsGenerated');
@@ -229,7 +265,8 @@ export default function SopGenerator() {
   const handleDownloadDoc = () => {
     if (!result) return;
     const header = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + generatedTitle + '</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;margin:1in;} p{margin-bottom:12pt;}</style></head><body>';
-    const body = result.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br/>')}</p>`).join('');
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const body = result.split('\n\n').map(p => `<p>${esc(p).replace(/\n/g, '<br/>')}</p>`).join('');
     const footer = '</body></html>';
     const blob = new Blob([header + body + footer], { type: 'application/msword' });
     const url = URL.createObjectURL(blob);
@@ -244,6 +281,12 @@ export default function SopGenerator() {
   const inputCls = `w-full bg-white border border-gray-200 text-gray-800 placeholder-gray-400
     px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-[#2d9e7a] focus:ring-2
     focus:ring-[#2d9e7a]/15 transition mt-1`;
+
+  // Same style, but red when the text in that box did not look real
+  const fieldCls = (name: string) =>
+    fieldErrors[name]
+      ? inputCls.replace('border-gray-200', 'border-red-400').replace('bg-white', 'bg-red-50')
+      : inputCls;
 
   const labelCls = `block text-[11px] font-bold text-[#1a7a5e] uppercase tracking-wider`;
   const hintCls = `text-[11px] text-gray-400 mt-1 ml-0.5 leading-4`;
@@ -293,6 +336,7 @@ export default function SopGenerator() {
                   onClick={() => {
                     setLetterType(type);
                     setError('');
+                    setFieldErrors({});
                   }}
                   className={`text-left p-2.5 rounded-xl border text-xs font-bold transition flex flex-col items-start gap-1 ${
                     active
@@ -332,6 +376,7 @@ export default function SopGenerator() {
           </div>
         )}
 
+        <AIDisclaimer />
         <SavedProfileNotice show={fromProfile} />
 
         {/* ── Form Card ── */}
@@ -369,7 +414,7 @@ export default function SopGenerator() {
                     value={form.name}
                     onChange={handleChange}
                     placeholder="e.g. Aisha Khan"
-                    className={inputCls}
+                    className={fieldCls('name')}
                   />
                 </div>
 
@@ -382,7 +427,7 @@ export default function SopGenerator() {
                     value={form.university}
                     onChange={handleChange}
                     placeholder="e.g. Technical University of Munich (TUM)"
-                    className={inputCls}
+                    className={fieldCls('university')}
                   />
                 </div>
 
@@ -395,7 +440,7 @@ export default function SopGenerator() {
                     value={form.field}
                     onChange={handleChange}
                     placeholder="e.g. Data Engineering & Analytics"
-                    className={inputCls}
+                    className={fieldCls('field')}
                   />
                 </div>
 
@@ -408,7 +453,7 @@ export default function SopGenerator() {
                     value={form.degree}
                     onChange={handleChange}
                     placeholder="e.g. BS Computer Science"
-                    className={inputCls}
+                    className={fieldCls('degree')}
                   />
                 </div>
 
@@ -421,7 +466,7 @@ export default function SopGenerator() {
                     value={form.cgpa}
                     onChange={handleChange}
                     placeholder="e.g. 3.75 / 4.0 or 85%"
-                    className={inputCls}
+                    className={fieldCls('cgpa')}
                   />
                 </div>
 
@@ -435,7 +480,7 @@ export default function SopGenerator() {
                       value={form.destinationCountry}
                       onChange={handleChange}
                       placeholder="e.g. Germany"
-                      className={inputCls}
+                      className={fieldCls('destinationCountry')}
                     />
                   </div>
                 )}
@@ -458,7 +503,7 @@ export default function SopGenerator() {
                       value={form.recommenderName}
                       onChange={handleChange}
                       placeholder={letterType === 'lor_academic' ? 'e.g. Prof. Dr. Robert Davies' : 'e.g. Sarah Jenkins'}
-                      className={inputCls}
+                      className={fieldCls('recommenderName')}
                     />
                   </div>
 
@@ -475,7 +520,7 @@ export default function SopGenerator() {
                           ? 'e.g. Professor & Head of Computer Science'
                           : 'e.g. VP of Software Engineering'
                       }
-                      className={inputCls}
+                      className={fieldCls('recommenderTitle')}
                     />
                   </div>
 
@@ -488,7 +533,7 @@ export default function SopGenerator() {
                       value={form.institutionOrCompany}
                       onChange={handleChange}
                       placeholder={letterType === 'lor_academic' ? 'e.g. School of Computing' : 'e.g. FinTech Solutions Ltd'}
-                      className={inputCls}
+                      className={fieldCls('institutionOrCompany')}
                     />
                   </div>
 
@@ -499,7 +544,7 @@ export default function SopGenerator() {
                       value={form.relationship}
                       onChange={handleChange}
                       placeholder="e.g. Supervised the candidate's senior research thesis for 2 years"
-                      className={inputCls}
+                      className={fieldCls('relationship')}
                     />
                   </div>
                 </div>
@@ -518,7 +563,7 @@ export default function SopGenerator() {
                       value={form.homeCountry}
                       onChange={handleChange}
                       placeholder="e.g. Lahore, Pakistan"
-                      className={inputCls}
+                      className={fieldCls('homeCountry')}
                     />
                   </div>
 
@@ -529,7 +574,7 @@ export default function SopGenerator() {
                       value={form.fundingSource}
                       onChange={handleChange}
                       placeholder="e.g. Fintiba Blocked Account of €11,904 + family savings"
-                      className={inputCls}
+                      className={fieldCls('fundingSource')}
                     />
                   </div>
 
@@ -541,7 +586,7 @@ export default function SopGenerator() {
                       onChange={handleChange}
                       rows={3}
                       placeholder="e.g. Established family assets, strong industry demand in home country tech sector, commitment to join a leading regional firm as a Senior Security Engineer upon graduation."
-                      className={`${inputCls} resize-none`}
+                      className={`${fieldCls('homeCountryTies')} resize-none`}
                     />
                     <p className={hintCls}>Embassies require solid proof of intent to return home after studies</p>
                   </div>
@@ -571,7 +616,7 @@ export default function SopGenerator() {
                     onChange={handleChange}
                     rows={4}
                     placeholder="e.g. Designed a distributed consensus prototype using Raft, reducing replication latency by 25%. Published results in university undergraduate symposium."
-                    className={`${inputCls} resize-none`}
+                    className={`${fieldCls('achievements')} resize-none`}
                   />
                   <p className={hintCls}>Mention specific tools, methodologies, and quantitative results</p>
                 </div>
@@ -588,7 +633,7 @@ export default function SopGenerator() {
                     onChange={handleChange}
                     rows={4}
                     placeholder="e.g. 6-month software engineering internship. Worked with backend microservices in Go and implemented automated CI/CD pipelines with Docker."
-                    className={`${inputCls} resize-none`}
+                    className={`${fieldCls('experience')} resize-none`}
                   />
                   <p className={hintCls}>Mention real responsibilities and team problem solving</p>
                 </div>
@@ -608,7 +653,7 @@ export default function SopGenerator() {
                       onChange={handleChange}
                       rows={3}
                       placeholder="e.g. Lead architecture of cloud security systems at a top technology firm; long-term establish a specialized cybersecurity consultancy."
-                      className={`${inputCls} resize-none`}
+                      className={`${fieldCls('goals')} resize-none`}
                     />
                   </div>
 
@@ -620,7 +665,7 @@ export default function SopGenerator() {
                       onChange={handleChange}
                       rows={3}
                       placeholder="e.g. High-performance distributed systems, formal verification, and memory safety."
-                      className={`${inputCls} resize-none`}
+                      className={`${fieldCls('researchInterest')} resize-none`}
                     />
                   </div>
                 </div>
@@ -638,7 +683,7 @@ export default function SopGenerator() {
                     onChange={handleChange}
                     rows={3}
                     placeholder="e.g. The program's core focus on distributed algorithms matches my project background. I am eager to join the Chair of Distributed Systems led by Prof. [Name] and leverage the institute's industry ties with [Company/Hub]."
-                    className={`${inputCls} resize-none`}
+                    className={`${fieldCls('whyUniversity')} resize-none`}
                   />
                   <p className={hintCls}>
                     Naming a specific professor, institute, lab, or curricular module dramatically increases admission success.
@@ -649,7 +694,7 @@ export default function SopGenerator() {
 
             {/* ── Error ── */}
             {error && (
-              <div className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3">
+              <div role="alert" className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3 whitespace-pre-line">
                 <span className="shrink-0">⚠️</span> {error}
               </div>
             )}
@@ -718,6 +763,23 @@ export default function SopGenerator() {
             </div>
 
             <div className="p-4 sm:p-6">
+              <DraftNotice />
+
+              {warnings && warnings.unsupportedNumbers.length > 0 && (
+                <div role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-800 font-semibold">
+                  ⚠️ Please check these figures: <b>{warnings.unsupportedNumbers.join(', ')}</b>. They were
+                  not in the details you gave us, so the AI may have added them. Remove or correct
+                  anything that is not true before you use this draft.
+                </div>
+              )}
+
+              {warnings && warnings.placeholders > 0 && (
+                <div className="mb-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-relaxed text-blue-800 font-semibold">
+                  ✏️ This draft has {warnings.placeholders} [bracketed] part{warnings.placeholders === 1 ? '' : 's'}
+                  for details we do not know. Replace each one with your own real information.
+                </div>
+              )}
+
               <div className="bg-[#f9f9f7] border border-gray-100 rounded-xl p-4 sm:p-6 shadow-inner">
                 <p className="text-gray-800 text-sm leading-8 whitespace-pre-wrap font-sans">
                   {result}
@@ -728,11 +790,12 @@ export default function SopGenerator() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className={`text-xs font-bold ${wordCountColor}`}>
                     {wordCount} words
-                    {wordCount >= minW && wordCount <= maxW && ' ✓ ideal document length'}
-                    {wordCount > 0 && (wordCount < minW || wordCount > maxW) && ' (comprehensive draft)'}
+                    {wordCount >= minW && wordCount <= maxW && ' ✓ typical document length'}
+                    {wordCount > 0 && wordCount < minW && ' (short draft: add more details about yourself for a fuller letter)'}
+                    {wordCount > maxW && ' (long draft: consider shortening it)'}
                   </span>
                   <p className="text-xs text-gray-400">
-                    Always review and add any specific faculty or laboratory names before formal submission.
+                    Always review the draft, personalize it, and add specific faculty or laboratory names before you submit.
                   </p>
                 </div>
               </div>

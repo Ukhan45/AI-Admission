@@ -5,6 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import Link from 'next/link';
+import { cleanLetterText } from '@/lib/cleanText';
 
 type Generation = {
   id: string;
@@ -56,7 +57,7 @@ export default function SopHistory() {
           title: d.title,
           university: d.university || 'General Document',
           field: d.field,
-          content: d.content || '',
+          content: cleanLetterText(d.content || ''),
           createdAt: d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt || Date.now()),
         });
       });
@@ -95,7 +96,8 @@ export default function SopHistory() {
     if (!selected) return;
     const title = selected.title || `${selected.type.toUpperCase()} - ${selected.university}`;
     const header = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + title + '</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;margin:1in;} p{margin-bottom:12pt;}</style></head><body>';
-    const body = selected.content.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br/>')}</p>`).join('');
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const body = selected.content.split('\n\n').map(p => `<p>${esc(p).replace(/\n/g, '<br/>')}</p>`).join('');
     const footer = '</body></html>';
     const blob = new Blob([header + body + footer], { type: 'application/msword' });
     const url = URL.createObjectURL(blob);

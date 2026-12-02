@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { incrementStat } from '@/lib/stats';
 import { auth } from '@/lib/firebase';
+import MarkdownMessage from '@/components/MarkdownMessage';
+import AIDisclaimer from '@/components/AIDisclaimer';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -170,6 +172,8 @@ export default function Chatbot() {
           ))}
         </div>
 
+        <AIDisclaimer context="chat" />
+
         {/* ── CHAT CONTAINER ── */}
         <div className="bg-white rounded-[24px] sm:rounded-[32px] border border-[#e5eee9] shadow-sm overflow-hidden">
 
@@ -189,13 +193,13 @@ export default function Chatbot() {
 
             {messages.map((msg, i) => (
               <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] sm:max-w-[80%] ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
-                  <div className={`px-4 sm:px-5 py-3 sm:py-4 rounded-3xl text-sm leading-relaxed shadow-sm whitespace-pre-wrap ${
+                <div className={`min-w-0 max-w-[85%] sm:max-w-[80%] ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
+                  <div className={`px-4 sm:px-5 py-3 sm:py-4 rounded-3xl text-sm leading-relaxed shadow-sm min-w-0 ${msg.role === 'user' ? 'whitespace-pre-wrap' : ''} ${
                     msg.role === 'user'
                       ? 'bg-gradient-to-r from-[#0c8f6f] to-[#28b487] text-white rounded-br-md'
                       : 'bg-white border border-[#e5eee9] text-[#063b36] rounded-bl-md'
                   }`}>
-                    {msg.content}
+                    {msg.role === 'user' ? msg.content : <MarkdownMessage content={msg.content} />}
                   </div>
                   <span className="text-[11px] text-gray-400 mt-1 px-2">{formatTime(msg.timestamp)}</span>
                 </div>
