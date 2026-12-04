@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, collection, query, where, orderBy, getDocs } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { getStats, type Stats } from '@/lib/stats';
+import { type Stats } from '@/lib/stats';
+import { statsFromUserDoc, lastSignInIso } from '@/lib/accountStats';
 import AcademicProfileCard from '@/components/AcademicProfileCard';
 
 
@@ -114,30 +115,32 @@ export default function ProfilePage() {
     link.rel = 'stylesheet';
     link.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
     document.head.appendChild(link);
-    setStats(getStats());
+    // Numbers come from the signed-in account itself (not from the browser)
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) { setEmail(user.email ?? null); loadProfile(user.uid); }
+      if (user) { setEmail(user.email ?? null); loadProfile(user.uid, lastSignInIso(user)); }
       else setLoading(false);
     });
     return () => unsub();
   }, []);
 
-  const loadProfile = async (userId: string) => {
+  const loadProfile = async (userId: string, lastActive: string) => {
     try {
       const userDoc = await getDoc(doc(db, 'users', userId));
       if (userDoc.exists()) {
         const d = userDoc.data();
         setProfile({ sop_used: d.sop_used ?? 0, analyzer_used: d.analyzer_used ?? 0, chat_used: d.chat_used ?? 0 });
+        setStats(statsFromUserDoc(d, lastActive));
       }
-      const q = query(collection(db, 'generations'), where('user_id', '==', userId), orderBy('createdAt', 'desc'));
-      const snap = await getDocs(q);
-      const gens: Generation[] = [];
-      snap.forEach((doc) => {
-        if (gens.length < 5) {
-          const d = doc.data();
-          gens.push({ id: doc.id, type: d.type, university: d.university || null, created_at: d.createdAt?.toDate?.()?.toISOString() || new Date().toISOString() });
-        }
+      // No orderBy: it would need a Firestore composite index and fail without one.
+      // We sort in the browser instead.
+      const snap = await getDocs(query(collection(db, 'generations'), where('user_id', '==', userId)));
+      const all = snap.docs.map((g) => {
+        const d = g.data();
+        const when: Date | undefined = d.createdAt?.toDate?.();
+        return { id: g.id, type: d.type, university: d.university || null, time: when?.getTime() ?? 0, created_at: (when ?? new Date()).toISOString() };
       });
+      all.sort((a, b) => b.time - a.time);
+      const gens: Generation[] = all.slice(0, 5).map(({ id, type, university, created_at }) => ({ id, type, university, created_at }));
       setRecent(gens);
     } catch { setError('Unable to load profile. Please refresh.'); }
     finally  { setLoading(false); }
@@ -229,7 +232,7 @@ export default function ProfilePage() {
                   <div className="info-grid" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
                     {[
                       { label: 'Access', value: 'Free — Unlimited', sub: 'All tools are available at no cost.' },
-                      { label: 'Last Active',  value: lastActive, sub: 'Based on tool usage.' },
+                      { label: 'Last Active',  value: lastActive, sub: 'Based on your last sign-in.' },
                     ].map(({ label, value, sub }) => (
                       <div key={label} style={{ background: T.tealLight, border: `1.5px solid #C0EDDE`, borderRadius: 14, padding: 16 }}>
                         <p style={{ fontSize: 10, fontWeight: 800, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 6px' }}>{label}</p>

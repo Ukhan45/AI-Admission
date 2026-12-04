@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { incrementStat } from '@/lib/stats';
+import { countUniversitySearch } from '@/lib/accountStats';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
 
@@ -126,7 +126,7 @@ export default function Universities() {
       const data = await res.json();
       setResults(data.universities || []);
       setSearched(true);
-      incrementStat('universitiesSearched');
+      countUniversitySearch();
 
       // Remember these details so the user never has to re-enter them
       rememberProfile({

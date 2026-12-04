@@ -3,10 +3,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, collection, query, where, orderBy, getDocs } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import { getStats, type Stats } from '@/lib/stats';
+import { type Stats } from '@/lib/stats';
+import { statsFromUserDoc, lastSignInIso } from '@/lib/accountStats';
 import OnboardingTour from '@/components/OnboardingTour';
 
 const quickActions = [
@@ -38,7 +40,7 @@ function formatLastActive(iso: string) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-type Profile = { sop_used: number; analyzer_used: number; chat_used: number; };
+type Profile = { sop_used: number; analyzer_used: number; chat_used: number; consultantNotes?: string; };
 type Generation = { id: string; type: string; university: string; created_at: string };
 
 function RadialProgress({ score }: { score: number }) {
@@ -95,6 +97,7 @@ function CardHeader({ label, title, right }: { label: string; title: string; rig
 
 
 export default function Dashboard() {
+  const router = useRouter();
   const [stats, setStats] = useState<Stats>({ sopsGenerated: 0, universitiesSearched: 0, profilesAnalyzed: 0, chatMessages: 0, lastActive: '' });
   const [profile, setProfile] = useState<Profile | null>(null);
   const [recentGenerations, setRecentGenerations] = useState<Generation[]>([]);
@@ -104,22 +107,33 @@ export default function Dashboard() {
     link.rel = 'stylesheet';
     link.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
     document.head.appendChild(link);
-    setStats(getStats());
-    const unsub = onAuthStateChanged(auth, (user) => { if (user) loadFirestoreData(user.uid); });
+    // Numbers come from the signed-in account itself (not from the browser)
+    const unsub = onAuthStateChanged(auth, (user) => { if (user) loadFirestoreData(user.uid, lastSignInIso(user)); });
     return () => unsub();
   }, []);
 
-  const loadFirestoreData = async (userId: string) => {
+  const loadFirestoreData = async (userId: string, lastActive: string) => {
     try {
       const userDoc = await getDoc(doc(db, 'users', userId));
       if (userDoc.exists()) {
         const d = userDoc.data();
-        setProfile({ sop_used: d.sop_used ?? 0, analyzer_used: d.analyzer_used ?? 0, chat_used: d.chat_used ?? 0 });
+        if (d.role === 'consultant') {
+          router.push('/consultant');
+          return;
+        }
+        setProfile({ sop_used: d.sop_used ?? 0, analyzer_used: d.analyzer_used ?? 0, chat_used: d.chat_used ?? 0, consultantNotes: d.consultantNotes });
+        setStats(statsFromUserDoc(d, lastActive));
       }
-      const q = query(collection(db, 'generations'), where('user_id', '==', userId), orderBy('createdAt', 'desc'));
-      const snap = await getDocs(q);
-      const gens: Generation[] = [];
-      snap.forEach((d) => { if (gens.length < 5) { const x = d.data(); gens.push({ id: d.id, type: x.type, university: x.university, created_at: x.createdAt?.toDate?.()?.toISOString() || new Date().toISOString() }); } });
+      // No orderBy: it would need a Firestore composite index and fail without one.
+      // We sort in the browser instead.
+      const snap = await getDocs(query(collection(db, 'generations'), where('user_id', '==', userId)));
+      const all = snap.docs.map((d) => {
+        const x = d.data();
+        const when: Date | undefined = x.createdAt?.toDate?.();
+        return { id: d.id, type: x.type, university: x.university, time: when?.getTime() ?? 0, created_at: (when ?? new Date()).toISOString() };
+      });
+      all.sort((a, b) => b.time - a.time);
+      const gens: Generation[] = all.slice(0, 5).map(({ id, type, university, created_at }) => ({ id, type, university, created_at }));
       setRecentGenerations(gens);
     } catch (e) { console.error(e); }
   };
@@ -248,6 +262,20 @@ export default function Dashboard() {
               </div>
             </div>
           </Card>
+
+          {/* ── CONSULTANT FEEDBACK ── */}
+          {profile?.consultantNotes && (
+            <Card>
+              <CardHeader label="From your Consultant" title="Consultant Feedback" right={<span className="text-xl">💬</span>} />
+              <div style={{ padding: 24 }}>
+                <div style={{ padding: 16, background: '#FFF9EC', border: '1px solid #FDE9A2', borderRadius: 12 }}>
+                  <p style={{ color: '#854F0B', fontSize: 14, fontWeight: 600, whiteSpace: 'pre-wrap', margin: 0 }}>
+                    {profile.consultantNotes}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          )}
 
           {/* ── ACTIVITY + RECENT GENERATIONS ── */}
           {/* Stacks to single column on mobile */}
