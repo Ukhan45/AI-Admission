@@ -203,7 +203,7 @@ SCHEMA:
     try {
       parsed = JSON.parse(cleaned);
     } catch (parseErr) {
-      console.error('Failed to parse analyzer response:', raw, parseErr);
+      console.error('Failed to parse analyzer response:', parseErr instanceof Error ? parseErr.message : 'parse error', '(output length', raw.length, ')');
       return Response.json({ error: 'Failed to parse admission analysis. Please retry.' }, { status: 500 });
     }
 

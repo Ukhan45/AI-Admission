@@ -114,7 +114,7 @@ Return ONLY a valid JSON array in this exact schema, with no markdown code block
       const parsed = JSON.parse(cleaned);
       universities = Array.isArray(parsed) ? parsed : [];
     } catch (parseErr) {
-      console.error('Failed to parse universities JSON:', raw, parseErr);
+      console.error('Failed to parse universities JSON:', parseErr instanceof Error ? parseErr.message : 'parse error', '(output length', raw.length, ')');
       return Response.json({ error: 'Failed to parse university recommendations. Please retry.' }, { status: 500 });
     }
 

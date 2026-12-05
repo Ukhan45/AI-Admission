@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { countUniversitySearch } from '@/lib/accountStats';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
+import AIDisclaimer from '@/components/AIDisclaimer';
 
 interface University {
   name: string;
@@ -23,7 +24,7 @@ const SORT_OPTIONS    = [
   { label: 'Default',             value: 'default'      },
   { label: 'Tuition: Low → High', value: 'tuition_asc'  },
   { label: 'Tuition: High → Low', value: 'tuition_desc' },
-  { label: 'Best Chance First',   value: 'chance'        },
+  { label: 'Best Fit First (AI estimate)', value: 'chance' },
   { label: 'Country A → Z',       value: 'country'       },
 ];
 
@@ -183,6 +184,7 @@ export default function Universities() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
 
+        <AIDisclaimer context="results" />
         <SavedProfileNotice show={fromProfile} />
 
         {/* ── Filter card ── */}
@@ -273,7 +275,7 @@ export default function Universities() {
                 className={inputCls}
                 inputMode="decimal"
               />
-              <p className={hintCls}>Helps estimate admission chance</p>
+              <p className={hintCls}>Used for an AI estimate of fit, not a prediction</p>
             </div>
 
             {/* Intake */}
@@ -379,17 +381,17 @@ export default function Universities() {
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {highCount > 0 && (
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      {highCount} High
+                      {highCount} High fit
                     </span>
                   )}
                   {medCount > 0 && (
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                      {medCount} Medium
+                      {medCount} Medium fit
                     </span>
                   )}
                   {lowCount > 0 && (
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">
-                      {lowCount} Low
+                      {lowCount} Low fit
                     </span>
                   )}
                 </div>
@@ -430,7 +432,7 @@ export default function Universities() {
                             className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${cfg.badge}`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot} shrink-0`} />
-                            {uni.admissionChance} Chance
+                            {uni.admissionChance} fit (AI estimate)
                           </span>
                         </div>
                         <p className="text-sm text-gray-400">📍 {uni.city}, {uni.country}</p>

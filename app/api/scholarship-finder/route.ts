@@ -153,7 +153,7 @@ Return ONLY a valid JSON array matching this exact schema:
       const parsed = JSON.parse(cleaned);
       scholarships = Array.isArray(parsed) ? parsed : [];
     } catch (parseErr) {
-      console.error('Failed to parse scholarships JSON:', raw, parseErr);
+      console.error('Failed to parse scholarships JSON:', parseErr instanceof Error ? parseErr.message : 'parse error', '(output length', raw.length, ')');
       return Response.json({ scholarships: [] });
     }
 

@@ -193,7 +193,7 @@ export async function POST(req: Request) {
       .trim();
     const match = raw.match(/\{[\s\S]*\}/);
     if (!match) {
-      console.error('Document analyze: no JSON in model output:', raw.slice(0, 500));
+      console.error('Document analyze: model output had no JSON (length', raw.length, ')');
       return Response.json({ error: 'The document could not be interpreted. Please try again.' }, { status: 502 });
     }
 
@@ -201,7 +201,7 @@ export async function POST(req: Request) {
     try {
       parsed = JSON.parse(match[0]);
     } catch (e) {
-      console.error('Document analyze: bad JSON:', raw.slice(0, 500), e);
+      console.error('Document analyze: model output was not valid JSON:', e instanceof Error ? e.message : 'parse error');
       return Response.json({ error: 'The document could not be interpreted. Please try again.' }, { status: 502 });
     }
 

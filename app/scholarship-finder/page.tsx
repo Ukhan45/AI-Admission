@@ -5,6 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAcademicProfile, rememberProfile } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
+import AIDisclaimer from '@/components/AIDisclaimer';
 import Link from 'next/link';
 
 interface Scholarship {
@@ -204,6 +205,7 @@ export default function ScholarshipFinder() {
 
       <div className="max-w-5xl mx-auto px-6 py-6">
 
+        <AIDisclaimer context="results" />
         <SavedProfileNotice show={fromProfile} />
 
         {/* Form card */}

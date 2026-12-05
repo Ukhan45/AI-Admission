@@ -8,6 +8,7 @@ import { auth, db } from '@/lib/firebase';
 import { type Stats } from '@/lib/stats';
 import { statsFromUserDoc, lastSignInIso } from '@/lib/accountStats';
 import AcademicProfileCard from '@/components/AcademicProfileCard';
+import PrivacyDataCard from '@/components/PrivacyDataCard';
 
 
 type ProfileRecord = { sop_used: number; analyzer_used: number; chat_used: number };
@@ -265,6 +266,9 @@ export default function ProfilePage() {
 
             {/* ── Saved academic & work profile (used by every tool) ── */}
             <AcademicProfileCard />
+
+            {/* ── Privacy & your data: download or delete your data ── */}
+            <PrivacyDataCard />
 
             {/* ── ROW 2: Usage + Recent Activity ── */}
             {/* Stacks on mobile, side-by-side on sm+ */}

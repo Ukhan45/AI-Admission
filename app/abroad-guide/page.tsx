@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -23,6 +22,98 @@ interface Phase {
   steps: Step[];
 }
 
+type SourceLink = [label: string, url: string];
+
+const LAST_REVIEWED = 'November 2026';
+
+// Small link chips used inside tables
+function SourceChips({ links }: { links: SourceLink[] }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {links.map(([label, url]) => (
+        <a
+          key={url}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[11px] font-semibold text-[#1a6b45] hover:border-[#1a6b45] transition"
+        >
+          {label} ↗
+        </a>
+      ))}
+    </div>
+  );
+}
+
+// ── Country overview (general picture only; official sources are linked) ────
+const COUNTRIES: { country: string; tuition: string; work: string; links: SourceLink[] }[] = [
+  {
+    country: 'Germany',
+    tuition:
+      'Many public universities charge no tuition, but not all. Some states, such as Baden-Württemberg, charge non-EU students (€1,500 per semester there). Semester fees and living costs still apply.',
+    work: 'A residence permit of up to 18 months to look for work after graduation is possible. Conditions apply.',
+    links: [
+      ['DAAD costs', 'https://www.daad.de/en/study-and-research-in-germany/plan-your-studies/costs-of-education-and-living/'],
+      ['Visa info', 'https://www.auswaertiges-amt.de/en/visa-service'],
+    ],
+  },
+  {
+    country: 'UK',
+    tuition: 'Set by each university. International fees are usually higher than for UK students. Check the course page.',
+    work: 'The Graduate visa is currently 2 years (3 for PhD). For applications from 1 January 2027 it is due to be 18 months for bachelor’s and master’s graduates. These rules are changing, so check GOV.UK.',
+    links: [
+      ['Student visa', 'https://www.gov.uk/student-visa'],
+      ['Graduate visa', 'https://www.gov.uk/graduate-visa'],
+    ],
+  },
+  {
+    country: 'Canada',
+    tuition: 'Set by each institution. Check the program page.',
+    work: 'A post-graduation work permit may be possible. Its length depends on your program length (up to 3 years), and there are language and eligibility requirements.',
+    links: [
+      ['Study permit', 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada.html'],
+      ['Work after study', 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/eligibility.html'],
+    ],
+  },
+  {
+    country: 'Romania',
+    tuition: 'Set by each university. Many programs are taught in English. Check the program page.',
+    work: 'Check the official immigration and study sources.',
+    links: [
+      ['Study portal', 'https://www.studyinromania.gov.ro'],
+      ['E-visa', 'https://evisa.mae.ro'],
+    ],
+  },
+  {
+    country: 'Hungary',
+    tuition: 'Set by each university. The Stipendium Hungaricum scholarship programme exists for eligible countries.',
+    work: 'Check the official immigration and study sources.',
+    links: [['Stipendium Hungaricum', 'https://stipendiumhungaricum.hu']],
+  },
+  {
+    country: 'Türkiye',
+    tuition: 'Set by each university. The Türkiye Scholarships programme exists for international students.',
+    work: 'Check the official immigration and study sources.',
+    links: [['Türkiye Scholarships', 'https://www.turkiyeburslari.gov.tr']],
+  },
+  {
+    country: 'China',
+    tuition: 'Set by each university. CSC scholarships exist for eligible students.',
+    work: 'Check the official immigration and study sources.',
+    links: [['CSC / Campus China', 'https://www.campuschina.org']],
+  },
+];
+
+const SCHOLARSHIPS: { name: string; country: string; link: SourceLink }[] = [
+  { name: 'HEC overseas scholarships', country: 'Various', link: ['HEC', 'https://www.hec.gov.pk/english/scholarshipsgrants'] },
+  { name: 'Fulbright (USEFP)', country: 'USA', link: ['USEFP', 'https://www.usefp.org'] },
+  { name: 'Erasmus Mundus / Erasmus+', country: 'EU', link: ['Erasmus+', 'https://erasmus-plus.ec.europa.eu'] },
+  { name: 'DAAD', country: 'Germany', link: ['DAAD', 'https://www.daad.de/en'] },
+  { name: 'CSC China Scholarship', country: 'China', link: ['Campus China', 'https://www.campuschina.org'] },
+  { name: 'Stipendium Hungaricum', country: 'Hungary', link: ['Official site', 'https://stipendiumhungaricum.hu'] },
+  { name: 'Türkiye Scholarships', country: 'Türkiye', link: ['Official site', 'https://www.turkiyeburslari.gov.tr'] },
+];
+
 // ── Data ─────────────────────────────────────────────────────────────────────
 const PHASES: Phase[] = [
   {
@@ -38,9 +129,9 @@ const PHASES: Phase[] = [
         body: (
           <div className="space-y-2 mt-2">
             {[
-              ["Bachelor's", "Completed A-Levels or FSc. This is a 3–4 year undergraduate degree."],
-              ["Master's", "Already have a bachelor's degree. Most common path for Pakistani graduates going abroad."],
-              ["PhD", "Have a Master's and want to do original research. Usually comes with a university stipend."],
+              ["Bachelor's", 'Usually after A-Levels, FSc or an equivalent qualification. Typically a 3–4 year undergraduate degree.'],
+              ["Master's", "Usually after a bachelor's degree. Check that your degree subject and length meet the program's entry rules."],
+              ['PhD', 'Usually after a Master’s degree (some programs accept strong bachelor’s graduates). Often research-based. Funding varies: some positions are paid and others are not.'],
             ].map(([label, desc]) => (
               <div key={label} className="flex gap-3 bg-[#f5f5f0] rounded-lg px-3 py-2">
                 <span className="font-bold text-[#1a6b45] text-sm w-24 shrink-0">{label}</span>
@@ -53,53 +144,55 @@ const PHASES: Phase[] = [
       {
         icon: '🎯',
         title: 'Choose your field — be specific',
-        body: <p className="text-sm text-gray-600 mt-1">Vague field choices lead to bad program matches and weak applications. <span className="text-red-600 font-medium">"I want to study technology"</span> is not a program. <span className="text-[#1a6b45] font-medium">"MS Cyber Security"</span> or <span className="text-[#1a6b45] font-medium">"MSc Data Science with machine learning focus"</span> — this is the level of specificity you need before you open a single university website.</p>,
+        body: (
+          <p className="text-sm text-gray-600 mt-1">
+            Vague field choices lead to poor program matches and weak applications.{' '}
+            <span className="text-red-600 font-medium">“I want to study technology”</span> is not a program.{' '}
+            <span className="text-[#1a6b45] font-medium">“MS Cyber Security”</span> or{' '}
+            <span className="text-[#1a6b45] font-medium">“MSc Data Science with a machine learning focus”</span> is the
+            level of detail you need before you open a university website.
+          </p>
+        ),
       },
       {
         icon: '🗺️',
         title: 'Choose your target country',
         body: (
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
+            <table className="w-full min-w-[34rem] text-xs border-collapse">
               <thead>
                 <tr className="bg-[#1a6b45] text-white">
-                  {['Country','Tuition','Language','Visa','Post-Study Work'].map(h => (
+                  {['Country', 'Tuition (general picture)', 'Post-study work (general)', 'Official sources'].map((h) => (
                     <th key={h} className="px-2 py-2 text-left font-semibold">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {[
-                  ['Germany','Free (public)','German / some English','Moderate','18 months'],
-                  ['UK','£15–25k/yr','English only','High for Pakistanis','2 years'],
-                  ['Romania','€2–5k/yr','English programs','Low–Moderate','Limited'],
-                  ['Canada','$15–35k/yr','English / French','High','3 years (PGWP)'],
-                  ['China','Free (CSC scholarship)','Chinese / some English','Low','Limited'],
-                  ['Hungary','€3–7k/yr','English programs','Low–Moderate','Limited'],
-                  ['Turkey','Very low / Free','Turkish / some English','Low','Limited'],
-                ].map((row, i) => (
-                  <tr key={row[0]} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f7]'}>
-                    {row.map((cell, j) => (
-                      <td key={j} className={`px-2 py-2 border border-gray-100 ${j === 0 ? 'font-medium text-gray-800' : 'text-gray-600'}`}>{cell}</td>
-                    ))}
+                {COUNTRIES.map((row, i) => (
+                  <tr key={row.country} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f7]'}>
+                    <td className="px-2 py-2 border border-gray-100 font-medium text-gray-800 align-top">{row.country}</td>
+                    <td className="px-2 py-2 border border-gray-100 text-gray-600 align-top">{row.tuition}</td>
+                    <td className="px-2 py-2 border border-gray-100 text-gray-600 align-top">{row.work}</td>
+                    <td className="px-2 py-2 border border-gray-100 align-top"><SourceChips links={row.links} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ),
-        warn: 'Do not choose a country because YouTube made it sound easy. Check the Pakistani visa rejection rate for that embassy before committing.',
+        info: `This is a general overview, last reviewed ${LAST_REVIEWED}. Fees and rules change, and they depend on your program, nationality and personal situation. Confirm everything on the official sources in the last column.`,
+        warn: 'Do not choose a country only because a video or an agent made it sound easy. Compare costs, language requirements, funding options and visa rules on the official sources for each country.',
       },
       {
         icon: '🔍',
-        title: 'Shortlist 5–8 universities',
+        title: 'Shortlist universities',
         body: (
           <ul className="mt-2 space-y-1.5">
             {[
-              ['Mastersportal.eu', 'Best for finding Master\'s programs across all of Europe'],
-              ['UCAS.com', 'UK universities only'],
-              ['University websites directly', 'Always read the specific program page, not just the homepage'],
-              ['hec.gov.pk', 'ALWAYS check HEC recognized list before applying anywhere'],
+              ['University websites', 'Read the specific program page, not just the homepage. It lists the real entry requirements.'],
+              ['Mastersportal.eu', 'A search tool for Master’s programs in Europe (third-party site)'],
+              ['UCAS.com', 'The official application service for UK undergraduate programs'],
+              ['HEC (hec.gov.pk)', 'If you plan to use a foreign degree in Pakistan later, check HEC’s current rules for recognising foreign degrees'],
             ].map(([tool, desc]) => (
               <li key={tool} className="flex gap-2 text-sm text-gray-600">
                 <span className="text-[#1a6b45] mt-0.5">·</span>
@@ -108,31 +201,36 @@ const PHASES: Phase[] = [
             ))}
           </ul>
         ),
-        warn: 'ALWAYS verify the university is on the HEC recognized list at hec.gov.pk before you apply. A degree from an unrecognized university is useless for government jobs or further study in Pakistan.',
+        warn: 'Check that each university is officially recognised in its own country. If you plan to return and use the degree in Pakistan, also check HEC’s recognition and equivalence requirements for foreign degrees before you commit.',
       },
     ],
   },
   {
     number: '2',
     title: 'Language & Entrance Tests',
-    subtitle: 'Months 3–6 · Most students underestimate this phase',
+    subtitle: 'Months 3–6 · Check what each program requires',
     color: '#3a3a9e',
     bg: '#eeeefb',
     steps: [
       {
         icon: '🗣️',
-        title: 'IELTS or TOEFL — non-negotiable',
+        title: 'English-language proof — check what your program accepts',
         body: (
           <div className="mt-2 space-y-2">
-            <p className="text-sm text-gray-600">Every English-medium university requires a standardised language test. Your bachelor's degree being in English does NOT exempt you. Universities will reject your application without a valid score.</p>
+            <p className="text-sm text-gray-600">
+              IELTS or another English-language test may be required depending on the university and program. Some
+              institutions accept alternative tests (for example TOEFL, PTE, Duolingo or Cambridge) or provide
+              exemptions, for example if your previous degree was taught in English. Some programs are taught in
+              another language and ask for proof of that language instead. Read the exact rule on your program page.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
               {[
-                ['Minimum Score', 'IELTS 6.5 overall, no band below 6.0'],
-                ['Register At', 'idp.com/pakistan or britishcouncil.pk'],
-                ['Cost', '~PKR 35,000–40,000 per attempt'],
-                ['Valid For', '2 years from test date'],
-                ['Prep Time', '2–3 months of daily practice to reach 6.5+'],
-                ['First Step', 'Take a free practice test at ieltspractice.com'],
+                ['Typical requirement', 'Many programs ask for roughly IELTS 6.0–7.0 overall. Competitive programs may ask for more.'],
+                ['Where to register', 'Official test providers, for example idp.com/pakistan or britishcouncil.org.pk'],
+                ['Cost', 'Test fees change. Check the official booking page.'],
+                ['Validity', 'Often about 2 years from the test date. Confirm with your university.'],
+                ['Preparation time', 'Depends on your starting level.'],
+                ['First step', 'Check your program’s English requirement, then decide which test to take.'],
               ].map(([label, val]) => (
                 <div key={label} className="bg-[#f5f5f0] rounded-lg px-3 py-2">
                   <div className="text-[10px] font-bold text-[#3a3a9e] uppercase tracking-wider">{label}</div>
@@ -142,25 +240,31 @@ const PHASES: Phase[] = [
             </div>
           </div>
         ),
-        warn: 'Book your IELTS at least 3 months before your earliest university application deadline. Tests get fully booked — especially in Lahore, Karachi, and Islamabad.',
+        warn: 'If you need a test, book early. Test dates can fill up, especially in large cities, and your result must be ready before the application deadline.',
       },
       {
         icon: '✏️',
-        title: 'GRE — required mainly for USA',
-        body: <p className="text-sm text-gray-600 mt-1">If applying to USA Master's or PhD programs, many require GRE. For Europe, it is rarely required. Always check the <span className="font-medium text-gray-800">specific program's admissions page</span> — not just the university homepage.</p>,
-        info: 'Many US programs went test-optional after 2020. Always verify the current requirement on the specific program page.',
+        title: 'GRE or GMAT — only if a program asks for it',
+        body: (
+          <p className="text-sm text-gray-600 mt-1">
+            Some programs, especially in the USA, ask for GRE or GMAT scores. Many do not. Always check the{' '}
+            <span className="font-medium text-gray-800">specific program’s admissions page</span>, not just the
+            university homepage.
+          </p>
+        ),
+        info: 'Many programs became test-optional in recent years. Always verify the current requirement on the program page.',
       },
       {
         icon: '📅',
-        title: '8-week IELTS preparation plan',
+        title: 'Sample 8-week IELTS plan (if you decide to take IELTS)',
         body: (
           <ol className="mt-2 space-y-2">
             {[
-              'Week 1–2: Take a full practice test. Find your weakest band (Reading/Writing/Listening/Speaking). Focus all practice there first.',
-              'Week 3–4: Daily Reading and Listening practice with timed tests. These improve fastest.',
-              'Week 5–6: Focus on Writing Task 1 and Task 2. Study the band descriptors. Write at least 2 full essays per week.',
-              'Week 7: Full mock tests under exam conditions. Time yourself strictly.',
-              'Week 8: Light revision, Speaking practice with a partner, rest before test day.',
+              'Week 1–2: Take a full practice test. Find your weakest area (Reading, Writing, Listening or Speaking) and practise it first.',
+              'Week 3–4: Daily Reading and Listening practice with timed tests.',
+              'Week 5–6: Focus on Writing Task 1 and Task 2. Study the band descriptors and write practice essays.',
+              'Week 7: Full mock tests under exam conditions.',
+              'Week 8: Light revision, Speaking practice with a partner, and rest before test day.',
             ].map((step, i) => (
               <li key={i} className="flex gap-3 text-sm text-gray-600">
                 <span className="w-6 h-6 rounded-full bg-[#3a3a9e] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</span>
@@ -169,29 +273,29 @@ const PHASES: Phase[] = [
             ))}
           </ol>
         ),
+        info: 'This is a sample only. Adjust the plan to your level and your test date.',
       },
     ],
   },
   {
     number: '3',
     title: 'Prepare Your Documents',
-    subtitle: 'Months 5–8 · Start attestation before you apply',
+    subtitle: 'Months 5–8 · Follow each university’s own checklist',
     color: '#8a5a0a',
     bg: '#fdf3e0',
     steps: [
       {
         icon: '📄',
-        title: 'Documents every university requires',
+        title: 'Documents universities commonly ask for — follow each university’s own list',
         body: (
           <ul className="mt-2 space-y-1.5">
             {[
-              'Degree certificate — attested copy (must be officially attested, not just photocopied)',
-              'Official transcripts — sealed in envelope with registrar\'s signature',
-              'HEC Equivalence Certificate — apply at hec.gov.pk immediately, takes 4–8 weeks',
-              'Valid IELTS or TOEFL certificate',
-              'Valid Pakistani passport — minimum 18 months validity beyond your graduation date',
-              'CNIC copy',
-              'Passport-size photographs as per each university\'s specifications',
+              'Degree certificate and transcripts (copies or originals as the university asks; attested only if requested)',
+              'Language test result, if the program requires one',
+              'Valid passport (check the validity your university and the visa rules require)',
+              'CNIC copy, if requested',
+              'Passport-size photographs, if requested',
+              'Anything else the program lists (portfolio, reference letters, certificates)',
             ].map((item, i) => (
               <li key={i} className="flex gap-2 text-sm text-gray-600">
                 <span className="text-[#8a5a0a] mt-0.5 shrink-0">☐</span>
@@ -200,17 +304,17 @@ const PHASES: Phase[] = [
             ))}
           </ul>
         ),
-        warn: 'HEC Equivalence is the most time-consuming document. Apply for it the moment you decide to study abroad — do not wait until you have an offer.',
+        info: 'Requirements differ between universities. Many accept scanned or certified copies when you apply and ask for attested documents later, for enrollment or the visa. HEC equivalence is not a universal requirement: it mainly relates to recognising foreign qualifications in Pakistan, or to specific cases. Do it only if a university, scholarship or official process asks for it.',
       },
       {
         icon: '✍️',
-        title: 'Documents you write — these carry the most weight',
+        title: 'Documents you write — these carry real weight',
         body: (
           <div className="mt-2 space-y-3">
             {[
-              { name: 'Statement of Purpose (SOP)', desc: 'A 550–700 word essay per university explaining your background, achievements, why this university specifically, and your career goal. Never send the same SOP to every university.' },
-              { name: 'Academic CV / Resume', desc: '1–2 pages. Include: education (with CGPA), relevant coursework, research projects, internships, awards, and leadership roles. Academic CVs in Europe should NOT include a photo or date of birth.' },
-              { name: 'Letters of Recommendation (LORs)', desc: 'Most universities need 2–3 reference letters from professors or employers. Ask at least 4–6 weeks before the deadline. Give them your CV and SOP so they can write something specific.' },
+              { name: 'Statement of Purpose (SOP)', desc: 'An essay explaining your background, achievements, why this program and university, and your goals. Follow the word limit the university gives, and write a tailored version for each university.' },
+              { name: 'Academic CV / Resume', desc: 'Usually 1–2 pages: education, relevant coursework, projects, internships, awards and leadership roles. Follow the format the university prefers (for example, some European programs expect a photo and others discourage one).' },
+              { name: 'Letters of Recommendation (LORs)', desc: 'Many programs ask for 1–3 reference letters from professors or employers. Ask early, and give your referees your CV and SOP so they can write something specific.' },
             ].map(({ name, desc }) => (
               <div key={name} className="bg-[#f9f9f7] border border-gray-100 rounded-lg px-3 py-2.5">
                 <div className="font-medium text-gray-800 text-sm">{name}</div>
@@ -219,17 +323,18 @@ const PHASES: Phase[] = [
             ))}
           </div>
         ),
+        info: 'AI tools, including UniQuest AI, can help you draft these, but every detail must be true and written in your own voice. Review, personalize and verify everything before you submit.',
       },
       {
         icon: '🔏',
-        title: 'Pakistani document attestation chain — follow this order exactly',
+        title: 'Pakistani document verification — the usual order (only if required)',
         body: (
           <div className="mt-2 space-y-2">
             {[
-              ['Step 1', 'University Registrar', 'Your university attests the document first'],
-              ['Step 2', 'HEC Attestation', 'Offices in Islamabad, Lahore, or Karachi'],
-              ['Step 3', 'MOFA Attestation', 'Ministry of Foreign Affairs, Islamabad'],
-              ['Step 4', 'Embassy Attestation', 'Target country\'s embassy in Pakistan (required by some countries, not all)'],
+              ['Step 1', 'Board or university verification', 'School certificates: your education Board. Degrees and transcripts: your university’s Controller of Examinations, where needed.'],
+              ['Step 2', 'IBCC or HEC', 'School certificates: IBCC attestation. Degrees and transcripts: HEC e-Attestation (online).'],
+              ['Step 3', 'MOFA', 'An apostille for countries that accept it, or ordinary attestation otherwise.'],
+              ['Step 4', 'Embassy legalisation (only if required)', 'Needed only if the destination does not accept apostille (for example Germany and Austria objected to Pakistan joining the Apostille Convention), or if the embassy asks for it.'],
             ].map(([step, label, desc]) => (
               <div key={step} className="flex gap-3 items-start">
                 <div className="w-16 shrink-0 bg-[#8a5a0a] text-white text-xs font-bold rounded px-2 py-1 text-center">{step}</div>
@@ -239,16 +344,23 @@ const PHASES: Phase[] = [
                 </div>
               </div>
             ))}
+            <p className="text-sm text-gray-600 pt-1">
+              Want a step-by-step plan for your own documents and country?{' '}
+              <Link href="/document-checker" className="font-semibold text-[#1a6b45] underline">
+                Try the UniQuest Document Checker
+              </Link>.
+            </p>
           </div>
         ),
-        warn: 'This full chain takes 6–10 weeks. Start it before you even apply to universities. Do not wait for an offer.',
+        info: 'Procedures and fees changed in 2026: HEC and MOFA now run online systems, and IBCC has announced online attestation from January 2027. Confirm the current process on the official HEC, IBCC and MOFA websites.',
+        warn: 'Start this only when a university, scholarship or embassy tells you it is required. Processing times vary. Use official portals only: forged stamps and unofficial agents can get an application rejected.',
       },
     ],
   },
   {
     number: '4',
     title: 'Apply & Find Funding',
-    subtitle: 'Months 6–10 · Apply to multiple — never bet on one',
+    subtitle: 'Months 6–10 · Many students apply to several universities',
     color: '#6b2d8a',
     bg: '#f3eafb',
     steps: [
@@ -257,13 +369,16 @@ const PHASES: Phase[] = [
         title: 'Submit your applications',
         body: (
           <div className="mt-2 space-y-2">
-            <p className="text-sm text-gray-600">Apply to 5–8 universities — a mix of reach, target, and safe options. Write a personalised SOP for each. Apply to your full shortlist at the same time — do not wait for one rejection before applying to the next.</p>
+            <p className="text-sm text-gray-600">
+              Many students apply to several universities, with a mix of reach, target and safe options, and write a
+              tailored SOP for each. Check every university’s own deadlines and instructions.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
               {[
-                ['September Intake', 'European deadlines: January–March'],
-                ['January Intake', 'Apply: July–September'],
-                ['Rolling Admissions', 'Earlier = advantage — apply first'],
-                ['Application Fees', 'Most EU unis: free. UK/US: £20–75'],
+                ['Intake seasons', 'Vary by country and university, commonly autumn (September) and spring (January). Check each program page.'],
+                ['Deadlines', 'Differ widely by country, university and program. Note them early.'],
+                ['Rolling admissions', 'Some programs review applications as they arrive, so applying earlier can help.'],
+                ['Application fees', 'Some universities and application services charge fees and others do not. Check before you pay.'],
               ].map(([label, val]) => (
                 <div key={label} className="bg-[#f5f5f0] rounded-lg px-3 py-2">
                   <div className="text-[10px] font-bold text-[#6b2d8a] uppercase tracking-wider">{label}</div>
@@ -276,69 +391,73 @@ const PHASES: Phase[] = [
       },
       {
         icon: '💰',
-        title: 'Major scholarships for Pakistani students',
+        title: 'Scholarships to explore (check each official site)',
         body: (
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-[#6b2d8a] text-white">
-                  {['Scholarship','Country','Covers','Deadline'].map(h => (
+                  {['Scholarship', 'Country', 'Official site'].map((h) => (
                     <th key={h} className="px-2 py-2 text-left font-semibold">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {[
-                  ['HEC Overseas','Various','Full tuition + living allowance','Feb–April'],
-                  ['Fulbright (USEFP)','USA','Full tuition + stipend + airfare','May–June'],
-                  ['Erasmus Mundus','EU','Full tuition + monthly stipend','Nov–Jan'],
-                  ['DAAD','Germany','Tuition + stipend','Varies'],
-                  ['CSC China','China','Full tuition + accommodation + stipend','Feb–March'],
-                  ['Stipendium Hungaricum','Hungary','Tuition + accommodation + stipend','Jan–Feb'],
-                  ['Turkish Burslari','Turkey','Full tuition + accommodation + stipend','Jan–Feb'],
-                ].map((row, i) => (
-                  <tr key={row[0]} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f7]'}>
-                    {row.map((cell, j) => (
-                      <td key={j} className={`px-2 py-2 border border-gray-100 ${j === 0 ? 'font-medium text-gray-800' : 'text-gray-600'}`}>{cell}</td>
-                    ))}
+                {SCHOLARSHIPS.map((row, i) => (
+                  <tr key={row.name} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f7]'}>
+                    <td className="px-2 py-2 border border-gray-100 font-medium text-gray-800">{row.name}</td>
+                    <td className="px-2 py-2 border border-gray-100 text-gray-600">{row.country}</td>
+                    <td className="px-2 py-2 border border-gray-100"><SourceChips links={[row.link]} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ),
-        info: 'Apply for scholarships at the same time as university applications — many scholarship deadlines are earlier than university deadlines.',
+        info: 'What a scholarship covers, who can apply, how many places there are and the deadlines all change from year to year, and some programmes may be paused or changed. Confirm everything on the official website before you plan around a scholarship. Scholarship deadlines are often earlier than university deadlines.',
       },
       {
         icon: '🧮',
-        title: 'The real total cost — budget everything',
+        title: 'Budget the full cost',
         body: (
           <div className="mt-2 space-y-1.5">
             {[
-              ['Tuition fees', '€0/yr (Germany public) to £25,000/yr (UK)'],
-              ['Accommodation', '€300–900/month — university hostel is usually cheapest'],
-              ['Food & groceries', '€150–300/month if you cook your own food'],
-              ['Transport', '€30–80/month with student card'],
-              ['Health insurance', '€80–200/month — mandatory, cannot skip'],
-              ['Phone & internet', '€15–30/month'],
-              ['Initial setup', '€500–1,500 one-time (bedding, kitchen, SIM card)'],
-              ['Flight tickets', 'PKR 200,000–400,000 depending on destination'],
-              ['Total first year living', 'Budget minimum €8,000–15,000 on top of tuition'],
+              ['Tuition fees', 'Set by each university and can range from none to very high. Check the program page.'],
+              ['Semester or admin fees', 'Often charged even where tuition is free.'],
+              ['Accommodation', 'Varies a lot by city. A university residence is often cost-effective, but places can be limited.'],
+              ['Food and transport', 'Use the university’s or city’s own cost-of-living estimates.'],
+              ['Health insurance', 'Often required for the visa or enrollment. Rules differ by country.'],
+              ['Visa and application fees', 'Check the official visa page of your destination.'],
+              ['Initial setup', 'Deposit, bedding, kitchen items and a SIM card.'],
+              ['Flights', 'Prices vary by season and destination.'],
+              ['Funds for the visa', 'Many countries set a minimum amount you must show. Check the official requirement.'],
             ].map(([label, val]) => (
               <div key={label} className="flex gap-3 text-sm">
                 <span className="text-gray-500 w-40 shrink-0">{label}</span>
                 <span className="text-gray-700 font-medium">{val}</span>
               </div>
             ))}
+            <p className="text-sm text-gray-600 pt-2">
+              Example of an official cost source:{' '}
+              <a
+                href="https://www.daad.de/en/study-and-research-in-germany/plan-your-studies/costs-of-education-and-living/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#1a6b45] underline"
+              >
+                DAAD, costs of education and living in Germany ↗
+              </a>
+            </p>
           </div>
         ),
+        info: 'Use the official figures from the university and the destination country instead of rough guesses from social media or agents.',
       },
     ],
   },
   {
     number: '5',
     title: 'Accept Offer & Apply for Visa',
-    subtitle: 'Months 9–14 · The most critical phase — be thorough',
+    subtitle: 'Months 9–14 · Be thorough and follow the official instructions',
     color: '#b03a20',
     bg: '#fdeee9',
     steps: [
@@ -350,9 +469,9 @@ const PHASES: Phase[] = [
             {[
               'Start date — confirm it matches the intake you planned for',
               'Tuition amount — confirm it matches what was advertised when you applied',
-              'Conditions — some offers require final results, English score, or other requirements',
-              'Scholarship details — check if any university scholarship is included',
-              'Deposit deadline — you usually have 4–8 weeks to confirm your place',
+              'Conditions — some offers require final results, an English score or other requirements',
+              'Scholarship details — check whether any university scholarship is included',
+              'Acceptance or deposit deadline — check the exact date in your offer',
             ].map((item, i) => (
               <li key={i} className="flex gap-2 text-sm text-gray-600">
                 <span className="text-[#b03a20] mt-0.5 shrink-0">·</span>
@@ -361,25 +480,25 @@ const PHASES: Phase[] = [
             ))}
           </ul>
         ),
-        info: 'You can hold multiple offers while waiting for scholarship decisions. Do not reject any offer until your funding is confirmed.',
+        info: 'Each offer has its own acceptance deadline. If you are still waiting for a scholarship decision, ask the university what options you have before the deadline passes.',
       },
       {
         icon: '🛂',
-        title: 'Student visa document checklist',
+        title: 'Student visa documents — typical items (check the official list)',
         body: (
           <ul className="mt-2 space-y-1.5">
             {[
-              'Valid passport — minimum 18 months validity beyond your stay',
-              'University offer/acceptance letter on official letterhead',
-              'Proof of funds — 3–6 months of bank statements, scholarship letter, or sponsor letter',
-              'Full attested academic documents (degree + transcripts from Phase 3)',
-              'IELTS / TOEFL certificate',
-              'Health or travel insurance for full study duration',
-              'Proof of accommodation — hostel confirmation or tenancy agreement',
-              'Visa application form completed at the official embassy website',
-              'Visa application fee payment receipt',
-              'Passport-size photographs as per embassy specifications',
-              'NOC from employer (if you are currently employed)',
+              'Valid passport (check the exact validity your destination requires)',
+              'University offer or acceptance letter',
+              'Proof of funds in the form your destination accepts (for example bank statements, a blocked account, a scholarship letter or a sponsor letter)',
+              'Academic documents, attested or legalised if the embassy requires it',
+              'English-language evidence, if required',
+              'Health or travel insurance, if required',
+              'Proof of accommodation, if required',
+              'Visa application form from the official embassy or immigration website',
+              'Visa fee payment receipt',
+              'Photographs to the embassy’s specifications',
+              'NOC from your employer, if you are employed and it is requested',
             ].map((item, i) => (
               <li key={i} className="flex gap-2 text-sm text-gray-600">
                 <span className="text-[#b03a20] mt-0.5 shrink-0">☐</span>
@@ -388,19 +507,19 @@ const PHASES: Phase[] = [
             ))}
           </ul>
         ),
-        warn: 'Pakistani nationals face higher scrutiny. Apply 3–4 months before travel. Never provide false or misleading documents — a fraud rejection bans you permanently from that country.',
+        warn: 'Requirements and processing times differ by country, embassy and visa type. Use only the official embassy or immigration website of your destination, and apply well before your travel date. Never submit false, altered or misleading documents: it can lead to refusal and long-term entry bans.',
       },
       {
         icon: '🏦',
-        title: 'Proof of funds — the #1 reason Pakistani visas get rejected',
+        title: 'Proof of funds — show it clearly and truthfully',
         body: (
           <div className="mt-2 space-y-2">
             {[
-              ['Amount required', 'Typically 12 months of living costs — exact amount varies by country'],
-              ['Whose account', 'Your own or a parent\'s/sponsor\'s account with a support letter'],
-              ['Statement period', '3–6 months of statements — money must have been there consistently'],
-              ['What they look for', 'Stable balance over time — not a sudden large deposit made recently'],
-              ['Best proof', 'A scholarship award letter is stronger than any bank statement'],
+              ['Amount required', 'Set by each country, and sometimes by the program. Check the official visa page.'],
+              ['Whose account', 'Your own account or a sponsor’s, with the documents the embassy asks for (for example a sponsor letter).'],
+              ['Statement period', 'Many embassies ask for several months of statements. Check how many.'],
+              ['What they look at', 'A clear, documented source of funds and a consistent history. Large unexplained deposits may need an explanation.'],
+              ['Scholarships', 'If you have a scholarship, the official award letter is normally part of your evidence.'],
             ].map(([label, val]) => (
               <div key={label} className="flex gap-3 text-sm bg-[#f9f9f7] rounded-lg px-3 py-2">
                 <span className="font-medium text-gray-800 w-36 shrink-0">{label}</span>
@@ -409,7 +528,7 @@ const PHASES: Phase[] = [
             ))}
           </div>
         ),
-        warn: 'Do NOT borrow money and temporarily deposit it to fake a high balance. Visa officers are trained to detect this. It is fraud — results in immediate rejection and a possible ban.',
+        warn: 'Do not borrow money to temporarily inflate your balance, and do not submit anything that is not true. Misrepresenting your funds can lead to refusal and a ban.',
       },
     ],
   },
@@ -425,11 +544,13 @@ const PHASES: Phase[] = [
         title: 'Arrange accommodation before you arrive',
         body: (
           <div className="mt-2 space-y-2">
-            <p className="text-sm text-gray-600">Book 2–3 months before your start date. Arriving without confirmed accommodation in a European city is extremely expensive and stressful.</p>
+            <p className="text-sm text-gray-600">
+              Book as early as you can. Arriving without confirmed accommodation can be expensive and stressful.
+            </p>
             {[
-              ['University Dormitory', 'Cheapest and safest — apply immediately after accepting your offer. Places fill fast.'],
-              ['Private Student Housing', 'Book via the university\'s accommodation office or Uniplaces.com / Student.com'],
-              ['Shared Apartment', 'Find via Facebook groups for Pakistani/international students at your university'],
+              ['University dormitory', 'Often cost-effective and convenient. Apply soon after accepting your offer, because places can be limited.'],
+              ['Private student housing', 'Book through the university’s accommodation office or a reputable housing service.'],
+              ['Shared apartment', 'Often found through student groups. Be careful with scams.'],
             ].map(([label, desc]) => (
               <div key={label} className="flex gap-3 bg-[#f5f5f0] rounded-lg px-3 py-2">
                 <span className="font-medium text-gray-800 text-sm w-40 shrink-0">{label}</span>
@@ -438,6 +559,7 @@ const PHASES: Phase[] = [
             ))}
           </div>
         ),
+        warn: 'Never pay a deposit to someone you cannot verify, and be careful with offers that look too cheap or that rush you to pay.',
       },
       {
         icon: '✈️',
@@ -445,16 +567,16 @@ const PHASES: Phase[] = [
         body: (
           <ul className="mt-2 space-y-1.5">
             {[
-              'All original documents in carry-on luggage — NEVER check in originals',
-              'Attested copies in checked luggage as backup',
-              'Scanned copies of every document in Google Drive and emailed to yourself',
-              'University enrollment confirmation saved on phone',
-              'Route from airport to accommodation planned (Google Maps)',
-              'Local SIM card plan researched — many airports have kiosks on arrival',
-              'Travel and health insurance activated and card printed',
-              'Medications for at least 1 month — some Pakistan prescriptions are restricted abroad',
-              'Power adapter for your destination country\'s socket type',
-              'Emergency contacts saved: Pakistani embassy, university emergency line, family',
+              'Keep your original documents in your carry-on luggage',
+              'Bring attested copies as a backup in your checked luggage',
+              'Store scans of every document in cloud storage and email them to yourself',
+              'Save your university enrollment confirmation on your phone',
+              'Plan your route from the airport to your accommodation',
+              'Research a local SIM card plan',
+              'Activate your travel and health insurance and keep the card or policy with you',
+              'Check the rules for any medication you carry (some are restricted in some countries) and bring a doctor’s letter',
+              'Bring a power adapter for your destination’s socket type',
+              'Save emergency contacts: your embassy or consulate, the university’s emergency line and your family',
             ].map((item, i) => (
               <li key={i} className="flex gap-2 text-sm text-gray-600">
                 <span className="text-[#1a5a6b] mt-0.5 shrink-0">☐</span>
@@ -470,14 +592,14 @@ const PHASES: Phase[] = [
         body: (
           <ol className="mt-2 space-y-2">
             {[
-              'Go to the international students office on day 1 or 2. Bring all original documents.',
-              'Get your student ID and university email — you need these for everything.',
-              'Open a local bank account — bring passport, student ID, enrollment letter, and proof of address.',
-              'Register with local authorities if required (some EU countries mandate this within 1–2 weeks).',
-              'Get a local SIM card — you need a local number for the bank and university systems.',
-              'Locate nearest pharmacy, grocery store, and public transport stop.',
-              'Register with the Pakistani embassy or consulate — free, takes 10 minutes, protects you in emergencies.',
-              'Attend university orientation — international student sessions are extremely helpful.',
+              'Visit the international students office in your first days. Bring your original documents.',
+              'Get your student ID and university email. You will need them for many things.',
+              'Open a local bank account if you need one. Ask the bank which documents it requires.',
+              'Register with the local authorities if your destination requires it (some countries ask for this within days or weeks).',
+              'Get a local SIM card. Banks and university systems often need a local number.',
+              'Locate the nearest pharmacy, grocery store and public transport stop.',
+              'Check whether your embassy or consulate offers registration for citizens abroad.',
+              'Attend the university orientation for international students.',
             ].map((step, i) => (
               <li key={i} className="flex gap-3 text-sm text-gray-600">
                 <span className="w-6 h-6 rounded-full bg-[#1a5a6b] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</span>
@@ -486,30 +608,44 @@ const PHASES: Phase[] = [
             ))}
           </ol>
         ),
-        good: 'Register with the Pakistani embassy in your destination country within your first week. It is free, takes 10 minutes, and protects you in emergencies.',
+        good: 'If your embassy offers registration for citizens abroad, it can help in an emergency. Check its website.',
       },
     ],
   },
 ];
 
-const LINKS = [
-  ['HEC Recognized Universities', 'https://www.hec.gov.pk', 'Check before applying anywhere'],
-  ['HEC Equivalence Certificate', 'https://www.hec.gov.pk', 'Apply under Degree Attestation'],
-  ['HEC Overseas Scholarship', 'https://www.hec.gov.pk/english/scholarshipsgrants', 'Government funded, very competitive'],
-  ['IELTS Registration', 'https://www.idp.com/pakistan', 'IDP Pakistan'],
-  ['British Council IELTS', 'https://www.britishcouncil.pk/exam/ielts', 'British Council Pakistan'],
-  ['Find EU Master\'s Programs', 'https://www.mastersportal.eu', 'Best search tool for Europe'],
-  ['UK Universities', 'https://www.ucas.com', 'All UK undergraduate and postgraduate programs'],
-  ['Fulbright (USA)', 'https://www.usefp.org', 'Full funding for USA — highly prestigious'],
-  ['Erasmus Mundus (EU)', 'https://erasmus-plus.ec.europa.eu', 'Fully funded EU programs'],
-  ['DAAD (Germany)', 'https://www.daad.de/en', 'German scholarships — multiple types'],
-  ['CSC China Scholarship', 'https://www.campuschina.org', 'Fully funded, bilateral quota for Pakistan'],
-  ['Stipendium Hungaricum', 'https://stipendiumhungaricum.hu', 'Fully funded, Hungary'],
-  ['Turkish Burslari', 'https://www.turkiyeburslari.gov.tr', 'Fully funded, Turkey'],
-  ['Student Accommodation', 'https://www.uniplaces.com', 'Search student housing in Europe'],
-  ['International Money Transfer', 'https://wise.com', 'Low-fee transfers — better than bank rates'],
-  ['UK Student Visa', 'https://www.gov.uk/student-visa', 'Official UK visa application'],
-  ['Free IELTS Practice', 'https://www.ieltspractice.com', 'Take a baseline test before booking'],
+// Official sources first, then third-party tools
+const OFFICIAL_LINKS: [string, string, string][] = [
+  ['HEC (Higher Education Commission)', 'https://www.hec.gov.pk', 'Current rules on attestation and on recognising foreign degrees'],
+  ['HEC Degree Attestation System', 'https://www.hec.gov.pk/english/services/students/DAS', 'Online attestation of degrees and transcripts'],
+  ['HEC scholarships', 'https://www.hec.gov.pk/english/scholarshipsgrants', 'Official HEC scholarship information'],
+  ['IBCC attestation portal', 'https://attest.ibcc.edu.pk/', 'Attestation of school certificates'],
+  ['MOFA (Ministry of Foreign Affairs)', 'https://mofa.gov.pk', 'Apostille and attestation'],
+  ['Apostille member list (HCCH)', 'https://www.hcch.net/en/instruments/conventions/status-table/?cid=41', 'Check whether your destination accepts apostille'],
+  ['IELTS (official)', 'https://www.ielts.org', 'About the test'],
+  ['IDP Pakistan', 'https://www.idp.com/pakistan/', 'Official IELTS test booking'],
+  ['British Council Pakistan', 'https://www.britishcouncil.org.pk', 'Official IELTS test booking'],
+  ['DAAD — study costs in Germany', 'https://www.daad.de/en/study-and-research-in-germany/plan-your-studies/costs-of-education-and-living/', 'Official German academic exchange service'],
+  ['German visa information', 'https://www.auswaertiges-amt.de/en/visa-service', 'Federal Foreign Office'],
+  ['UK student visa', 'https://www.gov.uk/student-visa', 'Official UK government'],
+  ['UK Graduate visa', 'https://www.gov.uk/graduate-visa', 'Working in the UK after your studies'],
+  ['UCAS', 'https://www.ucas.com', 'Official UK undergraduate applications'],
+  ['Canada — study permit', 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada.html', 'Official Government of Canada'],
+  ['Canada — work after graduation', 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/after-graduation/eligibility.html', 'Post-graduation work permit eligibility'],
+  ['Study in Romania', 'https://www.studyinromania.gov.ro', 'Official study portal'],
+  ['Romania e-visa', 'https://evisa.mae.ro', 'Romanian Ministry of Foreign Affairs'],
+  ['Fulbright Pakistan (USEFP)', 'https://www.usefp.org', 'Scholarships for the USA'],
+  ['Erasmus+ (EU)', 'https://erasmus-plus.ec.europa.eu', 'EU programmes and scholarships'],
+  ['CSC / Campus China', 'https://www.campuschina.org', 'Chinese government scholarship'],
+  ['Stipendium Hungaricum', 'https://stipendiumhungaricum.hu', 'Hungarian government scholarship'],
+  ['Türkiye Scholarships', 'https://www.turkiyeburslari.gov.tr', 'Turkish government scholarship'],
+];
+
+const TOOL_LINKS: [string, string, string][] = [
+  ['Mastersportal', 'https://www.mastersportal.eu', 'Search tool for Master’s programs in Europe'],
+  ['Free IELTS practice', 'https://www.ieltspractice.com', 'Take a baseline practice test'],
+  ['Uniplaces', 'https://www.uniplaces.com', 'Student housing search'],
+  ['Wise', 'https://wise.com', 'International money transfers'],
 ];
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -518,30 +654,67 @@ export default function AbroadGuidePage() {
 
   const toggle = (i: number) => setOpenPhase(openPhase === i ? null : i);
 
+  const renderLinks = (items: [string, string, string][]) =>
+    items.map(([label, href, desc], i) => (
+      <a
+        key={href}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`flex items-center gap-4 px-5 py-3 hover:bg-[#f0faf6] transition group ${i !== 0 ? 'border-t border-gray-100' : ''}`}
+      >
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-medium text-gray-800 group-hover:text-[#1a6b45] transition">{label}</div>
+          <div className="text-xs text-gray-400">{desc}</div>
+        </div>
+        <div className="text-xs text-[#2d9e7a] font-medium shrink-0 opacity-0 group-hover:opacity-100 transition">
+          Visit →
+        </div>
+      </a>
+    ));
+
   return (
     <div className="min-h-screen bg-[#f5f5f0]" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
 
       {/* ── Header ── */}
       <div className="bg-[#1a6b45] px-6 py-10 text-center">
         <span className="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-white/80 text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
-          Complete Roadmap
+          General Roadmap
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">How to Study Abroad from Pakistan</h1>
         <p className="text-white/70 text-sm max-w-xl mx-auto">
-          For students who have never applied abroad and don't know where to start.
-          A step-by-step guide from zero to landing at your university.
+          A step-by-step overview for students who are new to applying abroad, from first research to arriving at your
+          university. Requirements vary by country, university, degree and program.
         </p>
       </div>
 
-      {/* ── Start Today Banner ── */}
+      {/* ── Important notice ── */}
       <div className="bg-amber-50 border-b border-amber-200 px-6 py-4">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <span className="text-amber-600 text-xl shrink-0">⚡</span>
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start gap-3">
+          <span className="text-amber-600 text-xl shrink-0">⚠️</span>
           <div>
-            <p className="text-sm font-bold text-amber-800">Start these two things today — before anything else</p>
-            <p className="text-xs text-amber-700 mt-0.5">
-              (1) Apply for your <span className="font-bold">HEC Equivalence Certificate</span> at hec.gov.pk — takes 4–8 weeks, blocks everything if delayed.&nbsp;&nbsp;
-              (2) <span className="font-bold">Book your IELTS test</span> at idp.com — no university admits you without it.
+            <p className="text-sm font-bold text-amber-800">General information only</p>
+            <p className="text-xs text-amber-700 mt-0.5 leading-5">
+              This guide is not official admission, scholarship, immigration or legal advice. Requirements, fees and
+              deadlines differ by country, university, degree and program, and they change over time. Confirm
+              everything with the university and the official government, embassy or immigration websites before you
+              apply or pay anything. Last reviewed: {LAST_REVIEWED}. See the{' '}
+              <a href="#official-sources" className="font-bold underline">official sources</a> below.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Good first steps ── */}
+      <div className="bg-[#eaf6f0] border-b border-[#cfe9dc] px-6 py-4">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <span className="text-[#1a6b45] text-xl shrink-0">🧭</span>
+          <div>
+            <p className="text-sm font-bold text-[#14563a]">Good first steps</p>
+            <p className="text-xs text-[#1a6b45] mt-0.5 leading-5">
+              (1) Make a shortlist and read each program’s official admission requirements, including its English-language
+              and document rules. (2) Note the application and scholarship deadlines. (3) If a test or attestation is
+              required, start early, because appointments and processing can take time.
             </p>
           </div>
         </div>
@@ -551,7 +724,7 @@ export default function AbroadGuidePage() {
 
         {/* ── Timeline ── */}
         <div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Your 15-month timeline</p>
+          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">A typical planning timeline (yours may differ)</p>
           <div className="grid grid-cols-3 sm:grid-cols-6 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
             {PHASES.map((phase) => (
               <button
@@ -652,35 +825,31 @@ export default function AbroadGuidePage() {
           ))}
         </div>
 
-        {/* ── Useful Links ── */}
-        <div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Quick Reference — Useful Websites</p>
+        {/* ── Official sources ── */}
+        <div id="official-sources" className="scroll-mt-6">
+          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Official sources — check these first</p>
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            {LINKS.map(([label, href, desc], i) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex items-center gap-4 px-5 py-3 hover:bg-[#f0faf6] transition group ${i !== 0 ? 'border-t border-gray-100' : ''}`}
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-gray-800 group-hover:text-[#1a6b45] transition">{label}</div>
-                  <div className="text-xs text-gray-400">{desc}</div>
-                </div>
-                <div className="text-xs text-[#2d9e7a] font-medium shrink-0 opacity-0 group-hover:opacity-100 transition">
-                  Visit →
-                </div>
-              </a>
-            ))}
+            {renderLinks(OFFICIAL_LINKS)}
+          </div>
+        </div>
+
+        {/* ── Third-party tools ── */}
+        <div>
+          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Other useful tools</p>
+          <p className="text-xs text-gray-400 mb-3">Third-party websites. UniQuest AI does not control or endorse them.</p>
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            {renderLinks(TOOL_LINKS)}
           </div>
         </div>
 
         {/* ── Closing banner ── */}
         <div className="bg-[#1a6b45] rounded-2xl p-6 text-center">
           <p className="text-white font-bold text-lg mb-1">Your journey starts with one step.</p>
-          <p className="text-white/70 text-sm">Apply for HEC Equivalence today. Book your IELTS today.</p>
-          <p className="text-white/50 text-xs mt-2">Everything else in this guide follows from those two actions.</p>
+          <p className="text-white/70 text-sm">Read the official admission requirements for each program on your shortlist.</p>
+          <p className="text-white/50 text-xs mt-2">
+            Everything else in this guide follows from what those requirements say. This guide is general information
+            only, so always confirm with the university and official authorities.
+          </p>
         </div>
 
       </div>

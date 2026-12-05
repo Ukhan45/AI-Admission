@@ -6,6 +6,7 @@ import { auth } from '@/lib/firebase';
 import Link from 'next/link';
 import { useAcademicProfile, rememberProfile } from '@/lib/userProfile';
 import { readPdf } from '@/lib/pdfReader';
+import AIDisclaimer from '@/components/AIDisclaimer';
 import {
   type Extraction,
   type Finding,
@@ -532,6 +533,8 @@ export default function DocumentChecker() {
             checks, and a step-by-step guide to verifying each document in Pakistan.
           </p>
         </div>
+
+        <AIDisclaimer context="documents" />
 
         {/* APPLICATION DETAILS */}
         <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8 mb-6">

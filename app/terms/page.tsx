@@ -20,7 +20,7 @@ export default function TermsAndConditions() {
         <div className="mb-10">
           <p className="text-sm text-[#1D9E75] uppercase tracking-widest">Legal</p>
           <h1 className="mt-3 text-4xl font-bold text-[#085041]">Terms & Conditions</h1>
-          <p className="mt-3 text-[#5F5E5A] text-sm">Last updated: June 2026 · Effective immediately</p>
+          <p className="mt-3 text-[#5F5E5A] text-sm">Last updated: November 2026 · UniQuest AI is currently in beta</p>
         </div>
 
         <div className="space-y-10 text-gray-700 text-sm leading-7">
@@ -38,7 +38,7 @@ export default function TermsAndConditions() {
               <li>Academic profile analysis and admission scoring</li>
               <li>University discovery and recommendation based on user preferences</li>
               <li>AI chat assistant for admission-related queries</li>
-              <li>Document verification tools</li>
+              <li>A Document Checker that reads the files you choose and explains which verification steps may apply. It does not verify documents officially</li>
               <li>Centralized dashboard to track admission progress</li>
             </ul>
           </section>
@@ -57,8 +57,8 @@ export default function TermsAndConditions() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">4. Free Access</h2>
-            <p className="text-[#5F5E5A]">All users can access the platform features at no charge and without usage limits. No subscription or payment method is required.</p>
+            <h2 className="text-xl font-semibold text-[#085041] mb-3">4. Free Access During Beta</h2>
+            <p className="text-[#5F5E5A]">During the beta, the student features are free to use and no subscription or payment method is required. We may introduce usage limits or paid plans in the future, and we will give clear notice before we do.</p>
           </section>
 
           <section>
@@ -75,15 +75,16 @@ export default function TermsAndConditions() {
             </ul>
           </section>
 
-          <section>
+          <section id="ai-disclaimer" className="scroll-mt-24">
             <h2 className="text-xl font-semibold text-[#085041] mb-3">6. AI-Generated Content Disclaimer</h2>
-            <p className="text-[#5F5E5A] mb-3">The Platform uses artificial intelligence to generate SOPs, analyze profiles, and provide university recommendations. You acknowledge and agree that:</p>
+            <p className="text-[#5F5E5A] mb-3">UniQuest AI provides AI-generated assistance for educational and informational purposes only. You acknowledge and agree that:</p>
             <ul className="list-disc pl-5 space-y-2">
-              <li>AI-generated content is provided as a starting point and should be reviewed and edited before use</li>
-              <li>We do not guarantee the accuracy, completeness, or suitability of AI-generated content for any specific university</li>
-              <li>Admission decisions are made solely by universities and are beyond our control</li>
-              <li>Profile scores and university recommendations are estimates and not guarantees of admission outcomes</li>
-              <li>You are responsible for reviewing and verifying all AI-generated content before submitting to universities</li>
+              <li>Recommendations, eligibility assessments, document checklists, university matches, scholarship suggestions and generated letters may contain errors or outdated information.</li>
+              <li>They are not official admission, scholarship, immigration or legal advice.</li>
+              <li>You must verify all requirements directly with the relevant university and the official authorities (for example the embassy, immigration authority, HEC, IBCC or MOFA) before you apply or make any payment.</li>
+              <li>Profile scores, “fit” labels and university matches are estimates. They do not predict or guarantee an admission, scholarship or visa decision, which is made solely by the university or authority concerned.</li>
+              <li>The AI can sometimes include details that you did not provide. We add checks, but we cannot catch everything. You are responsible for reviewing, personalizing and verifying every AI-generated draft before you use it.</li>
+              <li>Do not submit false or invented information. Doing so can lead to the rejection or withdrawal of an application, or to a visa refusal or ban.</li>
             </ul>
           </section>
 

@@ -5,6 +5,7 @@ import { incrementStat } from '@/lib/stats';
 import { auth } from '@/lib/firebase';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
+import AIDisclaimer from '@/components/AIDisclaimer';
 
 type University = {
   name: string;
@@ -171,6 +172,7 @@ export default function ProfileAnalyzer() {
 
       <div className="max-w-5xl mx-auto px-6 py-6">
 
+        <AIDisclaimer context="results" />
         <SavedProfileNotice show={fromProfile} />
 
         {/* ── Form Card ── */}

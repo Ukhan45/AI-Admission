@@ -164,7 +164,7 @@ Return ONLY a valid JSON array matching this exact schema:
       const parsed = JSON.parse(cleaned);
       results = Array.isArray(parsed) ? parsed : [];
     } catch (parseErr) {
-      console.error('Failed to parse document checker results:', raw, parseErr);
+      console.error('Failed to parse document checker results:', parseErr instanceof Error ? parseErr.message : 'parse error', '(output length', raw.length, ')');
       return Response.json(
         { error: 'Failed to parse document verification results. Please retry.' },
         { status: 500 }

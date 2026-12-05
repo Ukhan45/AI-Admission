@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import Link from 'next/link';
 import { cleanLetterText } from '@/lib/cleanText';
@@ -30,6 +30,9 @@ export default function SopHistory() {
   const [selected, setSelected] = useState<Generation | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null); // asks "are you sure?" first
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -71,6 +74,25 @@ export default function SopHistory() {
       console.error('Error loading document history:', e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Permanently deletes one saved document from the signed-in user's history
+  const handleDelete = async () => {
+    if (!selected) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteDoc(doc(db, 'generations', selected.id));
+      const remaining = generations.filter((g) => g.id !== selected.id);
+      setGenerations(remaining);
+      setSelected(remaining[0] ?? null);
+      setConfirmingId(null);
+    } catch (e) {
+      console.error('Could not delete document:', e);
+      setDeleteError('We could not delete this document. Please try again.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -299,8 +321,39 @@ export default function SopHistory() {
                     >
                       📄 .doc
                     </button>
+                    {confirmingId === selected.id ? (
+                      <>
+                        <button
+                          onClick={handleDelete}
+                          disabled={deleting}
+                          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-60"
+                        >
+                          {deleting ? 'Deleting…' : 'Yes, delete'}
+                        </button>
+                        <button
+                          onClick={() => { setConfirmingId(null); setDeleteError(''); }}
+                          disabled={deleting}
+                          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 transition"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() => { setConfirmingId(selected.id); setDeleteError(''); }}
+                        className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-200 text-red-600 bg-white hover:bg-red-50 transition"
+                      >
+                        🗑️ Delete
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {(confirmingId === selected.id || deleteError) && (
+                  <div role="alert" className={`mx-5 md:mx-6 mt-3 rounded-xl border px-4 py-2 text-xs font-semibold ${deleteError ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                    {deleteError || 'Delete this document permanently? This cannot be undone.'}
+                  </div>
+                )}
 
                 <div className="flex-1 p-5 md:p-6">
                   <div className="bg-[#f9f9f7] border border-gray-100 rounded-xl p-5 overflow-y-auto max-h-[60vh]">
