@@ -4,14 +4,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { useState, useEffect } from 'react';
 import {
   Home, User, FileText, History, BarChart, Globe,
   GraduationCap, BookOpen, MessageCircle, FolderCheck,
-  LogOut, ChevronRight, Compass, Menu, X, Star, Users, Briefcase
+  LogOut, ChevronRight, Compass, Menu, X, Star, Users
 } from 'lucide-react';
 
 const allNavItems = [
@@ -26,8 +25,6 @@ const allNavItems = [
   { href: '/abroad-guide',       label: 'Abroad Guide',     icon: BookOpen      },
   { href: '/chatbot',            label: 'AI Chat',          icon: MessageCircle },
   { href: '/document-checker',   label: 'Document Checker', icon: FolderCheck   },
-  // Consultant
-  { href: '/consultant',         label: 'Consultant Panel', icon: Briefcase     },
 ];
 
 // Reusable nav link component for Help section items
@@ -87,22 +84,13 @@ export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDesktop, setIsDesktop]   = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [role, setRole] = useState('student'); // default
 
-  // Determine dynamic groups based on role
-  let groups = [];
-  if (role === 'consultant') {
-    groups = [
-      { label: 'Consultant', items: ['/consultant', '/profile'] },
-    ];
-  } else {
-    groups = [
-      { label: 'Main',      items: ['/dashboard', '/profile'] },
-      { label: 'AI Tools',  items: ['/sop-generator', '/sop-history', '/profile-analyzer'] },
-      { label: 'Discover',  items: ['/university-finder', '/scholarship-finder', '/abroad-guide'] },
-      { label: 'Assistant', items: ['/chatbot', '/document-checker'] },
-    ];
-  }
+  const groups = [
+    { label: 'Main',      items: ['/dashboard', '/profile'] },
+    { label: 'AI Tools',  items: ['/sop-generator', '/sop-history', '/profile-analyzer'] },
+    { label: 'Discover',  items: ['/university-finder', '/scholarship-finder', '/abroad-guide'] },
+    { label: 'Assistant', items: ['/chatbot', '/document-checker'] },
+  ];
 
   useEffect(() => {
     const check = () => setIsDesktop(window.innerWidth >= 1024);
@@ -112,17 +100,8 @@ export default function Sidebar() {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
+    const unsub = onAuthStateChanged(auth, (user) => {
       setIsLoggedIn(!!user);
-      if (user) {
-        try {
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (userDoc.exists()) {
-            const data = userDoc.data();
-            setRole(data.role || 'student');
-          }
-        } catch (e) { console.error('Failed to fetch role:', e); }
-      }
     });
     return () => unsub();
   }, []);

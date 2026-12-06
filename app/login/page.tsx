@@ -42,20 +42,8 @@ export default function Login() {
     busyRef.current = true;
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, form.email, form.password);
-      
-      // Fetch user role from Firestore
-      const { doc, getDoc } = await import('firebase/firestore');
-      const { db } = await import('@/lib/firebase');
-      const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
-      
-      let redirectPath = '/dashboard';
-      if (userDoc.exists()) {
-        const role = userDoc.data().role;
-        if (role === 'consultant') redirectPath = '/consultant';
-      }
-      
-      router.push(redirectPath);
+      await signInWithEmailAndPassword(auth, form.email, form.password);
+      router.push('/dashboard');
     } catch (err: unknown) {
       busyRef.current = false;
       const code = (err as { code?: string })?.code ?? '';

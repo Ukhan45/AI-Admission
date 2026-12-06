@@ -124,7 +124,7 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-xl font-semibold text-[#085041] mb-3">5. Who can see your data, and how we protect it</h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>Your saved profile, document history and account record are protected by database security rules so that only you, when signed in, can read them. In this beta, consultants and other users cannot see them.</li>
+              <li>Your saved profile, document history and account record are protected by database security rules so that only you, when signed in, can read them. Other users cannot see them.</li>
               <li>Feedback can be seen by the public only if you gave permission to publish it and our team approved it.</li>
               <li>Data is sent over encrypted connections (HTTPS). Passwords are managed by Firebase Authentication and are never stored in plain text.</li>
               <li>A small number of Ariesian Tech team members with access to our Firebase project can technically reach stored data. We use that access only to run, secure and support the service.</li>

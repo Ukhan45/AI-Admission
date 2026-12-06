@@ -1,346 +1,511 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import { Menu, X, ArrowRight, Sparkles, GraduationCap, FileText, CheckCircle2, Globe, TrendingUp, Search, MessageSquare, Briefcase } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { countUniversitySearch } from '@/lib/accountStats';
+import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
+import SavedProfileNotice from '@/components/SavedProfileNotice';
+import AIDisclaimer from '@/components/AIDisclaimer';
 
-export default function LandingPage() {
-  const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [checking, setChecking] = useState(true);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+interface University {
+  name: string;
+  country: string;
+  city: string;
+  tuition: string;
+  language: string;
+  ieltsRequired: string;
+  programs: string[];
+  admissionChance: 'High' | 'Medium' | 'Low';
+  website: string;
+}
+
+const INTAKE_OPTIONS  = ['Any', 'Fall (Sep)', 'Spring (Jan)', 'Winter (Jan/Feb)', 'Summer'];
+const RANKING_OPTIONS = ['Any', 'Top 100', 'Top 200', 'Top 500'];
+const SORT_OPTIONS    = [
+  { label: 'Default',             value: 'default'      },
+  { label: 'Tuition: Low → High', value: 'tuition_asc'  },
+  { label: 'Tuition: High → Low', value: 'tuition_desc' },
+  { label: 'Best Fit First (AI estimate)', value: 'chance' },
+  { label: 'Country A → Z',       value: 'country'       },
+];
+
+const chanceOrder = { High: 0, Medium: 1, Low: 2 };
+
+function parseTuition(t: string): number {
+  const n = parseInt(t.replace(/[^0-9]/g, ''), 10);
+  return isNaN(n) ? 999999 : n;
+}
+
+function sortResults(results: University[], sort: string): University[] {
+  const arr = [...results];
+  if (sort === 'tuition_asc')  return arr.sort((a, b) => parseTuition(a.tuition) - parseTuition(b.tuition));
+  if (sort === 'tuition_desc') return arr.sort((a, b) => parseTuition(b.tuition) - parseTuition(a.tuition));
+  if (sort === 'chance')       return arr.sort((a, b) => chanceOrder[a.admissionChance] - chanceOrder[b.admissionChance]);
+  if (sort === 'country')      return arr.sort((a, b) => a.country.localeCompare(b.country));
+  return arr;
+}
+
+const chanceCfg = {
+  High:   {
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    dot:   'bg-emerald-500',
+    card:  'border-l-emerald-400',
+  },
+  Medium: {
+    badge: 'bg-amber-50 text-amber-700 border-amber-200',
+    dot:   'bg-amber-500',
+    card:  'border-l-amber-400',
+  },
+  Low: {
+    badge: 'bg-red-50 text-red-600 border-red-200',
+    dot:   'bg-red-500',
+    card:  'border-l-red-400',
+  },
+};
+
+const inputCls = `
+  w-full bg-white border border-gray-200 text-gray-800 placeholder-gray-400
+  px-3.5 py-2.5 rounded-xl text-sm
+  focus:outline-none focus:border-[#2ecc71] focus:ring-2 focus:ring-[#2ecc71]/20
+  transition
+`.trim();
+
+const labelCls = `block text-[11px] font-bold text-[#1a5c38] uppercase tracking-widest mb-1.5`;
+const hintCls  = `text-[11px] text-gray-400 mt-1`;
+
+export default function Universities() {
+  const [filters, setFilters] = useState({
+    degree: '', country: '', budget: '', ielts: '', gpa: '', intake: 'Any', ranking: 'Any',
+  });
+  const [results,  setResults]  = useState<University[]>([]);
+  const [loading,  setLoading]  = useState(false);
+  const [error,    setError]    = useState('');
+  const [searched, setSearched] = useState(false);
+  const [sort,     setSort]     = useState('default');
+
+  // ── Saved profile: pre-fill once (only fields the user hasn't typed in) ──
+  const { profile } = useAcademicProfile();
+  const [fromProfile, setFromProfile] = useState(false);
+  const applied = useRef(false);
 
   useEffect(() => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap';
-    document.head.appendChild(link);
+    if (!profile || applied.current) return;
+    applied.current = true;
+    const incoming = {
+      degree: profile.fieldOfInterest,
+      country: /^any/i.test(profile.preferredCountry ?? '') ? '' : profile.preferredCountry,
+      budget: profile.budget, ielts: profile.ielts, gpa: profile.cgpa,
+    };
+    setFilters((f) => ({
+      ...fillEmpty(f, incoming),
+      intake:  f.intake  === 'Any' && profile.intake  ? profile.intake  : f.intake,
+      ranking: f.ranking === 'Any' && profile.ranking ? profile.ranking : f.ranking,
+    }));
+    if (Object.values(incoming).some(Boolean) || profile.intake || profile.ranking) setFromProfile(true);
+  }, [profile]);
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) router.replace('/dashboard');
-      else setChecking(false);
-    });
-    return () => unsubscribe();
-  }, [router]);
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+    setError('');
+  };
 
-  if (checking) return null;
+  const handleSelect = (key: string, value: string) =>
+    setFilters({ ...filters, [key]: value });
 
-  const features = [
-    { title: 'AI SOP Generator', description: 'Craft compelling Statements of Purpose tailored specifically to your profile and target universities.', icon: <FileText className="w-6 h-6 text-emerald-600" />, href: '/sop-generator' },
-    { title: 'Profile Analyzer', description: 'Get a brutal, data-driven analysis of your chances for admission and identify exact areas for improvement.', icon: <TrendingUp className="w-6 h-6 text-amber-600" />, href: '/profile-analyzer' },
-    { title: 'University Finder', description: 'Discover universities abroad perfectly matched to your GPA, budget, and specific field of interest.', icon: <Search className="w-6 h-6 text-emerald-600" />, href: '/university-finder' },
-    { title: 'Document Checker', description: 'Ensure your transcripts and required documents meet international standards before submission.', icon: <CheckCircle2 className="w-6 h-6 text-indigo-600" />, href: '/document-checker' },
-    { title: 'AI Consultant', description: 'Chat with our AI to get instant answers about visas, scholarships, and admission procedures.', icon: <MessageSquare className="w-6 h-6 text-amber-600" />, href: '/chatbot' },
-    { title: 'Scholarship Finder', description: 'Find funding opportunities specifically for international and Pakistani students studying abroad.', icon: <GraduationCap className="w-6 h-6 text-emerald-600" />, href: '/scholarship-finder' },
-  ];
+  const search = async () => {
+    if (!filters.degree || !filters.country) {
+      setError('Please enter at least a Degree and Country.');
+      return;
+    }
+    setLoading(true); setError(''); setResults([]); setSearched(false);
+    try {
+      const res = await fetch('/api/universities', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(filters),
+      });
+      if (!res.ok) throw new Error('Failed');
+      const data = await res.json();
+      setResults(data.universities || []);
+      setSearched(true);
+      countUniversitySearch();
 
-  const steps = [
-    { title: 'Build Your Profile', description: 'Enter your academic history, test scores, and goals.', icon: <GraduationCap className="w-8 h-8 text-emerald-600" />, color: 'bg-emerald-100', num: 'bg-emerald-600' },
-    { title: 'Leverage AI Tools', description: 'Generate drafts, analyze your chances, and find programs.', icon: <Sparkles className="w-8 h-8 text-amber-600" />, color: 'bg-amber-100', num: 'bg-amber-500' },
-    { title: 'Apply with Confidence', description: 'Submit powerful applications and get admitted smarter.', icon: <CheckCircle2 className="w-8 h-8 text-indigo-600" />, color: 'bg-indigo-100', num: 'bg-indigo-600' },
-  ];
+      // Remember these details so the user never has to re-enter them
+      rememberProfile({
+        fieldOfInterest: filters.degree,
+        preferredCountry: /^any/i.test(filters.country.trim()) ? '' : filters.country,
+        budget: filters.budget,
+        ielts: /^no/i.test(filters.ielts.trim()) ? '' : filters.ielts,
+        cgpa: filters.gpa,
+        intake: filters.intake,
+        ranking: filters.ranking,
+      });
+    } catch {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const faqs = [
-    { q: 'Is UniQuest AI completely free?', a: 'During our beta, all student features, including SOP generation and profile analysis, are free to use. We will give clear notice before introducing any paid plans or usage limits.' },
-    { q: 'Is this platform specifically for Pakistani students?', a: 'While anyone can use it, we have optimized our AI tools to understand the unique academic grading and financial constraints of students from Pakistan applying abroad.' },
-    { q: 'Can I edit the generated SOPs?', a: 'Absolutely. Every SOP generated by AI is a strong foundational draft that you should customize and personalize before your final submission.' },
-    { q: 'How accurate is the profile analysis?', a: 'Our AI provides data-driven guidance based on your profile and standard university requirements, but final admission decisions always rest with the university committees.' },
-  ];
+  const sorted    = sortResults(results, sort);
+  const highCount = results.filter(r => r.admissionChance === 'High').length;
+  const medCount  = results.filter(r => r.admissionChance === 'Medium').length;
+  const lowCount  = results.filter(r => r.admissionChance === 'Low').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-['Outfit'] selection:bg-emerald-200 selection:text-emerald-900 overflow-x-hidden">
+    <div
+      className="min-h-screen"
+      style={{
+        background: '#f7f8f3',
+        fontFamily: "'Segoe UI', system-ui, sans-serif",
+      }}
+    >
+      {/* ── Page header ── */}
+      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 sm:py-5">
+        <div className="max-w-5xl mx-auto">
+          <span
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest
+              px-3 py-1 rounded-full border mb-3"
+            style={{
+              background: '#f0faf4',
+              borderColor: '#b6e8ca',
+              color: '#1a5c38',
+            }}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[#f5a623] inline-block" />
+            University Search
+          </span>
 
-      {/* ── NAVBAR ── */}
-      <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200 shadow-sm transition-all">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-emerald-500/30">
-              U
-            </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">University Finder</h1>
+          <p className="text-sm text-gray-400 mt-0.5">
+            Search real universities based on your profile, budget, and preferences.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+
+        <AIDisclaimer context="results" />
+        <SavedProfileNotice show={fromProfile} />
+
+        {/* ── Filter card ── */}
+        <div
+          className="rounded-2xl bg-white border border-gray-100 p-4 sm:p-6 mb-5"
+          style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}
+        >
+          <h2
+            className="text-[11px] font-bold uppercase tracking-widest mb-4 sm:mb-5"
+            style={{ color: '#1a5c38' }}
+          >
+            Search Filters
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+
+            {/* Degree */}
             <div>
-              <p className="font-bold text-slate-900 leading-tight text-lg">UniQuest AI</p>
-              <p className="text-xs text-slate-500 font-medium">by Ariesian Tech</p>
+              <label className={labelCls}>
+                Field / Degree <span className="text-red-400">*</span>
+              </label>
+              <input
+                name="degree"
+                value={filters.degree}
+                onChange={handleChange}
+                placeholder="e.g. Computer Science, MBA, Law"
+                className={inputCls}
+              />
+              <p className={hintCls}>Your intended field of study</p>
             </div>
+
+            {/* Country */}
+            <div>
+              <label className={labelCls}>
+                Country <span className="text-red-400">*</span>
+              </label>
+              <input
+                name="country"
+                value={filters.country}
+                onChange={handleChange}
+                placeholder='e.g. Germany, Canada, or Any'
+                className={inputCls}
+              />
+              <p className={hintCls}>Preferred country or "Any"</p>
+            </div>
+
+            {/* Budget */}
+            <div>
+              <label className={labelCls}>Monthly Budget (USD)</label>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium pointer-events-none">
+                  $
+                </span>
+                <input
+                  name="budget"
+                  value={filters.budget}
+                  onChange={handleChange}
+                  placeholder="e.g. 1000"
+                  className={`${inputCls} pl-8`}
+                  inputMode="numeric"
+                />
+              </div>
+              <p className={hintCls}>Leave blank to see all options</p>
+            </div>
+
+            {/* IELTS */}
+            <div>
+              <label className={labelCls}>IELTS Score</label>
+              <input
+                name="ielts"
+                value={filters.ielts}
+                onChange={handleChange}
+                placeholder='e.g. 7.0  or  No IELTS'
+                className={inputCls}
+                inputMode="decimal"
+              />
+              <p className={hintCls}>Type "No IELTS" if not taken</p>
+            </div>
+
+            {/* GPA */}
+            <div>
+              <label className={labelCls}>GPA / Academic Score</label>
+              <input
+                name="gpa"
+                value={filters.gpa}
+                onChange={handleChange}
+                placeholder="e.g. 3.5 / 4.0 or 75%"
+                className={inputCls}
+                inputMode="decimal"
+              />
+              <p className={hintCls}>Used for an AI estimate of fit, not a prediction</p>
+            </div>
+
+            {/* Intake */}
+            <div>
+              <label className={labelCls}>Intake Season</label>
+              <div className="flex flex-wrap gap-1.5">
+                {INTAKE_OPTIONS.map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => handleSelect('intake', opt)}
+                    className="text-xs px-3 py-1.5 rounded-lg border font-medium transition"
+                    style={
+                      filters.intake === opt
+                        ? { background: '#1a5c38', color: '#fff', borderColor: '#1a5c38' }
+                        : { background: '#fff', color: '#374151', borderColor: '#e5e7eb' }
+                    }
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+              <p className={hintCls}>Preferred enrollment period</p>
+            </div>
+
+            {/* Ranking */}
+            <div className="sm:col-span-2">
+              <label className={labelCls}>Ranking Preference</label>
+              <div className="flex flex-wrap gap-2">
+                {RANKING_OPTIONS.map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => handleSelect('ranking', opt)}
+                    className="text-xs px-4 py-1.5 rounded-lg border font-medium transition"
+                    style={
+                      filters.ranking === opt
+                        ? { background: '#1a5c38', color: '#fff', borderColor: '#1a5c38' }
+                        : { background: '#fff', color: '#374151', borderColor: '#e5e7eb' }
+                    }
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+              <p className={hintCls}>Filter by global university ranking</p>
+            </div>
+
           </div>
 
-          <div className="hidden md:flex items-center gap-8 font-semibold text-sm text-slate-600">
-            <a href="#features" className="hover:text-emerald-600 transition-colors">Features</a>
-            <a href="#how" className="hover:text-emerald-600 transition-colors">How It Works</a>
-            <a href="#consultants" className="hover:text-amber-600 transition-colors">For Consultants</a>
-            <a href="#faq" className="hover:text-emerald-600 transition-colors">FAQ</a>
-          </div>
+          {/* Error */}
+          {error && (
+            <div className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3">
+              <span className="shrink-0">⚠️</span> {error}
+            </div>
+          )}
 
-          <div className="hidden md:flex items-center gap-4">
-            <Link href="/login" className="px-5 py-2.5 rounded-full font-bold text-slate-700 hover:text-emerald-600 hover:bg-emerald-50 transition-all">Login</Link>
-            <Link href="/signup" className="px-6 py-2.5 rounded-full font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:-translate-y-0.5 transition-all">
-              Get Started Free
-            </Link>
-          </div>
-
-          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2 text-slate-600">
-            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {/* Search button */}
+          <button
+            onClick={search}
+            disabled={loading}
+            className="mt-4 sm:mt-5 w-full text-white font-bold py-3.5 rounded-xl transition
+              flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ background: loading ? '#2ecc71' : '#1a5c38' }}
+            onMouseEnter={e => { if (!loading) (e.currentTarget as HTMLButtonElement).style.background = '#155e32'; }}
+            onMouseLeave={e => { if (!loading) (e.currentTarget as HTMLButtonElement).style.background = '#1a5c38'; }}
+          >
+            {loading ? (
+              <>
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                </svg>
+                Searching universities…
+              </>
+            ) : (
+              <>🔍 Find Universities</>
+            )}
           </button>
         </div>
 
-        {menuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-100 p-6 flex flex-col gap-4 shadow-xl">
-            <a href="#features" onClick={() => setMenuOpen(false)} className="font-bold text-slate-700 p-2">Features</a>
-            <a href="#how" onClick={() => setMenuOpen(false)} className="font-bold text-slate-700 p-2">How It Works</a>
-            <a href="#consultants" onClick={() => setMenuOpen(false)} className="font-bold text-slate-700 p-2">For Consultants</a>
-            <Link href="/login" className="w-full text-center py-3 rounded-xl border-2 border-slate-200 font-bold text-slate-700">Login</Link>
-            <Link href="/signup" className="w-full text-center py-3 rounded-xl bg-emerald-600 text-white font-bold">Get Started Free</Link>
+        {/* ── Empty state ── */}
+        {searched && results.length === 0 && (
+          <div
+            className="text-center py-16 rounded-2xl bg-white border border-gray-100"
+            style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}
+          >
+            <p className="text-4xl mb-3">🎓</p>
+            <p className="text-gray-700 font-semibold">No universities found.</p>
+            <p className="text-gray-400 text-sm mt-1">
+              Try adjusting your filters or broadening your country.
+            </p>
           </div>
         )}
-      </nav>
 
-      {/* ── HERO ── */}
-      <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
-        {/* Background Gradients */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-100/50 via-slate-50 to-amber-50/30 -z-10" />
-        <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-emerald-300/20 rounded-full blur-[100px] -z-10 animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-amber-300/20 rounded-full blur-[120px] -z-10 animate-pulse" style={{ animationDelay: '2s' }} />
-
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-          <div className="relative z-10 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-emerald-100 shadow-sm text-sm font-bold text-emerald-700 mb-8">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-              </span>
-              Built specifically for Pakistani Students 🇵🇰
-            </div>
-            
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 leading-[1.1] mb-6 tracking-tight">
-              Get Admitted <br className="hidden md:block"/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-amber-500">
-                Smarter
-              </span> with AI
-            </h1>
-            
-            <p className="text-lg md:text-xl text-slate-600 mb-10 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-medium">
-              Your free, all-in-one AI companion for studying abroad. Generate powerful SOPs, analyze your profile, and discover perfectly matched international universities instantly.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
-              <Link href="/signup" className="w-full sm:w-auto px-8 py-4 rounded-full bg-slate-900 text-white font-bold text-lg hover:bg-emerald-600 hover:shadow-xl hover:shadow-emerald-500/20 hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2 group">
-                Start for Free <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <a href="#features" className="w-full sm:w-auto px-8 py-4 rounded-full bg-white border-2 border-slate-200 text-slate-700 font-bold text-lg hover:border-emerald-200 hover:bg-emerald-50 transition-all duration-300 text-center">
-                Explore Tools
-              </a>
-            </div>
-
-            <div className="flex items-center justify-center lg:justify-start gap-6 text-sm font-bold text-slate-500">
-              <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-emerald-500"/> Free during beta</div>
-              <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-emerald-500"/> No Credit Card</div>
-            </div>
-          </div>
-
-          {/* Hero Dashboard Preview */}
-          <div className="relative hidden lg:block perspective-1000">
-            <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500 to-amber-400 rounded-3xl transform rotate-3 scale-105 opacity-20 blur-2xl"></div>
-            <div className="relative bg-white/70 backdrop-blur-xl border border-white/50 shadow-2xl rounded-3xl p-6 transform -rotate-2 hover:rotate-0 transition-transform duration-500">
-              <div className="flex items-center gap-2 mb-6">
-                <div className="w-3 h-3 rounded-full bg-red-400"></div>
-                <div className="w-3 h-3 rounded-full bg-amber-400"></div>
-                <div className="w-3 h-3 rounded-full bg-green-400"></div>
-                <div className="ml-4 h-6 w-48 bg-slate-100 rounded-full flex items-center px-3 text-xs font-semibold text-slate-400">uniquestai.com/dashboard</div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2 bg-gradient-to-br from-emerald-800 to-emerald-600 rounded-2xl p-5 text-white shadow-lg">
-                  <p className="text-emerald-200 font-bold text-sm mb-1 uppercase tracking-wider">Admission Score</p>
-                  <p className="text-4xl font-black mb-1">87%</p>
-                  <p className="text-sm text-emerald-100">Strong profile for MS in Canada</p>
-                </div>
-                
-                <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5">
-                  <Sparkles className="w-6 h-6 text-amber-500 mb-2" />
-                  <p className="text-xl font-bold text-slate-800 mb-1">SOP Ready</p>
-                  <p className="text-xs text-slate-500 font-medium">Draft generated for UofT</p>
-                </div>
-                
-                <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5">
-                  <Globe className="w-6 h-6 text-indigo-500 mb-2" />
-                  <p className="text-xl font-bold text-slate-800 mb-1">5 Matches</p>
-                  <p className="text-xs text-slate-500 font-medium">Universities found</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── STATS BAR ── */}
-      <section className="border-y border-slate-200 bg-white py-12">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-slate-100">
+        {/* ── Results ── */}
+        {results.length > 0 && (
           <div>
-            <p className="text-3xl font-black text-slate-900 mb-1">Free</p>
-            <p className="text-sm font-semibold text-slate-500">During Beta</p>
-          </div>
-          <div>
-            <p className="text-3xl font-black text-slate-900 mb-1">Beta</p>
-            <p className="text-sm font-semibold text-slate-500">Now Inviting Testers</p>
-          </div>
-          <div>
-            <p className="text-3xl font-black text-slate-900 mb-1">AI</p>
-            <p className="text-sm font-semibold text-slate-500">Powered Matching</p>
-          </div>
-          <div>
-            <p className="text-3xl font-black text-slate-900 mb-1">24/7</p>
-            <p className="text-sm font-semibold text-slate-500">Admissions Assistant</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURES ── */}
-      <section id="features" className="py-24 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-sm font-black text-emerald-600 uppercase tracking-widest mb-3">AI Powered Toolkit</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tight">Everything you need to apply successfully.</h3>
-            <p className="text-lg text-slate-600 font-medium">Use our suite of AI tools to help prepare your application, then confirm every requirement with each university and the official authorities.</p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((f, i) => (
-              <Link href={f.href} key={i} className="group bg-white border border-slate-200 rounded-3xl p-8 hover:border-emerald-200 hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-2 transition-all duration-300">
-                <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 group-hover:bg-emerald-50 transition-colors">
-                  {f.icon}
+            {/* Summary bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-gray-500 text-sm">
+                  <span className="text-gray-900 font-bold">{results.length}</span> universities found
+                </p>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {highCount > 0 && (
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      {highCount} High fit
+                    </span>
+                  )}
+                  {medCount > 0 && (
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                      {medCount} Medium fit
+                    </span>
+                  )}
+                  {lowCount > 0 && (
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">
+                      {lowCount} Low fit
+                    </span>
+                  )}
                 </div>
-                <h4 className="text-xl font-bold text-slate-900 mb-3">{f.title}</h4>
-                <p className="text-slate-600 font-medium leading-relaxed mb-6">{f.description}</p>
-                <span className="text-emerald-600 font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">Try it now <ArrowRight className="w-4 h-4" /></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── HOW IT WORKS ── */}
-      <section id="how" className="py-24 bg-white relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-1/3 h-full bg-emerald-50 rounded-l-full -mr-[10%] opacity-50"></div>
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-sm font-black text-amber-600 uppercase tracking-widest mb-3">Simple Process</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Your roadmap to studying abroad</h3>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-12 relative">
-            {/* Desktop connecting line */}
-            <div className="hidden md:block absolute top-12 left-[15%] right-[15%] h-1 bg-gradient-to-r from-emerald-100 to-amber-100 rounded-full" />
-            
-            {steps.map((s, i) => (
-              <div key={i} className="relative z-10 flex flex-col items-center text-center group">
-                <div className={`w-24 h-24 rounded-full ${s.color} flex items-center justify-center mb-6 shadow-xl shadow-slate-200 border-4 border-white group-hover:scale-110 transition-transform duration-300`}>
-                  {s.icon}
-                </div>
-                <div className={`absolute top-0 right-1/4 translate-x-4 w-8 h-8 rounded-full ${s.num} text-white font-black flex items-center justify-center border-4 border-white shadow-md`}>
-                  {i + 1}
-                </div>
-                <h4 className="text-xl font-bold text-slate-900 mb-3">{s.title}</h4>
-                <p className="text-slate-600 font-medium max-w-sm">{s.description}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* ── FOR CONSULTANTS ── */}
-      <section id="consultants" className="py-24 bg-slate-900 text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-emerald-500/20 rounded-full blur-[120px]"></div>
-        
-        <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-sm font-bold text-amber-300 mb-8 backdrop-blur-sm">
-            <Briefcase className="w-4 h-4" /> Coming Soon
-          </div>
-          <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tight">Are you an Admission Consultant?</h2>
-          <p className="text-xl text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-            We are planning a marketplace to connect verified consultants with students. It is not available yet.
-          </p>
-          <div className="bg-white/5 border border-white/10 rounded-3xl p-8 md:p-12 max-w-4xl mx-auto backdrop-blur-md">
-            <div className="grid md:grid-cols-3 gap-8">
-              <div>
-                <p className="text-3xl font-black text-white mb-2">High Quality</p>
-                <p className="text-slate-400 font-medium">Get connected with students who have complete, analyzed profiles.</p>
-              </div>
-              <div>
-                <p className="text-3xl font-black text-emerald-400 mb-2">Zero Spam</p>
-                <p className="text-slate-400 font-medium">Only receive requests from students matching your exact expertise.</p>
-              </div>
-              <div>
-                <p className="text-3xl font-black text-amber-400 mb-2">Grow Business</p>
-                <p className="text-slate-400 font-medium">Expand your reach without spending on marketing.</p>
-              </div>
-            </div>
-            <div className="mt-12 pt-8 border-t border-white/10">
-              <button className="px-8 py-4 rounded-full bg-white text-slate-900 font-bold text-lg hover:bg-emerald-50 transition-colors">
-                Join Consultant Waitlist
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FAQ ── */}
-      <section id="faq" className="py-24 bg-slate-50">
-        <div className="max-w-3xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-sm font-black text-indigo-600 uppercase tracking-widest mb-3">Got Questions?</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Frequently Asked</h3>
-          </div>
-          <div className="flex flex-col gap-4">
-            {faqs.map((faq, i) => (
-              <div key={i} className="bg-white border border-slate-200 rounded-2xl overflow-hidden transition-all duration-300 shadow-sm hover:shadow-md">
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full text-left px-6 py-5 flex items-center justify-between font-bold text-slate-800 text-lg"
+              {/* Sort dropdown */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-400 font-medium">Sort:</span>
+                <select
+                  value={sort}
+                  onChange={e => setSort(e.target.value)}
+                  className="text-xs bg-white border border-gray-200 text-gray-800 rounded-lg px-2.5 py-1.5
+                    focus:outline-none focus:border-[#2ecc71] transition"
                 >
-                  {faq.q}
-                  <span className={`w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 transition-transform duration-300 ${openFaq === i ? 'rotate-180 bg-emerald-100 text-emerald-600' : ''}`}>
-                    ↓
-                  </span>
-                </button>
-                <div className={`px-6 overflow-hidden transition-all duration-300 ${openFaq === i ? 'max-h-40 pb-6 opacity-100' : 'max-h-0 opacity-0'}`}>
-                  <p className="text-slate-600 font-medium leading-relaxed">{faq.a}</p>
-                </div>
+                  {SORT_OPTIONS.map(o => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
 
-      {/* ── FINAL CTA ── */}
-      <section className="py-24 bg-white border-t border-slate-200">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tight">Ready to start your journey?</h2>
-          <p className="text-xl text-slate-600 mb-10 font-medium">Join our beta testers and try the tools. No credit card required. Free during beta.</p>
-          <Link href="/signup" className="inline-block px-10 py-5 rounded-full bg-emerald-600 text-white font-black text-xl hover:bg-emerald-700 shadow-xl shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:-translate-y-1 transition-all duration-300">
-            Create Free Account Now
-          </Link>
-        </div>
-      </section>
+            {/* University cards */}
+            <div className="space-y-3">
+              {sorted.map((uni, i) => {
+                const cfg = chanceCfg[uni.admissionChance] ?? chanceCfg.Medium;
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-2xl bg-white border border-gray-100 border-l-4 ${cfg.card} p-4 sm:p-5 transition hover:shadow-sm`}
+                    style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+                  >
+                    {/* Card header */}
+                    <div className="flex items-start justify-between gap-3 mb-3 sm:mb-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">{uni.name}</h3>
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${cfg.badge}`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot} shrink-0`} />
+                            {uni.admissionChance} fit (AI estimate)
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-400">📍 {uni.city}, {uni.country}</p>
+                      </div>
 
-      {/* ── FOOTER ── */}
-      <footer className="bg-slate-900 text-slate-400 py-12 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-black">U</div>
-            <span className="font-bold text-white text-lg">UniQuest AI</span>
-          </div>
-          <div className="flex gap-6 font-medium text-sm">
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-          </div>
-          <p className="text-sm">© {new Date().getFullYear()} Ariesian Tech. All rights reserved.</p>
-        </div>
-      </footer>
+                      {uni.website && uni.website !== 'N/A' && (
+                        <a
+                          href={uni.website.startsWith('http') ? uni.website : `https://${uni.website}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border transition"
+                          style={{
+                            color: '#1a5c38',
+                            borderColor: '#b6e8ca',
+                            background: '#f0faf4',
+                          }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#dcf5e7'; }}
+                          onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#f0faf4'; }}
+                        >
+                          Visit →
+                        </a>
+                      )}
+                    </div>
 
+                    {/* Info chips — 1 col on mobile, 3 on sm+ */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+                      {[
+                        { label: 'Tuition',       value: uni.tuition       },
+                        { label: 'Language',       value: uni.language      },
+                        { label: 'IELTS Required', value: uni.ieltsRequired },
+                      ].map(({ label, value }) => (
+                        <div
+                          key={label}
+                          className="rounded-xl px-3 py-2 sm:py-2.5 border flex sm:block items-center gap-2 sm:gap-0"
+                          style={{ background: '#f7f8f3', borderColor: '#e8ede6' }}
+                        >
+                          <p
+                            className="text-[10px] font-bold uppercase tracking-widest sm:mb-1 shrink-0"
+                            style={{ color: '#1a5c38' }}
+                          >
+                            {label}
+                          </p>
+                          <p className="text-sm font-semibold text-gray-800">{value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Program tags */}
+                    {uni.programs?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {uni.programs.map((p, j) => (
+                          <span
+                            key={j}
+                            className="text-xs px-2.5 py-1 rounded-full border font-medium"
+                            style={{
+                              background: '#f0faf4',
+                              borderColor: '#b6e8ca',
+                              color: '#1a5c38',
+                            }}
+                          >
+                            {p}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
