@@ -6,6 +6,7 @@ import { auth } from '@/lib/firebase';
 import { useAcademicProfile, rememberProfile } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
 import AIDisclaimer from '@/components/AIDisclaimer';
+import { checkField } from '@/lib/inputQuality';
 import Link from 'next/link';
 
 interface Scholarship {
@@ -21,13 +22,19 @@ interface Scholarship {
 }
 
 const DEGREE_OPTIONS   = ["High School", "Bachelor's (BS)", "Master's (MS)", "PhD", "Postdoc"];
+// These are only SUGGESTIONS. The student can type any country or field of study.
 const COUNTRY_OPTIONS  = [
-  'USA', 'UK', 'Canada', 'Australia', 'Germany', 'France', 'Netherlands',
-  'Sweden', 'Norway', 'Switzerland', 'Japan', 'South Korea', 'China', 'UAE', 'Any Country',
+  'USA', 'UK', 'Canada', 'Australia', 'New Zealand', 'Germany', 'France', 'Italy', 'Spain',
+  'Netherlands', 'Belgium', 'Austria', 'Ireland', 'Sweden', 'Norway', 'Denmark', 'Finland',
+  'Switzerland', 'Poland', 'Hungary', 'Romania', 'Czech Republic', 'Türkiye', 'Japan',
+  'South Korea', 'China', 'Malaysia', 'Singapore', 'UAE', 'Saudi Arabia', 'Qatar', 'Any Country',
 ];
 const FIELD_OPTIONS    = [
-  'Computer Science', 'Engineering', 'Business / MBA', 'Medicine', 'Law',
-  'Arts & Humanities', 'Social Sciences', 'Natural Sciences', 'Education', 'Agriculture', 'Other',
+  'Computer Science', 'Software Engineering', 'Artificial Intelligence', 'Data Science', 'Cyber Security',
+  'Engineering', 'Electrical Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Architecture',
+  'Business / MBA', 'Economics', 'Finance', 'Medicine', 'Pharmacy', 'Nursing', 'Public Health', 'Law',
+  'Arts & Humanities', 'Social Sciences', 'Psychology', 'Natural Sciences', 'Physics', 'Mathematics',
+  'Chemistry', 'Biotechnology', 'Environmental Science', 'Education', 'Agriculture', 'Design',
 ];
 const FINANCIAL_OPTIONS = ['Yes, I have financial need', 'No financial need', 'Prefer not to say'];
 
@@ -84,10 +91,10 @@ export default function ScholarshipFinder() {
     const degreeMap: Record<string, string> = {
       "Bachelor's": "Bachelor's (BS)", "Master's": "Master's (MS)", PhD: 'PhD',
     };
-    fill(/^any/i.test(profile.preferredCountry ?? '') ? 'Any Country' : profile.preferredCountry, COUNTRY_OPTIONS, setCountryOfStudy);
+    fill(/^any/i.test(profile.preferredCountry ?? '') ? 'Any Country' : profile.preferredCountry, null, setCountryOfStudy);
     fill(profile.homeCountry?.split(',').pop()?.trim(), null, setCountryOfOrigin);
     fill(degreeMap[profile.targetLevel ?? ''], DEGREE_OPTIONS, setDegree);
-    fill(profile.fieldOfInterest, FIELD_OPTIONS, setField);
+    fill(profile.fieldOfInterest, null, setField);
     fill(profile.cgpa, null, setGpa);
     fill(profile.ielts, null, setIelts);
     fill(profile.financialNeed, FINANCIAL_OPTIONS, setFinancialNeed);
@@ -102,10 +109,27 @@ export default function ScholarshipFinder() {
     return () => unsub();
   }, []);
 
-  const canSearch = countryOfStudy && degree && field;
+  const canSearch = countryOfStudy.trim() && degree && field.trim();
 
   const search = async () => {
     if (!canSearch) { setError('Please fill in Country of Study, Degree, and Field of Study.'); return; }
+
+    // The country and field can be typed freely, so check they are made of real words
+    const typed: [string, string][] = [
+      ['Country of Study', countryOfStudy],
+      ['Field of Study', field],
+      ['Country of Origin', countryOfOrigin],
+    ];
+    const problems = typed
+      .map(([label, value]) => {
+        const reason = checkField('entity', value);
+        return reason ? `• ${label}: "${value.trim().slice(0, 40)}" ${reason}.` : null;
+      })
+      .filter((p): p is string => !!p);
+    if (problems.length) {
+      setError(['Please check what you typed:', ...problems].join('\n'));
+      return;
+    }
     setLoading(true); setError(''); setResults([]); setSearched(false);
     try {
       const token = await auth.currentUser?.getIdToken();
@@ -113,7 +137,7 @@ export default function ScholarshipFinder() {
       const res = await fetch('/api/scholarship-finder', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ countryOfStudy, countryOfOrigin, degree, field, gpa, ielts, financialNeed }),
+        body: JSON.stringify({ countryOfStudy: countryOfStudy.trim(), countryOfOrigin: countryOfOrigin.trim(), degree, field: field.trim(), gpa, ielts, financialNeed }),
       });
       const data = await res.json();
       if (res.status === 401) { setError('Session expired. Please log in again.'); return; }
@@ -126,10 +150,10 @@ export default function ScholarshipFinder() {
         "Bachelor's (BS)": "Bachelor's", "Master's (MS)": "Master's", PhD: 'PhD',
       };
       rememberProfile({
-        preferredCountry: countryOfStudy === 'Any Country' ? '' : countryOfStudy,
+        preferredCountry: /^any/i.test(countryOfStudy.trim()) ? '' : countryOfStudy.trim(),
         homeCountry: profile?.homeCountry ? '' : countryOfOrigin, // never overwrite a more detailed saved value
         targetLevel: levelMap[degree] ?? '',
-        fieldOfInterest: field,
+        fieldOfInterest: field.trim(),
         cgpa: gpa,
         ielts,
         financialNeed,
@@ -227,10 +251,19 @@ export default function ScholarshipFinder() {
               <label className={labelCls} style={{ color: '#1a5c38' }}>
                 Country of Study <span className="text-red-400">*</span>
               </label>
-              <select value={countryOfStudy} onChange={e => setCountryOfStudy(e.target.value)} className={selectCls}>
-                <option value="">Select country</option>
-                {COUNTRY_OPTIONS.map(c => <option key={c}>{c}</option>)}
-              </select>
+              <input
+                list="country-suggestions"
+                value={countryOfStudy}
+                onChange={e => setCountryOfStudy(e.target.value)}
+                placeholder="Type or choose a country"
+                autoComplete="off"
+                maxLength={60}
+                className={inputCls}
+              />
+              <datalist id="country-suggestions">
+                {COUNTRY_OPTIONS.map(c => <option key={c} value={c} />)}
+              </datalist>
+              <p className={hintCls}>Choose from the list or type any country</p>
             </div>
 
             {/* Country of Origin */}
@@ -261,10 +294,19 @@ export default function ScholarshipFinder() {
               <label className={labelCls} style={{ color: '#1a5c38' }}>
                 Field of Study <span className="text-red-400">*</span>
               </label>
-              <select value={field} onChange={e => setField(e.target.value)} className={selectCls}>
-                <option value="">Select field</option>
-                {FIELD_OPTIONS.map(f => <option key={f}>{f}</option>)}
-              </select>
+              <input
+                list="field-suggestions"
+                value={field}
+                onChange={e => setField(e.target.value)}
+                placeholder="Type or choose a field of study"
+                autoComplete="off"
+                maxLength={80}
+                className={inputCls}
+              />
+              <datalist id="field-suggestions">
+                {FIELD_OPTIONS.map(f => <option key={f} value={f} />)}
+              </datalist>
+              <p className={hintCls}>Choose from the list or type your own, for example Marine Biology</p>
             </div>
 
             {/* GPA */}
@@ -316,7 +358,7 @@ export default function ScholarshipFinder() {
 
           {/* Error */}
           {error && (
-            <div className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3">
+            <div role="alert" className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3 whitespace-pre-line">
               <span>⚠️</span> {error}
             </div>
           )}

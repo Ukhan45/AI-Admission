@@ -2,6 +2,7 @@ import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { checkField } from '@/lib/inputQuality';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -76,10 +77,33 @@ export async function POST(req: Request) {
       return Response.json({ error: 'unauthorized' }, { status: 401 });
     }
 
-    const { countryOfStudy, countryOfOrigin, degree, field, gpa, ielts, financialNeed } = await req.json();
+    // The country and field of study can be typed freely, so trim, cap their
+    // length and check that they are real words before they go into a prompt.
+    const body = await req.json();
+    const text = (v: unknown, max: number) =>
+      typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+    const countryOfStudy = text(body.countryOfStudy, 80);
+    const countryOfOrigin = text(body.countryOfOrigin, 80);
+    const degree = text(body.degree, 40);
+    const field = text(body.field, 100);
+    const gpa = text(body.gpa, 30);
+    const ielts = text(body.ielts, 30);
+    const financialNeed = text(body.financialNeed, 60);
 
     if (!countryOfStudy || !degree || !field) {
       return Response.json({ error: 'Missing required search parameters.' }, { status: 400 });
+    }
+    if (!['High School', "Bachelor's (BS)", "Master's (MS)", 'PhD', 'Postdoc'].includes(degree)) {
+      return Response.json({ error: 'Please choose a degree level from the list.' }, { status: 400 });
+    }
+    const badInputs = ([['Country of Study', countryOfStudy], ['Field of Study', field], ['Country of Origin', countryOfOrigin]] as const)
+      .map(([label, value]) => {
+        const reason = value ? checkField('entity', value) : null;
+        return reason ? `${label}: "${value.slice(0, 40)}" ${reason}.` : null;
+      })
+      .filter((m): m is string => !!m);
+    if (badInputs.length) {
+      return Response.json({ error: ['Please check what you typed:', ...badInputs.map((m) => `• ${m}`)].join('\n') }, { status: 400 });
     }
 
     const systemPrompt = `You are the world's leading authority on international government, institutional, and private higher education scholarships.
