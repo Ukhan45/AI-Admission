@@ -22,20 +22,6 @@ interface Scholarship {
 }
 
 const DEGREE_OPTIONS   = ["High School", "Bachelor's (BS)", "Master's (MS)", "PhD", "Postdoc"];
-// These are only SUGGESTIONS. The student can type any country or field of study.
-const COUNTRY_OPTIONS  = [
-  'USA', 'UK', 'Canada', 'Australia', 'New Zealand', 'Germany', 'France', 'Italy', 'Spain',
-  'Netherlands', 'Belgium', 'Austria', 'Ireland', 'Sweden', 'Norway', 'Denmark', 'Finland',
-  'Switzerland', 'Poland', 'Hungary', 'Romania', 'Czech Republic', 'Türkiye', 'Japan',
-  'South Korea', 'China', 'Malaysia', 'Singapore', 'UAE', 'Saudi Arabia', 'Qatar', 'Any Country',
-];
-const FIELD_OPTIONS    = [
-  'Computer Science', 'Software Engineering', 'Artificial Intelligence', 'Data Science', 'Cyber Security',
-  'Engineering', 'Electrical Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Architecture',
-  'Business / MBA', 'Economics', 'Finance', 'Medicine', 'Pharmacy', 'Nursing', 'Public Health', 'Law',
-  'Arts & Humanities', 'Social Sciences', 'Psychology', 'Natural Sciences', 'Physics', 'Mathematics',
-  'Chemistry', 'Biotechnology', 'Environmental Science', 'Education', 'Agriculture', 'Design',
-];
 const FINANCIAL_OPTIONS = ['Yes, I have financial need', 'No financial need', 'Prefer not to say'];
 
 // UniQuest AI theme: light-mode badge styles
@@ -252,18 +238,14 @@ export default function ScholarshipFinder() {
                 Country of Study <span className="text-red-400">*</span>
               </label>
               <input
-                list="country-suggestions"
                 value={countryOfStudy}
                 onChange={e => setCountryOfStudy(e.target.value)}
-                placeholder="Type or choose a country"
+                placeholder="Enter a country"
                 autoComplete="off"
                 maxLength={60}
                 className={inputCls}
               />
-              <datalist id="country-suggestions">
-                {COUNTRY_OPTIONS.map(c => <option key={c} value={c} />)}
-              </datalist>
-              <p className={hintCls}>Choose from the list or type any country</p>
+              <p className={hintCls}>Enter any country</p>
             </div>
 
             {/* Country of Origin */}
@@ -295,18 +277,14 @@ export default function ScholarshipFinder() {
                 Field of Study <span className="text-red-400">*</span>
               </label>
               <input
-                list="field-suggestions"
                 value={field}
                 onChange={e => setField(e.target.value)}
-                placeholder="Type or choose a field of study"
+                placeholder="Enter a field of study"
                 autoComplete="off"
                 maxLength={80}
                 className={inputCls}
               />
-              <datalist id="field-suggestions">
-                {FIELD_OPTIONS.map(f => <option key={f} value={f} />)}
-              </datalist>
-              <p className={hintCls}>Choose from the list or type your own, for example Marine Biology</p>
+              <p className={hintCls}>Enter any field, for example Marine Biology</p>
             </div>
 
             {/* GPA */}
