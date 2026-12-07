@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { incrementStat } from '@/lib/stats';
@@ -9,16 +9,16 @@ import AIDisclaimer, { DraftNotice } from '@/components/AIDisclaimer';
 import { parseAcademicScore } from '@/lib/academicScore';
 import { cleanLetterText } from '@/lib/cleanText';
 import { checkLetterInputs, formatProblems, problemsToFieldErrors } from '@/lib/inputQuality';
+import { FORM_SECTIONS, requiredFor, pickFormFields, type LetterType } from '@/lib/letterFields';
 import Link from 'next/link';
 
-type LetterType = 'sop' | 'lor_academic' | 'lor_professional' | 'motivation_letter' | 'visa_letter';
 type DegreeLevel = "Bachelor's" | "Master's" | 'PhD';
 
 const LETTER_CONFIGS: Record<LetterType, { label: string; icon: string; subtitle: string; idealWords: [number, number] }> = {
   sop: {
     label: 'Statement of Purpose (SOP)',
     icon: '📝',
-    subtitle: 'Standard 7-paragraph academic SOP for US, UK, Canada & global graduate programs.',
+    subtitle: 'A personal statement for your application, written only from the details you give.',
     idealWords: [600, 750],
   },
   lor_academic: {
@@ -42,7 +42,7 @@ const LETTER_CONFIGS: Record<LetterType, { label: string; icon: string; subtitle
   visa_letter: {
     label: 'Visa Cover Letter & Study Plan',
     icon: '🛂',
-    subtitle: 'Persuasive embassy cover letter demonstrating genuine student intent & strong home ties.',
+    subtitle: 'A cover letter for your student visa application, built from your real funding and home-country details.',
     idealWords: [550, 700],
   },
 };
@@ -150,11 +150,8 @@ export default function SopGenerator() {
     return () => window.clearTimeout(t);
   }, [successMessage]);
 
-  const isFormValid = () => {
-    if (!form.name || !form.university || !form.field) return false;
-    if (letterType !== 'visa_letter' && (!form.degree || !form.cgpa)) return false;
-    return true;
-  };
+  // The required boxes depend on the document type (see lib/letterFields.ts)
+  const isFormValid = () => requiredFor(letterType).every((n) => (form[n] ?? '').trim().length > 0);
 
   const generateLetter = async () => {
     if (!isFormValid()) {
@@ -162,7 +159,7 @@ export default function SopGenerator() {
       return;
     }
 
-    if (letterType !== 'visa_letter') {
+    if (form.cgpa.trim() && (letterType === 'sop' || letterType === 'motivation_letter' || letterType === 'lor_academic')) {
       const score = parseAcademicScore(form.cgpa);
       if (!score.ok) {
         setError(score.error);
@@ -200,7 +197,7 @@ export default function SopGenerator() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          ...form,
+          ...pickFormFields(letterType, form),
           letterType,
           degreeLevel,
         }),
@@ -303,11 +300,11 @@ export default function SopGenerator() {
           <div>
             <span className="inline-flex items-center gap-1.5 bg-[#f0faf6] border border-[#b6e8d4] text-[#2d9e7a] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#f5a623] inline-block" />
-              High-Accuracy Document Suite
+              AI Document Suite · Beta
             </span>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900">AI Letter & SOP Suite</h1>
             <p className="text-sm text-gray-400 mt-0.5">
-              Draft authentic, human-grade Statements of Purpose, Recommendation Letters, Motivation Letters, and Visa Plans.
+              Draft Statements of Purpose, recommendation letters, motivation letters and visa cover letters from your own details. Always review and edit before you use them.
             </p>
           </div>
           <Link
@@ -401,296 +398,51 @@ export default function SopGenerator() {
           </div>
 
           <div className="p-4 sm:p-6 space-y-6">
-            {/* ── Candidate & Target Institution ── */}
-            <div>
-              <p className={sectionCls}>A — Target Institution & Candidate</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className={labelCls}>
-                    Candidate Full Name <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    placeholder="e.g. Aisha Khan"
-                    className={fieldCls('name')}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>
-                    Target University / Institution <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    name="university"
-                    value={form.university}
-                    onChange={handleChange}
-                    placeholder="e.g. Technical University of Munich (TUM)"
-                    className={fieldCls('university')}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>
-                    Intended Program / Field of Study <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    name="field"
-                    value={form.field}
-                    onChange={handleChange}
-                    placeholder="e.g. Data Engineering & Analytics"
-                    className={fieldCls('field')}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>
-                    Completed Degree <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    name="degree"
-                    value={form.degree}
-                    onChange={handleChange}
-                    placeholder="e.g. BS Computer Science"
-                    className={fieldCls('degree')}
-                  />
-                </div>
-
-                <div>
-                  <label className={labelCls}>
-                    CGPA / Academic Score <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    name="cgpa"
-                    value={form.cgpa}
-                    onChange={handleChange}
-                    placeholder="e.g. 3.75 / 4.0 or 85%"
-                    className={fieldCls('cgpa')}
-                  />
-                </div>
-
-                {letterType === 'visa_letter' && (
-                  <div>
-                    <label className={labelCls}>
-                      Destination Country <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      name="destinationCountry"
-                      value={form.destinationCountry}
-                      onChange={handleChange}
-                      placeholder="e.g. Germany"
-                      className={fieldCls('destinationCountry')}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* ── LOR Specific Fields ── */}
-            {(letterType === 'lor_academic' || letterType === 'lor_professional') && (
-              <div>
-                <p className={sectionCls}>
-                  B — {letterType === 'lor_academic' ? 'Academic Recommender' : 'Professional Recommender'} Details
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelCls}>
-                      Recommender Full Name <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      name="recommenderName"
-                      value={form.recommenderName}
-                      onChange={handleChange}
-                      placeholder={letterType === 'lor_academic' ? 'e.g. Prof. Dr. Robert Davies' : 'e.g. Sarah Jenkins'}
-                      className={fieldCls('recommenderName')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelCls}>
-                      Recommender Title / Designation <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      name="recommenderTitle"
-                      value={form.recommenderTitle}
-                      onChange={handleChange}
-                      placeholder={
-                        letterType === 'lor_academic'
-                          ? 'e.g. Professor & Head of Computer Science'
-                          : 'e.g. VP of Software Engineering'
-                      }
-                      className={fieldCls('recommenderTitle')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelCls}>
-                      {letterType === 'lor_academic' ? 'University / Department' : 'Company / Organization'}
-                    </label>
-                    <input
-                      name="institutionOrCompany"
-                      value={form.institutionOrCompany}
-                      onChange={handleChange}
-                      placeholder={letterType === 'lor_academic' ? 'e.g. School of Computing' : 'e.g. FinTech Solutions Ltd'}
-                      className={fieldCls('institutionOrCompany')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelCls}>Professional / Academic Relationship</label>
-                    <input
-                      name="relationship"
-                      value={form.relationship}
-                      onChange={handleChange}
-                      placeholder="e.g. Supervised the candidate's senior research thesis for 2 years"
-                      className={fieldCls('relationship')}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ── Visa Specific Fields ── */}
-            {letterType === 'visa_letter' && (
-              <div>
-                <p className={sectionCls}>B — Visa Dossier & Financial Information</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelCls}>Applicant Home Country / City</label>
-                    <input
-                      name="homeCountry"
-                      value={form.homeCountry}
-                      onChange={handleChange}
-                      placeholder="e.g. Lahore, Pakistan"
-                      className={fieldCls('homeCountry')}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelCls}>Funding Source & Financial Proof</label>
-                    <input
-                      name="fundingSource"
-                      value={form.fundingSource}
-                      onChange={handleChange}
-                      placeholder="e.g. Fintiba Blocked Account of €11,904 + family savings"
-                      className={fieldCls('fundingSource')}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className={labelCls}>Ties to Home Country & Career Intent Upon Return</label>
-                    <textarea
-                      name="homeCountryTies"
-                      value={form.homeCountryTies}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder="e.g. Established family assets, strong industry demand in home country tech sector, commitment to join a leading regional firm as a Senior Security Engineer upon graduation."
-                      className={`${fieldCls('homeCountryTies')} resize-none`}
-                    />
-                    <p className={hintCls}>Embassies require solid proof of intent to return home after studies</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ── Achievements, Experience & Background ── */}
-            <div>
-              <p className={sectionCls}>
-                {letterType === 'lor_academic'
-                  ? 'C — Academic Projects & Candidate Strengths'
-                  : letterType === 'lor_professional'
-                  ? 'C — Work Contributions & Leadership'
-                  : 'C — Applied Projects & Experience'}
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={labelCls}>
-                    {letterType === 'lor_academic'
-                      ? 'Key Projects, Publications or Lab Work'
-                      : 'Key Projects & Measurable Achievements'}
-                  </label>
-                  <textarea
-                    name="achievements"
-                    value={form.achievements}
-                    onChange={handleChange}
-                    rows={4}
-                    placeholder="e.g. Designed a distributed consensus prototype using Raft, reducing replication latency by 25%. Published results in university undergraduate symposium."
-                    className={`${fieldCls('achievements')} resize-none`}
-                  />
-                  <p className={hintCls}>Mention specific tools, methodologies, and quantitative results</p>
-                </div>
-
-                <div>
-                  <label className={labelCls}>
-                    {letterType === 'lor_professional'
-                      ? 'Work Responsibilities & Execution'
-                      : 'Work / Internship / Laboratory Experience'}
-                  </label>
-                  <textarea
-                    name="experience"
-                    value={form.experience}
-                    onChange={handleChange}
-                    rows={4}
-                    placeholder="e.g. 6-month software engineering internship. Worked with backend microservices in Go and implemented automated CI/CD pipelines with Docker."
-                    className={`${fieldCls('experience')} resize-none`}
-                  />
-                  <p className={hintCls}>Mention real responsibilities and team problem solving</p>
-                </div>
-              </div>
-            </div>
-
-            {/* ── Goals & Fit (SOP, Motivation, Visa) ── */}
-            {letterType !== 'lor_academic' && letterType !== 'lor_professional' && (
-              <div>
-                <p className={sectionCls}>D — Goals, Research & Program Synergy</p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelCls}>Career Goals (Post-Graduation)</label>
-                    <textarea
-                      name="goals"
-                      value={form.goals}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder="e.g. Lead architecture of cloud security systems at a top technology firm; long-term establish a specialized cybersecurity consultancy."
-                      className={`${fieldCls('goals')} resize-none`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelCls}>Research / Academic Interests</label>
-                    <textarea
-                      name="researchInterest"
-                      value={form.researchInterest}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder="e.g. High-performance distributed systems, formal verification, and memory safety."
-                      className={`${fieldCls('researchInterest')} resize-none`}
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <label className={labelCls}>
-                    Why This University & Program?{' '}
-                    <span className="text-[#f5a623] normal-case font-bold tracking-normal">
-                      (Crucial for authenticity)
-                    </span>
-                  </label>
-                  <textarea
-                    name="whyUniversity"
-                    value={form.whyUniversity}
-                    onChange={handleChange}
-                    rows={3}
-                    placeholder="e.g. The program's core focus on distributed algorithms matches my project background. I am eager to join the Chair of Distributed Systems led by Prof. [Name] and leverage the institute's industry ties with [Company/Hub]."
-                    className={`${fieldCls('whyUniversity')} resize-none`}
-                  />
-                  <p className={hintCls}>
-                    Naming a specific professor, institute, lab, or curricular module dramatically increases admission success.
+            {/* The boxes below change with the document type (see lib/letterFields.ts) */}
+            {FORM_SECTIONS[letterType].map((section) => (
+              <div key={`${letterType}-${section.title}`}>
+                <p className={sectionCls}>{section.title}</p>
+                {section.note && (
+                  <p className="mb-3 rounded-lg bg-[#eefaf5] px-3 py-2 text-xs font-semibold leading-5 text-[#1a6b45]">
+                    {section.note}
                   </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {section.fields.map((f) => (
+                    <div key={f.name} className={f.fullWidth ? 'sm:col-span-2' : ''}>
+                      <label className={labelCls}>
+                        {f.label}
+                        {f.required && <span className="text-red-400"> *</span>}
+                        {f.badge && (
+                          <span className="ml-1 text-[#f5a623] normal-case font-bold tracking-normal">
+                            ({f.badge})
+                          </span>
+                        )}
+                      </label>
+                      {f.multiline ? (
+                        <textarea
+                          name={f.name}
+                          value={form[f.name]}
+                          onChange={handleChange}
+                          rows={f.rows ?? 3}
+                          placeholder={f.placeholder}
+                          className={`${fieldCls(f.name)} resize-none`}
+                        />
+                      ) : (
+                        <input
+                          name={f.name}
+                          value={form[f.name]}
+                          onChange={handleChange}
+                          placeholder={f.placeholder}
+                          className={fieldCls(f.name)}
+                        />
+                      )}
+                      {f.hint && <p className={hintCls}>{f.hint}</p>}
+                    </div>
+                  ))}
                 </div>
               </div>
-            )}
+            ))}
 
             {/* ── Error ── */}
             {error && (
@@ -713,10 +465,10 @@ export default function SopGenerator() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                   </svg>
-                  Drafting high-accuracy {currentCfg.label}…
+                  Drafting your {currentCfg.label}…
                 </>
               ) : (
-                `✨ Generate High-Accuracy ${currentCfg.label.split('(')[0].trim()}`
+                `✨ Generate ${currentCfg.label.split('(')[0].trim()} Draft`
               )}
             </button>
           </div>

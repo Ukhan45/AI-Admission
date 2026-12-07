@@ -123,15 +123,22 @@ export function buildLetterPrompt(
   if (university.length < 2) return fail('Please enter the target university.');
   if (field.length < 2) return fail('Please enter the intended program or field of study.');
 
+  // Which academic details each document needs (the form shows the same ones):
+  //  SOP and motivation letter: degree and CGPA are required.
+  //  Academic LOR: degree is required, CGPA is optional.
+  //  Professional LOR and visa letter: the form does not ask for CGPA.
   let score: string | null = null;
-  if (letterType !== 'visa_letter') {
-    if (degree.length < 3) return fail('Please enter your completed degree, for example "BS Computer Science".');
+  const needsDegree = letterType === 'sop' || letterType === 'motivation_letter' || letterType === 'lor_academic';
+  const needsScore = letterType === 'sop' || letterType === 'motivation_letter';
+  const usesScore = needsScore || letterType === 'lor_academic';
+
+  if (needsDegree && degree.length < 3) {
+    return fail('Please enter the completed degree, for example "BS Computer Science".');
+  }
+  if (usesScore && (needsScore || cgpaRaw)) {
     const sc = parseAcademicScore(cgpaRaw);
     if (!sc.ok) return fail(sc.error);
     score = sc.display;
-  } else if (cgpaRaw) {
-    const sc = parseAcademicScore(cgpaRaw);
-    if (sc.ok) score = sc.display;
   }
 
   const has = (s: string) => s.length >= MIN_DETAIL;
@@ -363,9 +370,10 @@ export function buildLetterPrompt(
     add('Destination country', destinationCountry);
     add('University', university);
     add('Program', `${level} in ${field}`);
-    add('Academic background', degree ? `${degree}${score ? ` (${score})` : ''}` : '');
+    add('Latest completed degree', degree);
     add('How studies will be funded', fundingSource, 10);
     add('Ties to the home country', homeCountryTies, 10);
+    add('Why this program and country', whyUni, MIN_DETAIL);
     add('Career plan after studies', goals, MIN_DETAIL);
 
     systemPrompt =

@@ -46,7 +46,7 @@ const FIELDS_BY_TYPE: Record<string, string[]> = {
   motivation_letter: ['name', 'university', 'field', 'degree', 'achievements', 'experience', 'goals', 'researchInterest', 'whyUniversity'],
   lor_academic: ['name', 'university', 'field', 'degree', 'achievements', 'experience', 'researchInterest', 'recommenderName', 'recommenderTitle', 'institutionOrCompany', 'relationship'],
   lor_professional: ['name', 'university', 'field', 'achievements', 'experience', 'goals', 'recommenderName', 'recommenderTitle', 'institutionOrCompany', 'relationship'],
-  visa_letter: ['name', 'university', 'field', 'degree', 'goals', 'destinationCountry', 'homeCountry', 'fundingSource', 'homeCountryTies'],
+  visa_letter: ['name', 'university', 'field', 'degree', 'goals', 'whyUniversity', 'destinationCountry', 'homeCountry', 'fundingSource', 'homeCountryTies'],
 };
 
 // Real abbreviations that contain no vowels (lowercase forms)
@@ -62,6 +62,7 @@ const FILLER = new Set([
   'test', 'testing', 'asdf', 'asd', 'abc', 'abcd', 'xyz', 'qwerty', 'none', 'na', 'nil', 'null',
   'nothing', 'okay', 'ok', 'hello', 'hi', 'haha', 'hahaha', 'lol', 'dummy', 'sample', 'demo', 'xxx',
   'aaa', 'zzz', 'idk', 'blah', 'random', 'something', 'anything', 'yes', 'no', 'nope', 'hmm',
+  'other', 'others', 'n/a', 'not applicable',
 ]);
 
 const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];

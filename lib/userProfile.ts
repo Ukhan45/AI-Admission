@@ -56,12 +56,19 @@ function pick(data: Record<string, unknown>): AcademicProfile {
   return out;
 }
 
+// Dropdown leftovers such as "Other" or "Any" say nothing about the student,
+// so they are never saved and never used to fill a form.
+const PLACEHOLDER_VALUE = /^(other|others|any|any country|none|n\/a|na|not applicable|not sure|select\.*|choose\.*)$/i;
+export const isPlaceholderValue = (v: unknown): boolean =>
+  typeof v === 'string' && PLACEHOLDER_VALUE.test(v.trim());
+
 function clean(data: Partial<AcademicProfile>, keepEmpty: boolean) {
   const out: AcademicProfile = {};
   for (const key of PROFILE_KEYS) {
     const v = data[key];
     if (typeof v !== 'string') continue;
     const t = v.trim();
+    if (isPlaceholderValue(t)) continue;
     if (t || keepEmpty) out[key] = t;
   }
   return out;
@@ -123,7 +130,7 @@ export function fillEmpty<T extends Record<string, string>>(
   const next = { ...current };
   for (const key of Object.keys(incoming) as (keyof T)[]) {
     const v = incoming[key];
-    if (v && !next[key]) next[key] = v as T[keyof T];
+    if (v && !next[key] && !isPlaceholderValue(v)) next[key] = v as T[keyof T];
   }
   return next;
 }
