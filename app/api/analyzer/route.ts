@@ -2,6 +2,7 @@ import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
+import { checkAnalyzerInput, formatToolProblems, parseBudget } from '@/lib/toolInputs';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -57,6 +58,16 @@ export async function POST(req: Request) {
       return Response.json({ error: 'Missing required fields: degree, budget, and country are required.' }, { status: 400 });
     }
 
+    // Reject impossible numbers and random text before any calculation or AI call
+    const problems = checkAnalyzerInput(data);
+    if (problems.length) {
+      return Response.json({ error: formatToolProblems(problems) }, { status: 400 });
+    }
+    const clip = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+    data.degree = clip(data.degree, 100);
+    data.field = clip(data.field, 100);
+    data.country = clip(data.country, 100);
+
     let calculatedCgpa = 0;
     let academicSummary = '';
 
@@ -75,11 +86,11 @@ export async function POST(req: Request) {
       academicSummary = `Secondary School (Matric/O-Levels): ${matric}%, Higher Secondary (Intermediate/A-Levels): ${inter}%, Normalized GPA: ${calculatedCgpa.toFixed(2)}/4.0`;
     }
 
-    const budget = parseFloat(data.budget);
+    const budget = parseBudget(data.budget);
     const rawIelts = (data.ielts || '').toString().trim();
     let ieltsScore = 0;
     if (rawIelts) {
-      const parsed = parseFloat(rawIelts);
+      const parsed = parseFloat(rawIelts.replace(',', '.'));
       if (!isNaN(parsed)) ieltsScore = parsed;
     }
 
@@ -90,14 +101,14 @@ export async function POST(req: Request) {
         result: {
           overall_score: calculatedCgpa < 1.8 ? 10 : 15,
           verdict: calculatedCgpa < 1.8
-            ? `With an academic score equivalent to ${calculatedCgpa.toFixed(2)}/4.0, direct international ${level} admission is not currently viable at accredited institutions.`
-            : `A monthly budget of $${budget} is significantly below international visa and living requirements worldwide.`,
+            ? `With an academic score equivalent to ${calculatedCgpa.toFixed(2)}/4.0, admission to most international ${level} programs is likely to be difficult right now. This is an estimate, not a decision by any university, and every program sets its own requirements.`
+            : `A monthly budget of $${budget} is below the funds many countries ask students to show. The required amount differs by country, so check the official visa page of each country you consider.`,
           strengths: ['Identified international study ambition early', 'Room to improve foundational credentials before formal submission'],
           weaknesses: calculatedCgpa < 1.8 ? [
-            `Academic standing (${calculatedCgpa.toFixed(2)}/4.0) is below global minimum accredited threshold (2.5/4.0)`,
-            'High probability of visa rejection without academic remediation',
+            `Academic standing (${calculatedCgpa.toFixed(2)}/4.0) is below what many programs ask for (each program sets its own minimum, often around 2.5/4.0 or higher)`,
+            'Visa outcomes depend on many factors, including your funds, documents and the destination’s rules',
           ] : [
-            `Budget ($${budget}/month) does not meet mandatory living cost proof (e.g., German blocked account requires ~$1,000/mo, UK ~$1,400/mo)`,
+            `Budget ($${budget}/month) may be below the funds many countries ask students to show. Check the official requirement for each country`,
           ],
           universities: [],
           improvements: calculatedCgpa < 1.8 ? [

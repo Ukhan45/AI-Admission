@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { countUniversitySearch } from '@/lib/accountStats';
+import { auth } from '@/lib/firebase';
+import { checkFinderInput, formatToolProblems } from '@/lib/toolInputs';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
 import AIDisclaimer from '@/components/AIDisclaimer';
@@ -116,15 +118,25 @@ export default function Universities() {
       setError('Please enter at least a Degree and Country.');
       return;
     }
+
+    // Stop impossible numbers and random text before spending an AI request
+    const problems = checkFinderInput({ ...filters });
+    if (problems.length) { setError(formatToolProblems(problems)); return; }
+
     setLoading(true); setError(''); setResults([]); setSearched(false);
     try {
+      // Like every other AI tool, the search needs a signed-in account
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) { setError('Please sign in to search universities.'); return; }
+
       const res = await fetch('/api/universities', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(filters),
       });
-      if (!res.ok) throw new Error('Failed');
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { setError('Your session has expired. Please sign in again.'); return; }
+      if (!res.ok) { setError(data?.error || 'Something went wrong. Please try again.'); return; }
       setResults(data.universities || []);
       setSearched(true);
       countUniversitySearch();
@@ -326,7 +338,7 @@ export default function Universities() {
 
           {/* Error */}
           {error && (
-            <div className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3">
+            <div role="alert" className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3 whitespace-pre-line">
               <span className="shrink-0">⚠️</span> {error}
             </div>
           )}

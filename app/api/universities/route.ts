@@ -1,23 +1,61 @@
 import Groq from 'groq-sdk';
+import { getAuth } from 'firebase-admin/auth';
+import { adminDb } from '@/lib/firebase-admin';
+import { checkFinderInput, formatToolProblems, parseBudget } from '@/lib/toolInputs';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 // Model can be changed from Vercel env vars (GROQ_MODEL) without touching code.
 const MODEL = process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b';
 
+// Like the other AI tools, only signed-in users with an account may search.
+async function verifyUser(token: string) {
+  try {
+    const decoded = await getAuth().verifyIdToken(token);
+    const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
+    return userDoc.exists;
+  } catch (error) {
+    console.error('Auth error in university search:', error instanceof Error ? error.message : 'unknown error');
+    return false;
+  }
+}
+
+const INTAKES = ['Any', 'Fall (Sep)', 'Spring (Jan)', 'Winter (Jan/Feb)', 'Summer'];
+const RANKINGS = ['Any', 'Top 100', 'Top 200', 'Top 500'];
+
 export async function POST(req: Request) {
   try {
-    const { degree, country, budget, ielts, gpa, intake, ranking, level } = await req.json();
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader?.startsWith('Bearer ') || !(await verifyUser(authHeader.substring(7)))) {
+      return Response.json({ error: 'unauthorized' }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { level } = body;
+    const degree = body.degree;
+    const country = body.country;
+    const budget = typeof body.budget === 'string' ? body.budget : '';
+    const ielts = typeof body.ielts === 'string' ? body.ielts.trim().slice(0, 30) : '';
+    const gpa = typeof body.gpa === 'string' ? body.gpa.trim().slice(0, 30) : '';
+    const intake = INTAKES.includes(body.intake) ? body.intake : 'Any';
+    const ranking = RANKINGS.includes(body.ranking) ? body.ranking : 'Any';
 
     if (!degree || !country) {
       return Response.json({ error: 'Missing required fields: field/degree and country are required.' }, { status: 400 });
     }
 
-    const cleanDegree = String(degree).trim();
-    const cleanCountry = String(country).trim();
+    // Reject impossible numbers and random text before spending an AI request
+    const problems = checkFinderInput({ degree, country, budget, ielts, gpa });
+    if (problems.length) {
+      return Response.json({ error: formatToolProblems(problems) }, { status: 400 });
+    }
+
+    const cleanDegree = String(degree).replace(/\s+/g, ' ').trim().slice(0, 100);
+    const cleanCountry = String(country).replace(/\s+/g, ' ').trim().slice(0, 100);
     const studyLevel = (level || 'MS').toString().toUpperCase() === 'BS' ? 'BS' : (level || 'MS').toString().toUpperCase() === 'PHD' ? 'PHD' : 'MS';
     const levelFullName = studyLevel === 'BS' ? "Bachelor's (Undergraduate - BS/BSc/BA/BEng)" : studyLevel === 'PHD' ? "Doctorate (PhD/DPhil)" : "Master's (Postgraduate - MS/MSc/MA/MBA)";
-    const cleanBudget = budget ? `$${budget}/month` : 'Not constrained';
+    const budgetNumber = parseBudget(budget);
+    const cleanBudget = Number.isFinite(budgetNumber) ? `$${budgetNumber}/month` : 'Not constrained';
     const cleanIelts = ielts != null && String(ielts).trim() ? String(ielts).trim() : 'Not provided / English proficiency certificate';
     const cleanGpa = gpa != null && String(gpa).trim() ? String(gpa).trim() : 'Not specified';
     const cleanIntake = intake && intake !== 'Any' ? intake : 'Next upcoming intake (Fall/Spring)';

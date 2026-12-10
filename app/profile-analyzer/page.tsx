@@ -6,6 +6,7 @@ import { auth } from '@/lib/firebase';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
 import SavedProfileNotice from '@/components/SavedProfileNotice';
 import AIDisclaimer from '@/components/AIDisclaimer';
+import { checkAnalyzerInput, formatToolProblems } from '@/lib/toolInputs';
 
 type University = {
   name: string;
@@ -118,6 +119,10 @@ export default function ProfileAnalyzer() {
       ? !form.cgpa || !form.degree || !form.budget || !form.country
       : !form.matric || !form.inter || !form.degree || !form.budget || !form.country;
     if (missing) { setError('Please fill in all required fields.'); return; }
+
+    // Stop impossible numbers and random text before spending an AI request
+    const problems = checkAnalyzerInput({ ...form });
+    if (problems.length) { setError(formatToolProblems(problems)); return; }
 
     setLoading(true); setError(''); setResult(null);
     try {
@@ -255,7 +260,7 @@ export default function ProfileAnalyzer() {
               </div>
 
               {error && (
-                <div className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-500 text-sm rounded-xl px-4 py-3">
+                <div role="alert" className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-500 text-sm rounded-xl px-4 py-3 whitespace-pre-line">
                   <span>⚠️</span> {error}
                 </div>
               )}
