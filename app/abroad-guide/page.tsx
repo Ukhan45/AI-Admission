@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -36,7 +36,7 @@ function SourceChips({ links }: { links: SourceLink[] }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full border border-gray-200 bg-white px-2 py-1 text-[11px] font-semibold text-[#1a6b45] hover:border-[#1a6b45] transition"
+          className="rounded-full border border-[#1D3350] bg-[#0E1A2B] px-2 py-1 text-[11px] font-semibold text-[#00D6A0] hover:border-[#00D6A0] transition"
         >
           {label} ↗
         </a>
@@ -120,8 +120,8 @@ const PHASES: Phase[] = [
     number: '1',
     title: 'Research & Decide',
     subtitle: 'Months 1–3 · The foundation of everything',
-    color: '#1a6b45',
-    bg: '#e8f5ee',
+    color: '#00D6A0',
+    bg: '#0F2D2A',
     steps: [
       {
         icon: '🎓',
@@ -133,9 +133,9 @@ const PHASES: Phase[] = [
               ["Master's", "Usually after a bachelor's degree. Check that your degree subject and length meet the program's entry rules."],
               ['PhD', 'Usually after a Master’s degree (some programs accept strong bachelor’s graduates). Often research-based. Funding varies: some positions are paid and others are not.'],
             ].map(([label, desc]) => (
-              <div key={label} className="flex gap-3 bg-[#f5f5f0] rounded-lg px-3 py-2">
-                <span className="font-bold text-[#1a6b45] text-sm w-24 shrink-0">{label}</span>
-                <span className="text-sm text-gray-600">{desc}</span>
+              <div key={label} className="flex gap-3 bg-[#12233A] rounded-lg px-3 py-2">
+                <span className="font-bold text-[#00D6A0] text-sm w-24 shrink-0">{label}</span>
+                <span className="text-sm text-[#A9B8CC]">{desc}</span>
               </div>
             ))}
           </div>
@@ -145,11 +145,11 @@ const PHASES: Phase[] = [
         icon: '🎯',
         title: 'Choose your field — be specific',
         body: (
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-[#A9B8CC] mt-1">
             Vague field choices lead to poor program matches and weak applications.{' '}
-            <span className="text-red-600 font-medium">“I want to study technology”</span> is not a program.{' '}
-            <span className="text-[#1a6b45] font-medium">“MS Cyber Security”</span> or{' '}
-            <span className="text-[#1a6b45] font-medium">“MSc Data Science with a machine learning focus”</span> is the
+            <span className="text-[#FB7185] font-medium">“I want to study technology”</span> is not a program.{' '}
+            <span className="text-[#00D6A0] font-medium">“MS Cyber Security”</span> or{' '}
+            <span className="text-[#00D6A0] font-medium">“MSc Data Science with a machine learning focus”</span> is the
             level of detail you need before you open a university website.
           </p>
         ),
@@ -161,7 +161,7 @@ const PHASES: Phase[] = [
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[34rem] text-xs border-collapse">
               <thead>
-                <tr className="bg-[#1a6b45] text-white">
+                <tr className="bg-[#0F2D2A] text-[#34E0B1]">
                   {['Country', 'Tuition (general picture)', 'Post-study work (general)', 'Official sources'].map((h) => (
                     <th key={h} className="px-2 py-2 text-left font-semibold">{h}</th>
                   ))}
@@ -169,11 +169,11 @@ const PHASES: Phase[] = [
               </thead>
               <tbody>
                 {COUNTRIES.map((row, i) => (
-                  <tr key={row.country} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f7]'}>
-                    <td className="px-2 py-2 border border-gray-100 font-medium text-gray-800 align-top">{row.country}</td>
-                    <td className="px-2 py-2 border border-gray-100 text-gray-600 align-top">{row.tuition}</td>
-                    <td className="px-2 py-2 border border-gray-100 text-gray-600 align-top">{row.work}</td>
-                    <td className="px-2 py-2 border border-gray-100 align-top"><SourceChips links={row.links} /></td>
+                  <tr key={row.country} className={i % 2 === 0 ? 'bg-[#0E1A2B]' : 'bg-[#12233A]'}>
+                    <td className="px-2 py-2 border border-[#1D3350] font-medium text-[#F4F8FC] align-top">{row.country}</td>
+                    <td className="px-2 py-2 border border-[#1D3350] text-[#A9B8CC] align-top">{row.tuition}</td>
+                    <td className="px-2 py-2 border border-[#1D3350] text-[#A9B8CC] align-top">{row.work}</td>
+                    <td className="px-2 py-2 border border-[#1D3350] align-top"><SourceChips links={row.links} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -194,9 +194,9 @@ const PHASES: Phase[] = [
               ['UCAS.com', 'The official application service for UK undergraduate programs'],
               ['HEC (hec.gov.pk)', 'If you plan to use a foreign degree in Pakistan later, check HEC’s current rules for recognising foreign degrees'],
             ].map(([tool, desc]) => (
-              <li key={tool} className="flex gap-2 text-sm text-gray-600">
-                <span className="text-[#1a6b45] mt-0.5">·</span>
-                <span><span className="font-medium text-gray-800">{tool}</span> — {desc}</span>
+              <li key={tool} className="flex gap-2 text-sm text-[#A9B8CC]">
+                <span className="text-[#00D6A0] mt-0.5">·</span>
+                <span><span className="font-medium text-[#F4F8FC]">{tool}</span> — {desc}</span>
               </li>
             ))}
           </ul>
@@ -209,15 +209,15 @@ const PHASES: Phase[] = [
     number: '2',
     title: 'Language & Entrance Tests',
     subtitle: 'Months 3–6 · Check what each program requires',
-    color: '#3a3a9e',
-    bg: '#eeeefb',
+    color: '#A5B4FC',
+    bg: '#1E2A55',
     steps: [
       {
         icon: '🗣️',
         title: 'English-language proof — check what your program accepts',
         body: (
           <div className="mt-2 space-y-2">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-[#A9B8CC]">
               IELTS or another English-language test may be required depending on the university and program. Some
               institutions accept alternative tests (for example TOEFL, PTE, Duolingo or Cambridge) or provide
               exemptions, for example if your previous degree was taught in English. Some programs are taught in
@@ -232,9 +232,9 @@ const PHASES: Phase[] = [
                 ['Preparation time', 'Depends on your starting level.'],
                 ['First step', 'Check your program’s English requirement, then decide which test to take.'],
               ].map(([label, val]) => (
-                <div key={label} className="bg-[#f5f5f0] rounded-lg px-3 py-2">
-                  <div className="text-[10px] font-bold text-[#3a3a9e] uppercase tracking-wider">{label}</div>
-                  <div className="text-sm text-gray-700 mt-0.5">{val}</div>
+                <div key={label} className="bg-[#12233A] rounded-lg px-3 py-2">
+                  <div className="text-[10px] font-bold text-[#A5B4FC] uppercase tracking-wider">{label}</div>
+                  <div className="text-sm text-[#A9B8CC] mt-0.5">{val}</div>
                 </div>
               ))}
             </div>
@@ -246,9 +246,9 @@ const PHASES: Phase[] = [
         icon: '✏️',
         title: 'GRE or GMAT — only if a program asks for it',
         body: (
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-[#A9B8CC] mt-1">
             Some programs, especially in the USA, ask for GRE or GMAT scores. Many do not. Always check the{' '}
-            <span className="font-medium text-gray-800">specific program’s admissions page</span>, not just the
+            <span className="font-medium text-[#F4F8FC]">specific program’s admissions page</span>, not just the
             university homepage.
           </p>
         ),
@@ -266,8 +266,8 @@ const PHASES: Phase[] = [
               'Week 7: Full mock tests under exam conditions.',
               'Week 8: Light revision, Speaking practice with a partner, and rest before test day.',
             ].map((step, i) => (
-              <li key={i} className="flex gap-3 text-sm text-gray-600">
-                <span className="w-6 h-6 rounded-full bg-[#3a3a9e] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</span>
+              <li key={i} className="flex gap-3 text-sm text-[#A9B8CC]">
+                <span className="w-6 h-6 rounded-full bg-[#1E2A55] text-[#A5B4FC] border border-[#3B4A8F] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</span>
                 <span>{step}</span>
               </li>
             ))}
@@ -281,8 +281,8 @@ const PHASES: Phase[] = [
     number: '3',
     title: 'Prepare Your Documents',
     subtitle: 'Months 5–8 · Follow each university’s own checklist',
-    color: '#8a5a0a',
-    bg: '#fdf3e0',
+    color: '#FBBF24',
+    bg: '#3A3016',
     steps: [
       {
         icon: '📄',
@@ -297,8 +297,8 @@ const PHASES: Phase[] = [
               'Passport-size photographs, if requested',
               'Anything else the program lists (portfolio, reference letters, certificates)',
             ].map((item, i) => (
-              <li key={i} className="flex gap-2 text-sm text-gray-600">
-                <span className="text-[#8a5a0a] mt-0.5 shrink-0">☐</span>
+              <li key={i} className="flex gap-2 text-sm text-[#A9B8CC]">
+                <span className="text-[#FBBF24] mt-0.5 shrink-0">☐</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -316,9 +316,9 @@ const PHASES: Phase[] = [
               { name: 'Academic CV / Resume', desc: 'Usually 1–2 pages: education, relevant coursework, projects, internships, awards and leadership roles. Follow the format the university prefers (for example, some European programs expect a photo and others discourage one).' },
               { name: 'Letters of Recommendation (LORs)', desc: 'Many programs ask for 1–3 reference letters from professors or employers. Ask early, and give your referees your CV and SOP so they can write something specific.' },
             ].map(({ name, desc }) => (
-              <div key={name} className="bg-[#f9f9f7] border border-gray-100 rounded-lg px-3 py-2.5">
-                <div className="font-medium text-gray-800 text-sm">{name}</div>
-                <div className="text-sm text-gray-600 mt-1">{desc}</div>
+              <div key={name} className="bg-[#12233A] border border-[#1D3350] rounded-lg px-3 py-2.5">
+                <div className="font-medium text-[#F4F8FC] text-sm">{name}</div>
+                <div className="text-sm text-[#A9B8CC] mt-1">{desc}</div>
               </div>
             ))}
           </div>
@@ -337,16 +337,16 @@ const PHASES: Phase[] = [
               ['Step 4', 'Embassy legalisation (only if required)', 'Needed only if the destination does not accept apostille (for example Germany and Austria objected to Pakistan joining the Apostille Convention), or if the embassy asks for it.'],
             ].map(([step, label, desc]) => (
               <div key={step} className="flex gap-3 items-start">
-                <div className="w-16 shrink-0 bg-[#8a5a0a] text-white text-xs font-bold rounded px-2 py-1 text-center">{step}</div>
+                <div className="w-16 shrink-0 bg-[#3A3016] text-[#FBBF24] border border-[#FBBF24]/30 text-xs font-bold rounded px-2 py-1 text-center">{step}</div>
                 <div>
-                  <div className="text-sm font-medium text-gray-800">{label}</div>
-                  <div className="text-xs text-gray-600">{desc}</div>
+                  <div className="text-sm font-medium text-[#F4F8FC]">{label}</div>
+                  <div className="text-xs text-[#A9B8CC]">{desc}</div>
                 </div>
               </div>
             ))}
-            <p className="text-sm text-gray-600 pt-1">
+            <p className="text-sm text-[#A9B8CC] pt-1">
               Want a step-by-step plan for your own documents and country?{' '}
-              <Link href="/document-checker" className="font-semibold text-[#1a6b45] underline">
+              <Link href="/document-checker" className="font-semibold text-[#00D6A0] underline">
                 Try the UniQuest Document Checker
               </Link>.
             </p>
@@ -361,15 +361,15 @@ const PHASES: Phase[] = [
     number: '4',
     title: 'Apply & Find Funding',
     subtitle: 'Months 6–10 · Many students apply to several universities',
-    color: '#6b2d8a',
-    bg: '#f3eafb',
+    color: '#C4B5FD',
+    bg: '#2A2350',
     steps: [
       {
         icon: '📨',
         title: 'Submit your applications',
         body: (
           <div className="mt-2 space-y-2">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-[#A9B8CC]">
               Many students apply to several universities, with a mix of reach, target and safe options, and write a
               tailored SOP for each. Check every university’s own deadlines and instructions.
             </p>
@@ -380,9 +380,9 @@ const PHASES: Phase[] = [
                 ['Rolling admissions', 'Some programs review applications as they arrive, so applying earlier can help.'],
                 ['Application fees', 'Some universities and application services charge fees and others do not. Check before you pay.'],
               ].map(([label, val]) => (
-                <div key={label} className="bg-[#f5f5f0] rounded-lg px-3 py-2">
-                  <div className="text-[10px] font-bold text-[#6b2d8a] uppercase tracking-wider">{label}</div>
-                  <div className="text-sm text-gray-700 mt-0.5">{val}</div>
+                <div key={label} className="bg-[#12233A] rounded-lg px-3 py-2">
+                  <div className="text-[10px] font-bold text-[#C4B5FD] uppercase tracking-wider">{label}</div>
+                  <div className="text-sm text-[#A9B8CC] mt-0.5">{val}</div>
                 </div>
               ))}
             </div>
@@ -396,7 +396,7 @@ const PHASES: Phase[] = [
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="bg-[#6b2d8a] text-white">
+                <tr className="bg-[#2A2350] text-[#C4B5FD]">
                   {['Scholarship', 'Country', 'Official site'].map((h) => (
                     <th key={h} className="px-2 py-2 text-left font-semibold">{h}</th>
                   ))}
@@ -404,10 +404,10 @@ const PHASES: Phase[] = [
               </thead>
               <tbody>
                 {SCHOLARSHIPS.map((row, i) => (
-                  <tr key={row.name} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f9f9f7]'}>
-                    <td className="px-2 py-2 border border-gray-100 font-medium text-gray-800">{row.name}</td>
-                    <td className="px-2 py-2 border border-gray-100 text-gray-600">{row.country}</td>
-                    <td className="px-2 py-2 border border-gray-100"><SourceChips links={[row.link]} /></td>
+                  <tr key={row.name} className={i % 2 === 0 ? 'bg-[#0E1A2B]' : 'bg-[#12233A]'}>
+                    <td className="px-2 py-2 border border-[#1D3350] font-medium text-[#F4F8FC]">{row.name}</td>
+                    <td className="px-2 py-2 border border-[#1D3350] text-[#A9B8CC]">{row.country}</td>
+                    <td className="px-2 py-2 border border-[#1D3350]"><SourceChips links={[row.link]} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -433,17 +433,17 @@ const PHASES: Phase[] = [
               ['Funds for the visa', 'Many countries set a minimum amount you must show. Check the official requirement.'],
             ].map(([label, val]) => (
               <div key={label} className="flex gap-3 text-sm">
-                <span className="text-gray-500 w-40 shrink-0">{label}</span>
-                <span className="text-gray-700 font-medium">{val}</span>
+                <span className="text-[#7488A3] w-40 shrink-0">{label}</span>
+                <span className="text-[#A9B8CC] font-medium">{val}</span>
               </div>
             ))}
-            <p className="text-sm text-gray-600 pt-2">
+            <p className="text-sm text-[#A9B8CC] pt-2">
               Example of an official cost source:{' '}
               <a
                 href="https://www.daad.de/en/study-and-research-in-germany/plan-your-studies/costs-of-education-and-living/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#1a6b45] underline"
+                className="font-semibold text-[#00D6A0] underline"
               >
                 DAAD, costs of education and living in Germany ↗
               </a>
@@ -458,8 +458,8 @@ const PHASES: Phase[] = [
     number: '5',
     title: 'Accept Offer & Apply for Visa',
     subtitle: 'Months 9–14 · Be thorough and follow the official instructions',
-    color: '#b03a20',
-    bg: '#fdeee9',
+    color: '#FB7185',
+    bg: '#2A1219',
     steps: [
       {
         icon: '✅',
@@ -473,8 +473,8 @@ const PHASES: Phase[] = [
               'Scholarship details — check whether any university scholarship is included',
               'Acceptance or deposit deadline — check the exact date in your offer',
             ].map((item, i) => (
-              <li key={i} className="flex gap-2 text-sm text-gray-600">
-                <span className="text-[#b03a20] mt-0.5 shrink-0">·</span>
+              <li key={i} className="flex gap-2 text-sm text-[#A9B8CC]">
+                <span className="text-[#FB7185] mt-0.5 shrink-0">·</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -500,8 +500,8 @@ const PHASES: Phase[] = [
               'Photographs to the embassy’s specifications',
               'NOC from your employer, if you are employed and it is requested',
             ].map((item, i) => (
-              <li key={i} className="flex gap-2 text-sm text-gray-600">
-                <span className="text-[#b03a20] mt-0.5 shrink-0">☐</span>
+              <li key={i} className="flex gap-2 text-sm text-[#A9B8CC]">
+                <span className="text-[#FB7185] mt-0.5 shrink-0">☐</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -521,9 +521,9 @@ const PHASES: Phase[] = [
               ['What they look at', 'A clear, documented source of funds and a consistent history. Large unexplained deposits may need an explanation.'],
               ['Scholarships', 'If you have a scholarship, the official award letter is normally part of your evidence.'],
             ].map(([label, val]) => (
-              <div key={label} className="flex gap-3 text-sm bg-[#f9f9f7] rounded-lg px-3 py-2">
-                <span className="font-medium text-gray-800 w-36 shrink-0">{label}</span>
-                <span className="text-gray-600">{val}</span>
+              <div key={label} className="flex gap-3 text-sm bg-[#12233A] rounded-lg px-3 py-2">
+                <span className="font-medium text-[#F4F8FC] w-36 shrink-0">{label}</span>
+                <span className="text-[#A9B8CC]">{val}</span>
               </div>
             ))}
           </div>
@@ -536,15 +536,15 @@ const PHASES: Phase[] = [
     number: '6',
     title: 'Pre-Departure & Arrival',
     subtitle: 'Months 14–16 · Practical steps before you fly',
-    color: '#1a5a6b',
-    bg: '#e5f3f7',
+    color: '#7DD3FC',
+    bg: '#0F2433',
     steps: [
       {
         icon: '🏠',
         title: 'Arrange accommodation before you arrive',
         body: (
           <div className="mt-2 space-y-2">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-[#A9B8CC]">
               Book as early as you can. Arriving without confirmed accommodation can be expensive and stressful.
             </p>
             {[
@@ -552,9 +552,9 @@ const PHASES: Phase[] = [
               ['Private student housing', 'Book through the university’s accommodation office or a reputable housing service.'],
               ['Shared apartment', 'Often found through student groups. Be careful with scams.'],
             ].map(([label, desc]) => (
-              <div key={label} className="flex gap-3 bg-[#f5f5f0] rounded-lg px-3 py-2">
-                <span className="font-medium text-gray-800 text-sm w-40 shrink-0">{label}</span>
-                <span className="text-sm text-gray-600">{desc}</span>
+              <div key={label} className="flex gap-3 bg-[#12233A] rounded-lg px-3 py-2">
+                <span className="font-medium text-[#F4F8FC] text-sm w-40 shrink-0">{label}</span>
+                <span className="text-sm text-[#A9B8CC]">{desc}</span>
               </div>
             ))}
           </div>
@@ -578,8 +578,8 @@ const PHASES: Phase[] = [
               'Bring a power adapter for your destination’s socket type',
               'Save emergency contacts: your embassy or consulate, the university’s emergency line and your family',
             ].map((item, i) => (
-              <li key={i} className="flex gap-2 text-sm text-gray-600">
-                <span className="text-[#1a5a6b] mt-0.5 shrink-0">☐</span>
+              <li key={i} className="flex gap-2 text-sm text-[#A9B8CC]">
+                <span className="text-[#7DD3FC] mt-0.5 shrink-0">☐</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -601,8 +601,8 @@ const PHASES: Phase[] = [
               'Check whether your embassy or consulate offers registration for citizens abroad.',
               'Attend the university orientation for international students.',
             ].map((step, i) => (
-              <li key={i} className="flex gap-3 text-sm text-gray-600">
-                <span className="w-6 h-6 rounded-full bg-[#1a5a6b] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</span>
+              <li key={i} className="flex gap-3 text-sm text-[#A9B8CC]">
+                <span className="w-6 h-6 rounded-full bg-[#0F2433] text-[#7DD3FC] border border-[#24516A] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">{i + 1}</span>
                 <span>{step}</span>
               </li>
             ))}
@@ -650,6 +650,16 @@ const TOOL_LINKS: [string, string, string][] = [
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function AbroadGuidePage() {
+  // Load the page fonts once
+  useEffect(() => {
+    const href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }, []);
+
   const [openPhase, setOpenPhase] = useState<number | null>(0);
 
   const toggle = (i: number) => setOpenPhase(openPhase === i ? null : i);
@@ -661,40 +671,45 @@ export default function AbroadGuidePage() {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={`flex items-center gap-4 px-5 py-3 hover:bg-[#f0faf6] transition group ${i !== 0 ? 'border-t border-gray-100' : ''}`}
+        className={`flex items-center gap-4 px-5 py-3 hover:bg-[#12233A] transition group ${i !== 0 ? 'border-t border-[#1D3350]' : ''}`}
       >
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium text-gray-800 group-hover:text-[#1a6b45] transition">{label}</div>
-          <div className="text-xs text-gray-400">{desc}</div>
+          <div className="text-sm font-medium text-[#F4F8FC] group-hover:text-[#00D6A0] transition">{label}</div>
+          <div className="text-xs text-[#7488A3]">{desc}</div>
         </div>
-        <div className="text-xs text-[#2d9e7a] font-medium shrink-0 opacity-0 group-hover:opacity-100 transition">
+        <div className="text-xs text-[#00D6A0] font-medium shrink-0 opacity-0 group-hover:opacity-100 transition">
           Visit →
         </div>
       </a>
     ));
 
   return (
-    <div className="min-h-screen bg-[#f5f5f0]" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+    <div className="ag-page min-h-screen bg-[#060D19] text-[#F4F8FC]" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
+      <style>{`
+        .ag-page * { scrollbar-width: thin; scrollbar-color: #2A4666 transparent; }
+        .ag-page a:focus-visible, .ag-page button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+        @media (max-width: 1023px) { .ag-page { padding-top: 56px !important; } }
+      `}</style>
 
       {/* ── Header ── */}
-      <div className="bg-[#1a6b45] px-6 py-10 text-center">
-        <span className="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-white/80 text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
+      <div className="bg-[#091321] border-b border-[#1D3350] px-6 py-10 text-center">
+        <span className="inline-flex items-center gap-1.5 bg-[#0F2D2A] border border-[#1F7F68] text-[#00D6A0] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
           General Roadmap
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">How to Study Abroad from Pakistan</h1>
-        <p className="text-white/70 text-sm max-w-xl mx-auto">
+        <p className="text-[#A9B8CC] text-sm max-w-xl mx-auto">
           A step-by-step overview for students who are new to applying abroad, from first research to arriving at your
           university. Requirements vary by country, university, degree and program.
         </p>
       </div>
 
       {/* ── Important notice ── */}
-      <div className="bg-amber-50 border-b border-amber-200 px-6 py-4">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start gap-3">
-          <span className="text-amber-600 text-xl shrink-0">⚠️</span>
+      <div className="bg-[#2B2410] border-b border-[#FBBF24]/30 px-6 py-4">
+        <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row items-start gap-3">
+          <span className="text-[#FBBF24] text-xl shrink-0">⚠️</span>
           <div>
-            <p className="text-sm font-bold text-amber-800">General information only</p>
-            <p className="text-xs text-amber-700 mt-0.5 leading-5">
+            <p className="text-sm font-bold text-[#FBBF24]">General information only</p>
+            <p className="text-xs text-[#E6D9A8] mt-0.5 leading-5">
               This guide is not official admission, scholarship, immigration or legal advice. Requirements, fees and
               deadlines differ by country, university, degree and program, and they change over time. Confirm
               everything with the university and the official government, embassy or immigration websites before you
@@ -706,12 +721,12 @@ export default function AbroadGuidePage() {
       </div>
 
       {/* ── Good first steps ── */}
-      <div className="bg-[#eaf6f0] border-b border-[#cfe9dc] px-6 py-4">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <span className="text-[#1a6b45] text-xl shrink-0">🧭</span>
+      <div className="bg-[#0F2D2A] border-b border-[#1F7F68] px-6 py-4">
+        <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <span className="text-[#00D6A0] text-xl shrink-0">🧭</span>
           <div>
-            <p className="text-sm font-bold text-[#14563a]">Good first steps</p>
-            <p className="text-xs text-[#1a6b45] mt-0.5 leading-5">
+            <p className="text-sm font-bold text-[#F4F8FC]">Good first steps</p>
+            <p className="text-xs text-[#7FE9CF] mt-0.5 leading-5">
               (1) Make a shortlist and read each program’s official admission requirements, including its English-language
               and document rules. (2) Note the application and scholarship deadlines. (3) If a test or attestation is
               required, start early, because appointments and processing can take time.
@@ -720,12 +735,12 @@ export default function AbroadGuidePage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-8 space-y-6">
 
         {/* ── Timeline ── */}
         <div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">A typical planning timeline (yours may differ)</p>
-          <div className="grid grid-cols-3 sm:grid-cols-6 rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+          <p className="text-[11px] font-bold text-[#7488A3] uppercase tracking-widest mb-3">A typical planning timeline (yours may differ)</p>
+          <div className="grid grid-cols-3 sm:grid-cols-6 rounded-2xl overflow-hidden border border-[#1D3350]">
             {PHASES.map((phase) => (
               <button
                 key={phase.number}
@@ -735,7 +750,7 @@ export default function AbroadGuidePage() {
                     document.getElementById(`phase-${phase.number}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }, 50);
                 }}
-                style={{ background: phase.color }}
+                style={{ background: phase.bg, borderBottom: `3px solid ${phase.color}` }}
                 className="px-2 py-3 text-center border-r border-white/20 last:border-r-0 hover:opacity-90 transition"
               >
                 <div className="text-[10px] text-white/60 font-medium mb-1">{phase.subtitle.split(' ·')[0]}</div>
@@ -751,12 +766,12 @@ export default function AbroadGuidePage() {
             <div
               key={phase.number}
               id={`phase-${phase.number}`}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+              className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] overflow-hidden"
             >
               {/* Phase header */}
               <button
                 onClick={() => toggle(i)}
-                className="w-full flex items-center gap-4 px-5 py-4 hover:bg-[#f9f9f7] transition text-left"
+                className="w-full flex items-center gap-4 px-5 py-4 hover:bg-[#12233A] transition text-left"
               >
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center text-xl font-bold shrink-0"
@@ -765,11 +780,11 @@ export default function AbroadGuidePage() {
                   {phase.number}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-bold text-gray-900 text-base">{phase.title}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">{phase.subtitle}</div>
+                  <div className="font-bold text-[#F4F8FC] text-base">{phase.title}</div>
+                  <div className="text-xs text-[#7488A3] mt-0.5">{phase.subtitle}</div>
                 </div>
                 <span
-                  className="text-gray-400 text-xl shrink-0 transition-transform duration-200"
+                  className="text-[#7488A3] text-xl shrink-0 transition-transform duration-200"
                   style={{ transform: openPhase === i ? 'rotate(180deg)' : 'rotate(0deg)' }}
                 >
                   ›
@@ -778,7 +793,7 @@ export default function AbroadGuidePage() {
 
               {/* Phase body */}
               {openPhase === i && (
-                <div className="px-5 pb-6 space-y-6 border-t border-gray-100">
+                <div className="px-5 pb-6 space-y-6 border-t border-[#1D3350]">
                   {phase.steps.map((step, si) => (
                     <div key={si} className="pt-5">
                       <div className="flex items-start gap-3 mb-3">
@@ -788,34 +803,34 @@ export default function AbroadGuidePage() {
                         >
                           {step.icon}
                         </div>
-                        <h3 className="font-bold text-gray-800 text-sm pt-1.5">{step.title}</h3>
+                        <h3 className="font-bold text-[#F4F8FC] text-sm pt-1.5">{step.title}</h3>
                       </div>
 
                       <div className="ml-12">
                         {step.body}
 
                         {step.warn && (
-                          <div className="mt-3 flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
-                            <span className="text-red-500 shrink-0 text-sm mt-0.5">⚠️</span>
-                            <p className="text-xs text-red-700 leading-5">{step.warn}</p>
+                          <div className="mt-3 flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] rounded-xl px-3 py-2.5">
+                            <span className="text-[#FB7185] shrink-0 text-sm mt-0.5">⚠️</span>
+                            <p className="text-xs text-[#FDA4AF] leading-5">{step.warn}</p>
                           </div>
                         )}
                         {step.info && (
-                          <div className="mt-3 flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2.5">
-                            <span className="text-blue-500 shrink-0 text-sm mt-0.5">ℹ️</span>
-                            <p className="text-xs text-blue-700 leading-5">{step.info}</p>
+                          <div className="mt-3 flex items-start gap-2 bg-[#0F2433] border border-[#24516A] rounded-xl px-3 py-2.5">
+                            <span className="text-[#7DD3FC] shrink-0 text-sm mt-0.5">ℹ️</span>
+                            <p className="text-xs text-[#7DD3FC] leading-5">{step.info}</p>
                           </div>
                         )}
                         {step.good && (
-                          <div className="mt-3 flex items-start gap-2 bg-[#e8f5ee] border border-[#b6e8d4] rounded-xl px-3 py-2.5">
-                            <span className="text-[#1a6b45] shrink-0 text-sm mt-0.5">✅</span>
-                            <p className="text-xs text-[#1a6b45] leading-5">{step.good}</p>
+                          <div className="mt-3 flex items-start gap-2 bg-[#0F2D2A] border border-[#1F7F68] rounded-xl px-3 py-2.5">
+                            <span className="text-[#00D6A0] shrink-0 text-sm mt-0.5">✅</span>
+                            <p className="text-xs text-[#7FE9CF] leading-5">{step.good}</p>
                           </div>
                         )}
                       </div>
 
                       {si < phase.steps.length - 1 && (
-                        <div className="ml-12 mt-5 border-b border-gray-100" />
+                        <div className="ml-12 mt-5 border-b border-[#1D3350]" />
                       )}
                     </div>
                   ))}
@@ -827,23 +842,23 @@ export default function AbroadGuidePage() {
 
         {/* ── Official sources ── */}
         <div id="official-sources" className="scroll-mt-6">
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Official sources — check these first</p>
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <p className="text-[11px] font-bold text-[#7488A3] uppercase tracking-widest mb-3">Official sources — check these first</p>
+          <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] overflow-hidden">
             {renderLinks(OFFICIAL_LINKS)}
           </div>
         </div>
 
         {/* ── Third-party tools ── */}
         <div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Other useful tools</p>
-          <p className="text-xs text-gray-400 mb-3">Third-party websites. UniQuest AI does not control or endorse them.</p>
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <p className="text-[11px] font-bold text-[#7488A3] uppercase tracking-widest mb-1">Other useful tools</p>
+          <p className="text-xs text-[#7488A3] mb-3">Third-party websites. UniQuest AI does not control or endorse them.</p>
+          <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] overflow-hidden">
             {renderLinks(TOOL_LINKS)}
           </div>
         </div>
 
         {/* ── Closing banner ── */}
-        <div className="bg-[#1a6b45] rounded-2xl p-6 text-center">
+        <div className="bg-gradient-to-r from-[#0E6B55] to-[#0B4A44] border border-[#1A8F73] rounded-2xl p-6 text-center">
           <p className="text-white font-bold text-lg mb-1">Your journey starts with one step.</p>
           <p className="text-white/70 text-sm">Read the official admission requirements for each program on your shortlist.</p>
           <p className="text-white/50 text-xs mt-2">
