@@ -10,8 +10,8 @@ import {
 } from '@/lib/userProfile';
 
 const T = {
-  border: '#E1F5EE', teal: '#1D9E75', tealDark: '#085041', tealLight: '#E1F5EE',
-  muted: '#888780', text: '#2C2C2A', fontBase: "'Nunito', sans-serif",
+  card: '#0E1A2B', tile: '#12233A', border: '#1D3350', teal: '#00D6A0', tealDark: '#F4F8FC',
+  tealLight: '#0F2D2A', muted: '#7488A3', text: '#F4F8FC', fontBase: "'Nunito', sans-serif",
   fontHead: "'Bricolage Grotesque', sans-serif",
 };
 
@@ -25,8 +25,8 @@ const emptyForm = (): FormState =>
   Object.fromEntries(PROFILE_KEYS.map((k) => [k, ''])) as FormState;
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: '#fff',
-  border: `1.5px solid ${T.border}`, borderRadius: 12, padding: '10px 12px',
+  width: '100%', boxSizing: 'border-box', background: T.tile,
+  border: `1px solid ${T.border}`, borderRadius: 12, padding: '10px 12px',
   fontSize: 14, color: T.text, fontFamily: T.fontBase, outline: 'none',
 };
 const labelStyle: React.CSSProperties = {
@@ -108,8 +108,8 @@ export default function AcademicProfileCard() {
   if (!loading && !uid) return null;
 
   return (
-    <div style={{ background: '#fff', borderRadius: 20, border: `1.5px solid ${T.border}`, boxShadow: '0 2px 16px rgba(29,158,117,0.06)', overflow: 'hidden', fontFamily: T.fontBase }}>
-      <div style={{ padding: '18px 24px', borderBottom: `1.5px solid ${T.border}` }}>
+    <div style={{ background: T.card, borderRadius: 16, border: `1px solid ${T.border}`, overflow: 'hidden', fontFamily: T.fontBase }}>
+      <div style={{ padding: '18px 24px', borderBottom: `1px solid ${T.border}` }}>
         <p style={{ fontSize: 11, fontWeight: 800, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 3px' }}>Saved once, used everywhere</p>
         <h3 style={{ fontSize: 17, fontWeight: 800, color: T.tealDark, fontFamily: T.fontHead, margin: 0 }}>Academic &amp; Work Profile</h3>
         <p style={{ fontSize: 12, color: T.muted, margin: '6px 0 0', fontWeight: 600 }}>
@@ -154,15 +154,15 @@ export default function AcademicProfileCard() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button onClick={save} disabled={saving || !dirty}
               style={{
-                background: saving || !dirty ? '#9FE1CB' : T.teal, color: '#fff', border: 'none',
-                borderRadius: 14, padding: '11px 26px', fontSize: 14, fontWeight: 800,
+                background: saving || !dirty ? T.tile : T.teal, color: saving || !dirty ? T.muted : '#03150F', border: 'none',
+                borderRadius: 999, padding: '11px 26px', fontSize: 14, fontWeight: 800,
                 cursor: saving || !dirty ? 'not-allowed' : 'pointer', fontFamily: T.fontBase,
               }}>
               {saving ? 'Saving…' : 'Save profile'}
             </button>
-            {dirty && status === 'idle' && <span style={{ fontSize: 12, color: '#854F0B', fontWeight: 700 }}>You have unsaved changes</span>}
+            {dirty && status === 'idle' && <span style={{ fontSize: 12, color: '#FBBF24', fontWeight: 700 }}>You have unsaved changes</span>}
             {status === 'saved' && <span style={{ fontSize: 12, color: T.teal, fontWeight: 800 }}>✓ Profile saved</span>}
-            {status === 'error' && <span style={{ fontSize: 12, color: '#B91C1C', fontWeight: 700 }}>Could not save. Please try again.</span>}
+            {status === 'error' && <span style={{ fontSize: 12, color: '#FB7185', fontWeight: 700 }}>Could not save. Please try again.</span>}
           </div>
         </div>
       )}

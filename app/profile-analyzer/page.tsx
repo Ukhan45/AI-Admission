@@ -43,45 +43,55 @@ type AnalysisResult = {
 
 /* ── UniQuest verdict colours ── */
 const verdictConfig = {
-  Safe:   { badge: 'bg-[#f0faf6] text-[#1a7a5e] border-[#b6e8d4]',   bar: 'bg-[#2d9e7a]' },
-  Target: { badge: 'bg-[#fff8ed] text-[#c47d0a] border-[#f5a623]/30', bar: 'bg-[#f5a623]' },
-  Reach:  { badge: 'bg-purple-50 text-purple-600 border-purple-200',   bar: 'bg-purple-400' },
+  Safe:   { badge: 'bg-[#0F2D2A] text-[#34E0B1] border-[#1F7F68]',     bar: 'bg-[#00D6A0]' },
+  Target: { badge: 'bg-[#3A3016] text-[#FBBF24] border-[#FBBF24]/30',  bar: 'bg-[#FBBF24]' },
+  Reach:  { badge: 'bg-[#2A2350] text-[#C4B5FD] border-[#4C3F8F]',     bar: 'bg-[#A78BFA]' },
 };
 
 const impactConfig = {
-  High:   'bg-red-50 text-red-500 border border-red-200',
-  Medium: 'bg-[#fff8ed] text-[#c47d0a] border border-[#f5a623]/30',
-  Low:    'bg-gray-100 text-gray-500 border border-gray-200',
+  High:   'bg-[#2A1219] text-[#FB7185] border border-[#5B2230]',
+  Medium: 'bg-[#3A3016] text-[#FBBF24] border border-[#FBBF24]/30',
+  Low:    'bg-[#12233A] text-[#A9B8CC] border border-[#1D3350]',
 };
 
 function ScoreRing({ score }: { score: number }) {
-  const color = score >= 70 ? '#2d9e7a' : score >= 45 ? '#f5a623' : '#ef4444';
+  const color = score >= 70 ? '#00D6A0' : score >= 45 ? '#FBBF24' : '#FB7185';
   const r = 54;
   const circ = 2 * Math.PI * r;
   const dash = (score / 100) * circ;
   return (
     <div className="relative w-36 h-36 mx-auto">
       <svg viewBox="0 0 120 120" className="w-36 h-36 -rotate-90">
-        <circle cx="60" cy="60" r={r} fill="none" stroke="#f0f0ee" strokeWidth="10" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="#17304A" strokeWidth="10" />
         <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="10"
           strokeDasharray={`${dash} ${circ - dash}`} strokeLinecap="round"
           style={{ transition: 'stroke-dasharray 1s ease' }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold text-gray-900">{score}</span>
-        <span className="text-xs text-gray-400">/ 100</span>
+        <span className="text-3xl font-bold text-[#F4F8FC]">{score}</span>
+        <span className="text-xs text-[#7488A3]">/ 100</span>
       </div>
     </div>
   );
 }
 
-const inputCls = `w-full bg-white border border-gray-200 text-gray-800 placeholder-gray-300
-  px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-[#2d9e7a] focus:ring-2
-  focus:ring-[#2d9e7a]/10 transition`;
-const labelCls = `block text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest mb-1.5`;
-const hintCls  = `text-[11px] text-gray-400 mt-1`;
+const inputCls = `w-full bg-[#12233A] border border-[#1D3350] text-[#F4F8FC] placeholder-[#5E7391]
+  px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-[#2A6B63] focus:ring-2
+  focus:ring-[#00D6A0]/15 transition`;
+const labelCls = `block text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest mb-1.5`;
+const hintCls  = `text-[11px] text-[#7488A3] mt-1`;
 
 export default function ProfileAnalyzer() {
+  // Load the page fonts once
+  useEffect(() => {
+    const href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }, []);
+
   const [form, setForm] = useState({
     cgpa: '', degree: '', ielts: '', budget: '', country: '', field: '', level: 'MS', matric: '', inter: '',
   });
@@ -161,32 +171,55 @@ export default function ProfileAnalyzer() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f0]" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+    <>
+    <style>{`
+      /* globals.css forces dark text on all inputs; this scoped block keeps this dark page readable. */
+      .pa-page { color-scheme: dark; }
+      .pa-page input, .pa-page textarea, .pa-page select {
+        color: #F4F8FC !important;
+        -webkit-text-fill-color: #F4F8FC !important;
+        caret-color: #00D6A0;
+      }
+      .pa-page input::placeholder, .pa-page textarea::placeholder {
+        color: #5E7391 !important;
+        -webkit-text-fill-color: #5E7391 !important;
+      }
+      .pa-page input:-webkit-autofill, .pa-page select:-webkit-autofill {
+        -webkit-text-fill-color: #F4F8FC !important;
+        -webkit-box-shadow: 0 0 0 1000px #12233A inset !important;
+        box-shadow: 0 0 0 1000px #12233A inset !important;
+        caret-color: #00D6A0 !important;
+      }
+      .pa-page select option { background: #0E1A2B; color: #F4F8FC; }
+      .pa-page a:focus-visible, .pa-page button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+      @media (max-width: 1023px) { .pa-page { padding-top: 56px; } }
+    `}</style>
+    <div className="pa-page min-h-screen bg-[#060D19] text-[#F4F8FC]" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
 
       {/* ── Page Header ── */}
-      <div className="bg-white border-b border-gray-100 px-6 py-5">
-        <div className="max-w-5xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 bg-[#f0faf6] border border-[#b6e8d4] text-[#2d9e7a] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#f5a623] inline-block"></span>
+      <div className="bg-[#091321] border-b border-[#1D3350] px-6 py-5">
+        <div className="max-w-[1100px] mx-auto">
+          <span className="inline-flex items-center gap-1.5 bg-[#0F2D2A] border border-[#1F7F68] text-[#00D6A0] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] inline-block"></span>
             Admissions Tools
           </span>
-          <h1 className="text-2xl font-bold text-gray-900">Profile Analyzer</h1>
-          <p className="text-sm text-gray-400 mt-0.5">Get a personalized competitiveness score, university matches, and improvement roadmap.</p>
+          <h1 className="text-2xl font-bold text-[#F4F8FC]">Profile Analyzer</h1>
+          <p className="text-sm text-[#7488A3] mt-0.5">Get a personalized competitiveness score, university matches, and improvement roadmap.</p>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-6">
+      <div className="max-w-[1100px] mx-auto px-6 py-6">
 
-        <AIDisclaimer context="results" />
-        <SavedProfileNotice show={fromProfile} />
+        <AIDisclaimer context="results" dark />
+        <SavedProfileNotice show={fromProfile} dark />
 
         {/* ── Form Card ── */}
-        <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden mb-6">
+        <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden mb-6">
 
             {/* Card header */}
-            <div className="px-6 py-4 border-b border-gray-100">
-              <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Step 1</p>
-              <h2 className="text-lg font-bold text-gray-900 mt-0.5">Your Academic Profile</h2>
+            <div className="px-6 py-4 border-b border-[#1D3350]">
+              <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Step 1</p>
+              <h2 className="text-lg font-bold text-[#F4F8FC] mt-0.5">Your Academic Profile</h2>
             </div>
 
             <div className="p-5 md:p-6">
@@ -203,19 +236,19 @@ export default function ProfileAnalyzer() {
 
                 {form.level === 'MS' ? (
                   <div>
-                    <label className={labelCls}>CGPA <span className="text-red-400">*</span></label>
+                    <label className={labelCls}>CGPA <span className="text-[#FB7185]">*</span></label>
                     <input name="cgpa" value={form.cgpa} onChange={handleChange} placeholder="e.g. 3.8" className={inputCls} />
                     <p className={hintCls}>Out of 4.0 scale</p>
                   </div>
                 ) : (
                   <>
                     <div>
-                      <label className={labelCls}>Matric % <span className="text-red-400">*</span></label>
+                      <label className={labelCls}>Matric % <span className="text-[#FB7185]">*</span></label>
                       <input name="matric" value={form.matric} onChange={handleChange} placeholder="e.g. 85" className={inputCls} />
                       <p className={hintCls}>Percentage (0–100)</p>
                     </div>
                     <div>
-                      <label className={labelCls}>Intermediate % <span className="text-red-400">*</span></label>
+                      <label className={labelCls}>Intermediate % <span className="text-[#FB7185]">*</span></label>
                       <input name="inter" value={form.inter} onChange={handleChange} placeholder="e.g. 80" className={inputCls} />
                       <p className={hintCls}>Percentage (0–100)</p>
                     </div>
@@ -223,7 +256,7 @@ export default function ProfileAnalyzer() {
                 )}
 
                 <div>
-                  <label className={labelCls}>Degree <span className="text-red-400">*</span></label>
+                  <label className={labelCls}>Degree <span className="text-[#FB7185]">*</span></label>
                   <input name="degree" value={form.degree} onChange={handleChange}
                     placeholder={form.level === 'MS' ? 'e.g. BS Software Engineering' : 'e.g. Pre-Engineering'}
                     className={inputCls} />
@@ -245,14 +278,14 @@ export default function ProfileAnalyzer() {
                 </div>
 
                 <div>
-                  <label className={labelCls}>Monthly Budget (USD) <span className="text-red-400">*</span></label>
+                  <label className={labelCls}>Monthly Budget (USD) <span className="text-[#FB7185]">*</span></label>
                   <input name="budget" value={form.budget} onChange={handleChange}
                     placeholder="e.g. 1000" className={inputCls} />
                   <p className={hintCls}>Amount in USD per month</p>
                 </div>
 
                 <div>
-                  <label className={labelCls}>Preferred Country <span className="text-red-400">*</span></label>
+                  <label className={labelCls}>Preferred Country <span className="text-[#FB7185]">*</span></label>
                   <input name="country" value={form.country} onChange={handleChange}
                     placeholder="e.g. Germany or Any" className={inputCls} />
                   <p className={hintCls}>Type "Any" for global results</p>
@@ -260,15 +293,15 @@ export default function ProfileAnalyzer() {
               </div>
 
               {error && (
-                <div role="alert" className="mt-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-500 text-sm rounded-xl px-4 py-3 whitespace-pre-line">
+                <div role="alert" className="mt-4 flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-xl px-4 py-3 whitespace-pre-line">
                   <span>⚠️</span> {error}
                 </div>
               )}
 
               {/* Analyze button — UniQuest primary green CTA */}
               <button onClick={analyze} disabled={loading}
-                className="mt-5 w-full bg-[#2d9e7a] hover:bg-[#1a7a5e] disabled:opacity-40 disabled:cursor-not-allowed
-                  text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-sm">
+                className="mt-5 w-full bg-[#00D6A0] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed
+                  text-[#03150F] font-bold py-3.5 rounded-full transition flex items-center justify-center gap-2 text-sm">
                 {loading ? (
                   <>
                     <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -287,37 +320,37 @@ export default function ProfileAnalyzer() {
           <div className="space-y-4">
 
             {/* Score + Verdict */}
-            <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Step 2</p>
-                <h2 className="text-lg font-bold text-gray-900 mt-0.5">Analysis Result</h2>
+            <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#1D3350]">
+                <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Step 2</p>
+                <h2 className="text-lg font-bold text-[#F4F8FC] mt-0.5">Analysis Result</h2>
               </div>
               <div className="p-5 md:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                   <div className="text-center">
-                    <p className="text-gray-400 text-xs uppercase tracking-widest mb-4">Competitiveness Score</p>
+                    <p className="text-[#7488A3] text-xs uppercase tracking-widest mb-4">Competitiveness Score</p>
                     <ScoreRing score={result.overall_score} />
                   </div>
                   <div className="space-y-4">
-                    <p className="text-gray-600 text-sm leading-relaxed italic border-l-2 border-[#2d9e7a] pl-3">
+                    <p className="text-[#A9B8CC] text-sm leading-relaxed italic border-l-2 border-[#00D6A0] pl-3">
                       "{result.verdict}"
                     </p>
                     <div>
-                      <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest mb-2">Strengths</p>
+                      <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest mb-2">Strengths</p>
                       <ul className="space-y-1.5">
                         {result.strengths.map((s, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                            <span className="text-[#2d9e7a] mt-0.5 shrink-0">✓</span> {s}
+                          <li key={i} className="flex items-start gap-2 text-sm text-[#F4F8FC]">
+                            <span className="text-[#00D6A0] mt-0.5 shrink-0">✓</span> {s}
                           </li>
                         ))}
                       </ul>
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-red-400 uppercase tracking-widest mb-2">Weaknesses</p>
+                      <p className="text-[11px] font-bold text-[#FB7185] uppercase tracking-widest mb-2">Weaknesses</p>
                       <ul className="space-y-1.5">
                         {result.weaknesses.map((w, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                            <span className="text-red-400 mt-0.5 shrink-0">✗</span> {w}
+                          <li key={i} className="flex items-start gap-2 text-sm text-[#F4F8FC]">
+                            <span className="text-[#FB7185] mt-0.5 shrink-0">✗</span> {w}
                           </li>
                         ))}
                       </ul>
@@ -328,36 +361,36 @@ export default function ProfileAnalyzer() {
             </div>
 
             {/* Universities */}
-            <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Matches</p>
-                <h2 className="text-lg font-bold text-gray-900 mt-0.5">🏛️ University Matches</h2>
+            <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#1D3350]">
+                <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Matches</p>
+                <h2 className="text-lg font-bold text-[#F4F8FC] mt-0.5">🏛️ University Matches</h2>
               </div>
               <div className="p-5 md:p-6 space-y-3">
                 {result.universities.map((uni, i) => {
                   const vc = verdictConfig[uni.verdict] ?? verdictConfig.Target;
                   return (
-                    <div key={i} className="bg-[#f9f9f7] border border-gray-100 rounded-xl p-4 hover:border-[#b6e8d4] transition">
+                    <div key={i} className="bg-[#12233A] border border-[#1D3350] rounded-xl p-4 hover:border-[#2A6B63] transition">
                       <div className="flex items-start justify-between mb-2 gap-3">
                         <div>
-                          <p className="font-semibold text-gray-900 text-sm">{uni.name}</p>
-                          <p className="text-xs text-gray-400">{uni.country}</p>
+                          <p className="font-semibold text-[#F4F8FC] text-sm">{uni.name}</p>
+                          <p className="text-xs text-[#7488A3]">{uni.country}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-sm font-bold text-gray-900 tabular-nums">{uni.match}%</span>
+                          <span className="text-sm font-bold text-[#F4F8FC] tabular-nums">{uni.match}%</span>
                           <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${vc.badge}`}>
                             {uni.verdict}
                           </span>
                         </div>
                       </div>
-                      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden mb-3">
+                      <div className="h-1.5 bg-[#17304A] rounded-full overflow-hidden mb-3">
                         <div className={`h-full rounded-full ${vc.bar}`}
                           style={{ width: `${uni.match}%`, transition: 'width 1s ease' }} />
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-xs text-gray-400">
-                        <span>Min CGPA: <strong className="text-gray-700">{uni.requirement_cgpa}</strong></span>
-                        <span>Tuition: <strong className="text-gray-700">{uni.tuition}</strong></span>
-                        <span>IELTS: <strong className="text-gray-700">{uni.ielts_required}</strong></span>
+                      <div className="grid grid-cols-3 gap-2 text-xs text-[#7488A3]">
+                        <span>Min CGPA: <strong className="text-[#F4F8FC]">{uni.requirement_cgpa}</strong></span>
+                        <span>Tuition: <strong className="text-[#F4F8FC]">{uni.tuition}</strong></span>
+                        <span>IELTS: <strong className="text-[#F4F8FC]">{uni.ielts_required}</strong></span>
                       </div>
                     </div>
                   );
@@ -366,18 +399,18 @@ export default function ProfileAnalyzer() {
             </div>
 
             {/* Countries */}
-            <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Destinations</p>
-                <h2 className="text-lg font-bold text-gray-900 mt-0.5">🌍 Recommended Countries</h2>
+            <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#1D3350]">
+                <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Destinations</p>
+                <h2 className="text-lg font-bold text-[#F4F8FC] mt-0.5">🌍 Recommended Countries</h2>
               </div>
               <div className="p-5 md:p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {result.countries.map((c, i) => (
-                    <div key={i} className="bg-[#f9f9f7] border border-gray-100 rounded-xl p-4 hover:border-[#b6e8d4] transition">
-                      <p className="font-bold text-gray-900 text-sm mb-1">{c.name}</p>
-                      <p className="text-xs text-gray-500 mb-3 leading-relaxed">{c.why}</p>
-                      <div className="flex gap-3 text-xs text-gray-400">
+                    <div key={i} className="bg-[#12233A] border border-[#1D3350] rounded-xl p-4 hover:border-[#2A6B63] transition">
+                      <p className="font-bold text-[#F4F8FC] text-sm mb-1">{c.name}</p>
+                      <p className="text-xs text-[#A9B8CC] mb-3 leading-relaxed">{c.why}</p>
+                      <div className="flex gap-3 text-xs text-[#7488A3]">
                         <span>💰 {c.avg_cost}</span>
                         <span>🌍 IELTS: {c.ielts_needed}</span>
                       </div>
@@ -388,20 +421,20 @@ export default function ProfileAnalyzer() {
             </div>
 
             {/* Improvements */}
-            <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Next Steps</p>
-                <h2 className="text-lg font-bold text-gray-900 mt-0.5">🚀 Improvement Roadmap</h2>
+            <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#1D3350]">
+                <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Next Steps</p>
+                <h2 className="text-lg font-bold text-[#F4F8FC] mt-0.5">🚀 Improvement Roadmap</h2>
               </div>
               <div className="p-5 md:p-6 space-y-3">
                 {result.improvements.map((item, i) => (
-                  <div key={i} className="flex items-start gap-4 bg-[#f9f9f7] border border-gray-100 rounded-xl p-4 hover:border-[#b6e8d4] transition">
-                    <div className="w-7 h-7 rounded-full bg-[#f0faf6] border border-[#b6e8d4] text-[#2d9e7a] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                  <div key={i} className="flex items-start gap-4 bg-[#12233A] border border-[#1D3350] rounded-xl p-4 hover:border-[#2A6B63] transition">
+                    <div className="w-7 h-7 rounded-full bg-[#0F2D2A] border border-[#1F7F68] text-[#00D6A0] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-700">{item.action}</p>
-                      <p className="text-xs text-gray-400 mt-1">⏱ {item.timeline}</p>
+                      <p className="text-sm font-medium text-[#F4F8FC]">{item.action}</p>
+                      <p className="text-xs text-[#7488A3] mt-1">⏱ {item.timeline}</p>
                     </div>
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${impactConfig[item.impact]}`}>
                       {item.impact}
@@ -415,5 +448,6 @@ export default function ProfileAnalyzer() {
         )}
       </div>
     </div>
+    </>
   );
 }

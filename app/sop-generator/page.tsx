@@ -48,6 +48,16 @@ const LETTER_CONFIGS: Record<LetterType, { label: string; icon: string; subtitle
 };
 
 export default function SopGenerator() {
+  // Load the page fonts once
+  useEffect(() => {
+    const href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }, []);
+
   const [letterType, setLetterType] = useState<LetterType>('sop');
   const [degreeLevel, setDegreeLevel] = useState<DegreeLevel>("Master's");
 
@@ -124,10 +134,10 @@ export default function SopGenerator() {
   const [minW, maxW] = currentCfg.idealWords;
   const wordCountColor =
     wordCount >= minW && wordCount <= maxW
-      ? 'text-[#2d9e7a]'
+      ? 'text-[#00D6A0]'
       : wordCount > 0
-      ? 'text-[#c47d0a]'
-      : 'text-gray-400';
+      ? 'text-[#FBBF24]'
+      : 'text-[#7488A3]';
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -275,51 +285,74 @@ export default function SopGenerator() {
   };
 
   /* ── Styles ── */
-  const inputCls = `w-full bg-white border border-gray-200 text-gray-800 placeholder-gray-400
-    px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-[#2d9e7a] focus:ring-2
-    focus:ring-[#2d9e7a]/15 transition mt-1`;
+  const inputCls = `w-full bg-[#12233A] border border-[#1D3350] text-[#F4F8FC] placeholder-[#5E7391]
+    px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-[#2A6B63] focus:ring-2
+    focus:ring-[#00D6A0]/15 transition mt-1`;
 
   // Same style, but red when the text in that box did not look real
   const fieldCls = (name: string) =>
     fieldErrors[name]
-      ? inputCls.replace('border-gray-200', 'border-red-400').replace('bg-white', 'bg-red-50')
+      ? inputCls.replace('border-[#1D3350]', 'border-[#FB7185]').replace('bg-[#12233A]', 'bg-[#2A1219]')
       : inputCls;
 
-  const labelCls = `block text-[11px] font-bold text-[#1a7a5e] uppercase tracking-wider`;
-  const hintCls = `text-[11px] text-gray-400 mt-1 ml-0.5 leading-4`;
-  const sectionCls = `text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3 mt-1`;
+  const labelCls = `block text-[11px] font-bold text-[#00D6A0] uppercase tracking-wider`;
+  const hintCls = `text-[11px] text-[#7488A3] mt-1 ml-0.5 leading-4`;
+  const sectionCls = `text-[11px] font-bold text-[#7488A3] uppercase tracking-widest mb-3 mt-1`;
 
   return (
+    <>
+    <style>{`
+      /* globals.css forces dark text on all inputs; this scoped block keeps this dark page readable. */
+      .sop-page { color-scheme: dark; }
+      .sop-page input, .sop-page textarea, .sop-page select {
+        color: #F4F8FC !important;
+        -webkit-text-fill-color: #F4F8FC !important;
+        caret-color: #00D6A0;
+      }
+      .sop-page input::placeholder, .sop-page textarea::placeholder {
+        color: #5E7391 !important;
+        -webkit-text-fill-color: #5E7391 !important;
+      }
+      .sop-page input:-webkit-autofill, .sop-page textarea:-webkit-autofill, .sop-page select:-webkit-autofill {
+        -webkit-text-fill-color: #F4F8FC !important;
+        -webkit-box-shadow: 0 0 0 1000px #12233A inset !important;
+        box-shadow: 0 0 0 1000px #12233A inset !important;
+        caret-color: #00D6A0 !important;
+      }
+      .sop-page select option { background: #0E1A2B; color: #F4F8FC; }
+      .sop-page a:focus-visible, .sop-page button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+      @media (max-width: 1023px) { .sop-page { padding-top: 56px; } }
+    `}</style>
     <div
-      className="min-h-screen bg-[#f5f5f0]"
-      style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}
+      className="sop-page min-h-screen bg-[#060D19] text-[#F4F8FC]"
+      style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}
     >
       {/* ── Page Header ── */}
-      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-4 sm:py-5">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-[#091321] border-b border-[#1D3350] px-4 sm:px-6 py-4 sm:py-5">
+        <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 bg-[#f0faf6] border border-[#b6e8d4] text-[#2d9e7a] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f5a623] inline-block" />
+            <span className="inline-flex items-center gap-1.5 bg-[#0F2D2A] border border-[#1F7F68] text-[#00D6A0] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] inline-block" />
               AI Document Suite · Beta
             </span>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">AI Letter & SOP Suite</h1>
-            <p className="text-sm text-gray-400 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#F4F8FC]">AI Letter & SOP Suite</h1>
+            <p className="text-sm text-[#7488A3] mt-0.5">
               Draft Statements of Purpose, recommendation letters, motivation letters and visa cover letters from your own details. Always review and edit before you use them.
             </p>
           </div>
           <Link
             href="/sop-history"
-            className="self-start sm:self-auto text-xs font-bold px-4 py-2 rounded-xl border bg-[#f0faf6] border-[#b6e8d4] text-[#2d9e7a] hover:bg-[#e0f5ec] transition"
+            className="self-start sm:self-auto text-xs font-bold px-4 py-2 rounded-xl border bg-[#0F2D2A] border-[#1F7F68] text-[#00D6A0] hover:bg-[#12403A] transition"
           >
             📂 Document History →
           </Link>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5">
+      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5">
         {/* ── Document Type Selector Tabs ── */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-2 sm:p-2.5 shadow-sm">
-          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-2 mb-2">
+        <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-2 sm:p-2.5">
+          <p className="text-[10px] font-bold text-[#7488A3] uppercase tracking-widest px-2 mb-2">
             Select Document To Generate:
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
@@ -337,8 +370,8 @@ export default function SopGenerator() {
                   }}
                   className={`text-left p-2.5 rounded-xl border text-xs font-bold transition flex flex-col items-start gap-1 ${
                     active
-                      ? 'bg-[#1a7a5e] text-white border-[#1a7a5e] shadow-sm'
-                      : 'bg-gray-50 border-gray-100 text-gray-600 hover:bg-[#f0faf6] hover:text-[#1a7a5e]'
+                      ? 'bg-gradient-to-r from-[#0E6B55] to-[#0B4A44] text-white border-[#1A8F73]'
+                      : 'bg-[#12233A] border-[#1D3350] text-[#A9B8CC] hover:border-[#2A6B63] hover:text-[#F4F8FC]'
                   }`}
                 >
                   <span className="text-base">{cfg.icon}</span>
@@ -350,45 +383,45 @@ export default function SopGenerator() {
         </div>
 
         {/* ── Active Type Information Banner ── */}
-        <div className="flex items-center gap-3 bg-[#f0faf6] border border-[#b6e8d4] rounded-xl px-4 py-3">
+        <div className="flex items-center gap-3 bg-[#0F2D2A] border border-[#1F7F68] rounded-xl px-4 py-3">
           <span className="text-2xl">{currentCfg.icon}</span>
           <div className="flex-1">
-            <h3 className="text-xs font-bold text-[#1a7a5e]">{currentCfg.label}</h3>
-            <p className="text-[11px] text-[#2d9e7a]">{currentCfg.subtitle}</p>
+            <h3 className="text-xs font-bold text-[#F4F8FC]">{currentCfg.label}</h3>
+            <p className="text-[11px] text-[#00D6A0]">{currentCfg.subtitle}</p>
           </div>
         </div>
 
         {/* ── Success banner ── */}
         {successMessage && (
-          <div className="flex items-center justify-between gap-4 bg-[#f0faf6] border border-[#b6e8d4] text-[#1a7a5e] text-sm rounded-xl px-4 sm:px-5 py-3.5 shadow-sm">
+          <div className="flex items-center justify-between gap-4 bg-[#0F2D2A] border border-[#1F7F68] text-[#00D6A0] text-sm rounded-xl px-4 sm:px-5 py-3.5">
             <div className="flex items-center gap-2 font-medium">
               <span>✅</span> {successMessage}
             </div>
             <button
               onClick={() => setSuccessMessage('')}
-              className="text-[#2d9e7a] hover:text-[#1a7a5e] transition text-xs font-bold shrink-0"
+              className="text-[#00D6A0] hover:text-[#00D6A0] transition text-xs font-bold shrink-0"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        <AIDisclaimer />
-        <SavedProfileNotice show={fromProfile} />
+        <AIDisclaimer dark />
+        <SavedProfileNotice show={fromProfile} dark />
 
         {/* ── Form Card ── */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-4 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] overflow-hidden">
+          <div className="px-4 sm:px-6 py-4 border-b border-[#1D3350] flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Step 1</p>
-              <h2 className="text-base sm:text-lg font-bold text-gray-900 mt-0.5">Required Details</h2>
+              <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Step 1</p>
+              <h2 className="text-base sm:text-lg font-bold text-[#F4F8FC] mt-0.5">Required Details</h2>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-400 font-medium">Degree Level:</span>
+              <span className="text-xs text-[#7488A3] font-medium">Degree Level:</span>
               <select
                 value={degreeLevel}
                 onChange={(e) => setDegreeLevel(e.target.value as DegreeLevel)}
-                className="text-xs bg-gray-50 border border-gray-200 text-gray-800 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#2d9e7a]"
+                className="text-xs bg-[#12233A] border border-[#1D3350] text-[#F4F8FC] rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#2A6B63]"
               >
                 <option value="Bachelor's">Bachelor's (BS / BA)</option>
                 <option value="Master's">Master's (MS / MA / MBA)</option>
@@ -403,7 +436,7 @@ export default function SopGenerator() {
               <div key={`${letterType}-${section.title}`}>
                 <p className={sectionCls}>{section.title}</p>
                 {section.note && (
-                  <p className="mb-3 rounded-lg bg-[#eefaf5] px-3 py-2 text-xs font-semibold leading-5 text-[#1a6b45]">
+                  <p className="mb-3 rounded-lg bg-[#0F2D2A] px-3 py-2 text-xs font-semibold leading-5 text-[#7FE9CF]">
                     {section.note}
                   </p>
                 )}
@@ -412,9 +445,9 @@ export default function SopGenerator() {
                     <div key={f.name} className={f.fullWidth ? 'sm:col-span-2' : ''}>
                       <label className={labelCls}>
                         {f.label}
-                        {f.required && <span className="text-red-400"> *</span>}
+                        {f.required && <span className="text-[#FB7185]"> *</span>}
                         {f.badge && (
-                          <span className="ml-1 text-[#f5a623] normal-case font-bold tracking-normal">
+                          <span className="ml-1 text-[#FBBF24] normal-case font-bold tracking-normal">
                             ({f.badge})
                           </span>
                         )}
@@ -446,7 +479,7 @@ export default function SopGenerator() {
 
             {/* ── Error ── */}
             {error && (
-              <div role="alert" className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3 whitespace-pre-line">
+              <div role="alert" className="flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-xl px-4 py-3 whitespace-pre-line">
                 <span className="shrink-0">⚠️</span> {error}
               </div>
             )}
@@ -456,8 +489,8 @@ export default function SopGenerator() {
               type="button"
               onClick={generateLetter}
               disabled={loading || !isFormValid()}
-              className="w-full bg-[#1a7a5e] hover:bg-[#145d47] disabled:opacity-40 disabled:cursor-not-allowed
-                text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-sm"
+              className="w-full bg-[#00D6A0] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed
+                text-[#03150F] font-bold py-3.5 rounded-full transition flex items-center justify-center gap-2 text-sm"
             >
               {loading ? (
                 <>
@@ -478,12 +511,12 @@ export default function SopGenerator() {
         {result && (
           <div
             id="letter-result"
-            className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+            className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] overflow-hidden"
           >
-            <div className="px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="px-4 sm:px-6 py-4 border-b border-[#1D3350] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold text-[#2d9e7a] uppercase tracking-widest">Step 2</p>
-                <h2 className="text-base sm:text-lg font-bold text-gray-900 mt-0.5">
+                <p className="text-[11px] font-bold text-[#00D6A0] uppercase tracking-widest">Step 2</p>
+                <h2 className="text-base sm:text-lg font-bold text-[#F4F8FC] mt-0.5">
                   {generatedTitle || currentCfg.label}
                 </h2>
               </div>
@@ -492,7 +525,7 @@ export default function SopGenerator() {
                   type="button"
                   onClick={handleCopy}
                   className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition
-                    bg-gray-50 border-gray-200 text-gray-700 hover:border-[#2d9e7a] hover:text-[#1a7a5e] hover:bg-[#f0faf6]"
+                    bg-[#12233A] border-[#1D3350] text-[#A9B8CC] hover:border-[#00D6A0] hover:text-[#00D6A0] hover:bg-[#0F2D2A]"
                 >
                   {copied ? '✅ Copied!' : '📋 Copy Text'}
                 </button>
@@ -500,14 +533,14 @@ export default function SopGenerator() {
                   type="button"
                   onClick={handleDownloadTxt}
                   className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border transition
-                    bg-gray-50 border-gray-200 text-gray-700 hover:border-[#2d9e7a] hover:text-[#1a7a5e] hover:bg-[#f0faf6]"
+                    bg-[#12233A] border-[#1D3350] text-[#A9B8CC] hover:border-[#00D6A0] hover:text-[#00D6A0] hover:bg-[#0F2D2A]"
                 >
                   💾 Download .txt
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadDoc}
-                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border bg-[#f0faf6] border-[#b6e8d4] text-[#1a7a5e] hover:bg-[#e0f5ec] transition"
+                  className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-lg border bg-[#0F2D2A] border-[#1F7F68] text-[#00D6A0] hover:bg-[#12403A] transition"
                 >
                   📄 Download .doc (Word)
                 </button>
@@ -515,10 +548,10 @@ export default function SopGenerator() {
             </div>
 
             <div className="p-4 sm:p-6">
-              <DraftNotice />
+              <DraftNotice dark />
 
               {warnings && warnings.unsupportedNumbers.length > 0 && (
-                <div role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-800 font-semibold">
+                <div role="alert" className="mb-3 rounded-xl border border-[#5B2230] bg-[#2A1219] px-4 py-3 text-xs leading-relaxed text-[#FDA4AF] font-semibold">
                   ⚠️ Please check these figures: <b>{warnings.unsupportedNumbers.join(', ')}</b>. They were
                   not in the details you gave us, so the AI may have added them. Remove or correct
                   anything that is not true before you use this draft.
@@ -526,14 +559,14 @@ export default function SopGenerator() {
               )}
 
               {warnings && warnings.placeholders > 0 && (
-                <div className="mb-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-relaxed text-blue-800 font-semibold">
+                <div className="mb-3 rounded-xl border border-[#24516A] bg-[#0F2433] px-4 py-3 text-xs leading-relaxed text-[#7DD3FC] font-semibold">
                   ✏️ This draft has {warnings.placeholders} [bracketed] part{warnings.placeholders === 1 ? '' : 's'}
                   for details we do not know. Replace each one with your own real information.
                 </div>
               )}
 
-              <div className="bg-[#f9f9f7] border border-gray-100 rounded-xl p-4 sm:p-6 shadow-inner">
-                <p className="text-gray-800 text-sm leading-8 whitespace-pre-wrap font-sans">
+              <div className="bg-[#12233A] border border-[#1D3350] rounded-xl p-4 sm:p-6">
+                <p className="text-[#F4F8FC] text-sm leading-8 whitespace-pre-wrap font-sans">
                   {result}
                 </p>
               </div>
@@ -546,7 +579,7 @@ export default function SopGenerator() {
                     {wordCount > 0 && wordCount < minW && ' (short draft: add more details about yourself for a fuller letter)'}
                     {wordCount > maxW && ' (long draft: consider shortening it)'}
                   </span>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-[#7488A3]">
                     Always review the draft, personalize it, and add specific faculty or laboratory names before you submit.
                   </p>
                 </div>
@@ -556,5 +589,6 @@ export default function SopGenerator() {
         )}
       </div>
     </div>
+    </>
   );
 }

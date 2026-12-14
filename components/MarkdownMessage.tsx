@@ -53,11 +53,11 @@ function inline(text: string, key: string, depth = 0): React.ReactNode[] {
       nodes.push(<strong key={k}>{depth < 2 ? inline(inner, k, depth + 1) : inner}</strong>);
     } else if (m[3] !== undefined) {
       nodes.push(
-        <code key={k} className="rounded bg-gray-100 px-1 py-0.5 text-[0.85em]">{m[3]}</code>
+        <code key={k} className="rounded bg-[#0A1424] border border-[#1D3350] text-[#7FE9CF] px-1 py-0.5 text-[0.85em]">{m[3]}</code>
       );
     } else if (m[4] !== undefined) {
       nodes.push(
-        <a key={k} href={m[5]} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0c8f6f] underline">
+        <a key={k} href={m[5]} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#00D6A0] underline">
           {m[4]}
         </a>
       );
@@ -65,7 +65,7 @@ function inline(text: string, key: string, depth = 0): React.ReactNode[] {
       const trailing = (m[6].match(/[.,;:!?]+$/) ?? [''])[0];
       const url = trailing ? m[6].slice(0, -trailing.length) : m[6];
       nodes.push(
-        <a key={k} href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0c8f6f] underline break-all">
+        <a key={k} href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#00D6A0] underline break-all">
           {url}
         </a>
       );
@@ -203,7 +203,7 @@ export default function MarkdownMessage({ content }: { content: string }) {
 
           case 'h':
             return (
-              <p key={k} className={`font-bold text-[#085041] ${b.level <= 2 ? 'text-base' : 'text-sm'} pt-1`}>
+              <p key={k} className={`font-bold text-[#F4F8FC] ${b.level <= 2 ? 'text-base' : 'text-sm'} pt-1`}>
                 {inline(b.text, k)}
               </p>
             );
@@ -231,7 +231,7 @@ export default function MarkdownMessage({ content }: { content: string }) {
                         <th
                           key={`${k}-h${ci}`}
                           style={{ textAlign: b.align[ci] ?? 'left' }}
-                          className="border border-[#d7e7de] bg-[#e8f6f0] px-2 py-1.5 align-top font-bold text-[#063b36]"
+                          className="border border-[#1D3350] bg-[#12233A] px-2 py-1.5 align-top font-bold text-[#F4F8FC]"
                         >
                           {inline(c, `${k}-h${ci}`)}
                         </th>
@@ -245,7 +245,7 @@ export default function MarkdownMessage({ content }: { content: string }) {
                           <td
                             key={`${k}-r${ri}c${ci}`}
                             style={{ textAlign: b.align[ci] ?? 'left' }}
-                            className="min-w-[6rem] border border-[#e5eee9] px-2 py-1.5 align-top"
+                            className="min-w-[6rem] border border-[#1D3350] px-2 py-1.5 align-top"
                           >
                             {inline(row[ci] ?? '', `${k}-r${ri}c${ci}`)}
                           </td>
@@ -259,20 +259,20 @@ export default function MarkdownMessage({ content }: { content: string }) {
 
           case 'code':
             return (
-              <pre key={k} className="overflow-x-auto rounded-lg bg-gray-100 p-3 text-xs">
+              <pre key={k} className="overflow-x-auto rounded-lg bg-[#0A1424] border border-[#1D3350] text-[#F4F8FC] p-3 text-xs">
                 <code>{b.text}</code>
               </pre>
             );
 
           case 'quote':
             return (
-              <blockquote key={k} className="border-l-4 border-[#9FE1CB] pl-3 text-[#4b5563]">
+              <blockquote key={k} className="border-l-4 border-[#1F7F68] pl-3 text-[#A9B8CC]">
                 {inline(b.text, k)}
               </blockquote>
             );
 
           case 'hr':
-            return <hr key={k} className="border-[#e5eee9]" />;
+            return <hr key={k} className="border-[#1D3350]" />;
         }
       })}
     </div>

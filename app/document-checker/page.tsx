@@ -52,15 +52,15 @@ const emptyFiles = () =>
   Object.fromEntries(ALL_KEYS.map((k) => [k, null])) as { [key: string]: File | null };
 
 const statusConfig = {
-  OK: { icon: '✅', cls: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-  'Update Needed': { icon: '⚠️', cls: 'bg-amber-50 border-amber-200 text-amber-800' },
-  Missing: { icon: '❌', cls: 'bg-red-50 border-red-200 text-red-800' },
-  'Attestation Required': { icon: '🔏', cls: 'bg-blue-50 border-blue-200 text-blue-800' },
-  'Apostille Required': { icon: '📜', cls: 'bg-violet-50 border-violet-200 text-violet-800' },
+  OK: { icon: '✅', cls: 'bg-[#0F2D2A] border-[#1F7F68] text-[#34E0B1]' },
+  'Update Needed': { icon: '⚠️', cls: 'bg-[#3A3016] border-[#FBBF24]/30 text-[#FBBF24]' },
+  Missing: { icon: '❌', cls: 'bg-[#2A1219] border-[#5B2230] text-[#FB7185]' },
+  'Attestation Required': { icon: '🔏', cls: 'bg-[#0F2433] border-[#24516A] text-[#7DD3FC]' },
+  'Apostille Required': { icon: '📜', cls: 'bg-[#2A2350] border-[#4C3F8F] text-[#C4B5FD]' },
 } as const;
 
 const inputCls =
-  'w-full bg-[#f7faf8] border border-[#d7e7de] rounded-2xl px-5 py-4 outline-none focus:border-[#0c8f6f] focus:ring-4 focus:ring-[#0c8f6f]/10 transition';
+  'w-full bg-[#12233A] border border-[#1D3350] text-[#F4F8FC] placeholder-[#5E7391] rounded-2xl px-5 py-4 outline-none focus:border-[#2A6B63] focus:ring-4 focus:ring-[#00D6A0]/10 transition';
 
 type Snapshot = {
   level: Level;
@@ -80,10 +80,10 @@ class ServiceError extends Error {}
 
 const checkIcon: Record<CheckStatus, string> = { pass: '✅', warn: '⚠️', fail: '❌', info: 'ℹ️' };
 const stateStyle = {
-  good: { box: 'border-emerald-200 bg-emerald-50/60', badge: 'bg-emerald-100 text-emerald-800', text: '✅ Looks good' },
-  attention: { box: 'border-amber-200 bg-amber-50/60', badge: 'bg-amber-100 text-amber-800', text: '⚠️ Needs attention' },
-  problem: { box: 'border-red-200 bg-red-50/60', badge: 'bg-red-100 text-red-800', text: '❌ Problem found' },
-  unchecked: { box: 'border-slate-200 bg-slate-50', badge: 'bg-slate-200 text-slate-700', text: '⏸️ Could not be checked' },
+  good: { box: 'border-[#1F7F68] bg-[#0F2D2A]/60', badge: 'bg-[#0F2D2A] text-[#34E0B1]', text: '✅ Looks good' },
+  attention: { box: 'border-[#FBBF24]/30 bg-[#3A3016]/50', badge: 'bg-[#3A3016] text-[#FBBF24]', text: '⚠️ Needs attention' },
+  problem: { box: 'border-[#5B2230] bg-[#2A1219]/60', badge: 'bg-[#2A1219] text-[#FB7185]', text: '❌ Problem found' },
+  unchecked: { box: 'border-[#1D3350] bg-[#12233A]', badge: 'bg-[#17304A] text-[#A9B8CC]', text: '⏸️ Could not be checked' },
 } as const;
 const stageText: Record<DocState['stage'], string> = {
   queued: 'Waiting…',
@@ -94,6 +94,16 @@ const stageText: Record<DocState['stage'], string> = {
 };
 
 export default function DocumentChecker() {
+  // Load the page fonts once
+  useEffect(() => {
+    const href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }, []);
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -314,29 +324,29 @@ export default function DocumentChecker() {
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-[#f5f7f2] flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-[32px] border border-[#e5eee9] p-10 shadow-sm text-center">
-          <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-r from-[#0c8f6f] to-[#28b487] flex items-center justify-center text-4xl shadow-lg mb-6">
+      <div className="min-h-screen bg-[#060D19] flex items-center justify-center px-4">
+        <div className="max-w-md w-full bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-10 text-center">
+          <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-r from-[#0E6B55] to-[#0B4A44] border border-[#1A8F73] flex items-center justify-center text-4xl mb-6">
             🔒
           </div>
 
-          <h2 className="text-3xl font-bold text-[#063b36] mb-3">Sign In Required</h2>
+          <h2 className="text-3xl font-bold text-[#F4F8FC] mb-3">Sign In Required</h2>
 
-          <p className="text-[#6b7280] text-sm leading-relaxed mb-8">
+          <p className="text-[#7488A3] text-sm leading-relaxed mb-8">
             Create a free account to access AI-powered document analysis and visa guidance.
           </p>
 
           <div className="flex gap-3">
             <Link
               href="/signup"
-              className="flex-1 bg-gradient-to-r from-[#0c8f6f] to-[#28b487] text-white py-3 rounded-2xl font-semibold shadow-lg hover:scale-105 transition"
+              className="flex-1 bg-[#00D6A0] text-[#03150F] py-3 rounded-full font-bold hover:brightness-110 transition"
             >
               Create Account
             </Link>
 
             <Link
               href="/login"
-              className="flex-1 border border-[#d7e7de] bg-white text-[#063b36] py-3 rounded-2xl font-semibold hover:border-[#0c8f6f] transition"
+              className="flex-1 border border-[#1D3350] bg-[#0E1A2B] text-[#F4F8FC] py-3 rounded-full font-semibold hover:border-[#00D6A0] transition"
             >
               Sign In
             </Link>
@@ -350,22 +360,22 @@ export default function DocumentChecker() {
   const renderDocCard = (key: string) => (
     <div
       key={key}
-      className={`rounded-3xl border-2 border-dashed p-5 transition-all ${
+      className={`rounded-2xl border-2 border-dashed p-5 transition-all ${
         files[key]
-          ? 'border-[#28b487] bg-[#effaf6]'
-          : 'border-[#d7e7de] bg-[#fbfcfb] hover:border-[#0c8f6f]'
+          ? 'border-[#1F7F68] bg-[#0F2D2A]'
+          : 'border-[#1D3350] bg-[#12233A] hover:border-[#00D6A0]'
       }`}
     >
       <label className="cursor-pointer block">
-        <p className="text-sm font-semibold text-[#063b36] mb-2">{DOC_LABELS[key]}</p>
-        <p className="text-xs text-[#6b7280] mb-4">PDF format only</p>
+        <p className="text-sm font-semibold text-[#F4F8FC] mb-2">{DOC_LABELS[key]}</p>
+        <p className="text-xs text-[#7488A3] mb-4">PDF format only</p>
 
         {files[key] ? (
-          <div className="bg-white rounded-2xl px-4 py-3 border border-[#d7e7de]">
-            <p className="text-sm text-[#0c8f6f] font-semibold truncate">✅ {files[key]!.name}</p>
+          <div className="bg-[#0E1A2B] rounded-2xl px-4 py-3 border border-[#1D3350]">
+            <p className="text-sm text-[#00D6A0] font-semibold truncate">✅ {files[key]!.name}</p>
           </div>
         ) : (
-          <div className="bg-[#dff1e8] text-[#0c8f6f] rounded-2xl py-3 text-center text-sm font-semibold">
+          <div className="bg-[#0F2D2A] text-[#00D6A0] rounded-2xl py-3 text-center text-sm font-semibold">
             Upload PDF
           </div>
         )}
@@ -382,7 +392,7 @@ export default function DocumentChecker() {
         <button
           type="button"
           onClick={() => handleFile(key, null)}
-          className="text-xs text-red-500 mt-4 hover:text-red-700"
+          className="text-xs text-[#FB7185] mt-4 hover:text-[#FDA4AF]"
         >
           Remove File
         </button>
@@ -450,9 +460,9 @@ export default function DocumentChecker() {
       : [];
 
     return (
-      <div key={f.key} className={`rounded-3xl border p-6 ${st.box}`}>
+      <div key={f.key} className={`rounded-2xl border p-6 ${st.box}`}>
         <div className="flex items-start justify-between gap-3 flex-wrap">
-          <h3 className="text-lg font-bold text-[#063b36]">{DOC_LABELS[f.key] ?? f.label}</h3>
+          <h3 className="text-lg font-bold text-[#F4F8FC]">{DOC_LABELS[f.key] ?? f.label}</h3>
           <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${st.badge}`}>{st.text}</span>
         </div>
 
@@ -463,9 +473,9 @@ export default function DocumentChecker() {
               .map(([k, v]) => (
                 <span
                   key={k}
-                  className="text-xs bg-white border border-[#e5eee9] text-[#4b5563] px-3 py-1.5 rounded-full"
+                  className="text-xs bg-[#0E1A2B] border border-[#1D3350] text-[#A9B8CC] px-3 py-1.5 rounded-full"
                 >
-                  <b className="text-[#063b36]">{k}:</b> {v}
+                  <b className="text-[#F4F8FC]">{k}:</b> {v}
                 </span>
               ))}
           </div>
@@ -475,19 +485,19 @@ export default function DocumentChecker() {
           {f.checks.map((c, i) => (
             <li key={`${c.label}-${i}`} className="flex gap-3 text-sm">
               <span className="shrink-0">{checkIcon[c.status]}</span>
-              <span className="text-[#4b5563] leading-relaxed">
-                <b className="text-[#063b36]">{c.label}:</b> {c.detail}
+              <span className="text-[#A9B8CC] leading-relaxed">
+                <b className="text-[#F4F8FC]">{c.label}:</b> {c.detail}
               </span>
             </li>
           ))}
         </ul>
 
         {f.next.length > 0 && (
-          <div className="mt-4 rounded-2xl bg-white border border-[#e5eee9] p-4">
-            <p className="text-xs font-bold text-[#063b36] mb-2">👉 What to do next</p>
+          <div className="mt-4 rounded-2xl bg-[#0E1A2B] border border-[#1D3350] p-4">
+            <p className="text-xs font-bold text-[#F4F8FC] mb-2">👉 What to do next</p>
             <ol className="space-y-1.5 list-decimal list-inside">
               {f.next.map((n) => (
-                <li key={n} className="text-xs text-[#4b5563] leading-relaxed">
+                <li key={n} className="text-xs text-[#A9B8CC] leading-relaxed">
                   {n}
                 </li>
               ))}
@@ -500,10 +510,10 @@ export default function DocumentChecker() {
 
   const adviceCls =
     advice?.mode === 'apostille'
-      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+      ? 'bg-[#0F2D2A] border-[#1F7F68] text-[#34E0B1]'
       : advice?.mode === 'embassy'
-      ? 'bg-amber-50 border-amber-200 text-amber-900'
-      : 'bg-blue-50 border-blue-200 text-blue-900';
+      ? 'bg-[#3A3016] border-[#FBBF24]/30 text-[#FBBF24]'
+      : 'bg-[#0F2433] border-[#24516A] text-[#7DD3FC]';
   const adviceIcon = advice?.mode === 'apostille' ? '📜' : advice?.mode === 'embassy' ? '🏛️' : '🔎';
 
   const counts = results.reduce(
@@ -517,40 +527,62 @@ export default function DocumentChecker() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f7f2] p-6">
-      <div className="max-w-7xl mx-auto">
+    <>
+    <style>{`
+      /* globals.css forces dark text on all inputs; this scoped block keeps this dark page readable. */
+      .dc-page { color-scheme: dark; }
+      .dc-page input, .dc-page textarea, .dc-page select {
+        color: #F4F8FC !important;
+        -webkit-text-fill-color: #F4F8FC !important;
+        caret-color: #00D6A0;
+      }
+      .dc-page input::placeholder {
+        color: #5E7391 !important;
+        -webkit-text-fill-color: #5E7391 !important;
+      }
+      .dc-page input:-webkit-autofill {
+        -webkit-text-fill-color: #F4F8FC !important;
+        -webkit-box-shadow: 0 0 0 1000px #12233A inset !important;
+        box-shadow: 0 0 0 1000px #12233A inset !important;
+        caret-color: #00D6A0 !important;
+      }
+      .dc-page a:focus-visible, .dc-page button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+      @media (max-width: 1023px) { .dc-page { padding-top: 80px !important; } }
+    `}</style>
+    <div className="dc-page min-h-screen bg-[#060D19] p-6" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
+      <div className="max-w-[1100px] mx-auto">
 
         {/* HEADER */}
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 bg-[#dff1e8] px-4 py-2 rounded-full text-[#0c8f6f] text-sm font-semibold mb-4">
+          <div className="inline-flex items-center gap-2 bg-[#0F2D2A] px-4 py-2 rounded-full text-[#00D6A0] text-sm font-semibold mb-4">
             📑 DOCUMENT ANALYZER
           </div>
 
-          <h1 className="text-5xl font-bold text-[#063b36]">UniQuest Document Checker</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#F4F8FC]">UniQuest Document Checker</h1>
 
-          <p className="text-[#6b7280] mt-4 text-lg max-w-3xl leading-relaxed">
+          <p className="text-[#7488A3] mt-3 text-base max-w-3xl leading-relaxed">
             Upload admission and visa documents to get AI-powered verification, attestation
             checks, and a step-by-step guide to verifying each document in Pakistan.
           </p>
         </div>
 
-        <AIDisclaimer context="documents" />
+        <AIDisclaimer context="documents" dark />
 
         {/* APPLICATION DETAILS */}
-        <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8 mb-6">
+        <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8 mb-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-[#dff1e8] flex items-center justify-center text-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-[#0F2D2A] flex items-center justify-center text-2xl">
               🎯
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold text-[#063b36]">Application Details</h2>
-              <p className="text-[#6b7280] text-sm mt-1">Enter your target university information</p>
+              <h2 className="text-2xl font-bold text-[#F4F8FC]">Application Details</h2>
+              <p className="text-[#7488A3] text-sm mt-1">Enter your target university information</p>
             </div>
           </div>
 
           <div className="mb-6">
-            <label className="text-sm font-semibold text-[#063b36] block mb-2">
+            <label className="text-sm font-semibold text-[#F4F8FC] block mb-2">
               I am applying for *
             </label>
 
@@ -570,13 +602,13 @@ export default function DocumentChecker() {
                   }}
                   className={`text-left rounded-2xl border-2 px-5 py-4 transition ${
                     level === val
-                      ? 'border-[#0c8f6f] bg-[#effaf6]'
-                      : 'border-[#d7e7de] bg-[#f7faf8] hover:border-[#0c8f6f]'
+                      ? 'border-[#00D6A0] bg-[#0F2D2A]'
+                      : 'border-[#1D3350] bg-[#12233A] hover:border-[#00D6A0]'
                   }`}
                 >
                   <span className="text-2xl mr-2">{icon}</span>
-                  <span className="font-bold text-[#063b36]">{title}</span>
-                  <span className="block text-xs text-[#6b7280] mt-1">{sub}</span>
+                  <span className="font-bold text-[#F4F8FC]">{title}</span>
+                  <span className="block text-xs text-[#7488A3] mt-1">{sub}</span>
                 </button>
               ))}
             </div>
@@ -584,7 +616,7 @@ export default function DocumentChecker() {
 
           <div className="grid md:grid-cols-3 gap-5">
             <div>
-              <label className="text-sm font-semibold text-[#063b36] block mb-2">
+              <label className="text-sm font-semibold text-[#F4F8FC] block mb-2">
                 Target Country *
               </label>
               <input
@@ -596,7 +628,7 @@ export default function DocumentChecker() {
             </div>
 
             <div>
-              <label className="text-sm font-semibold text-[#063b36] block mb-2">
+              <label className="text-sm font-semibold text-[#F4F8FC] block mb-2">
                 University *
               </label>
               <input
@@ -608,7 +640,7 @@ export default function DocumentChecker() {
             </div>
 
             <div>
-              <label className="text-sm font-semibold text-[#063b36] block mb-2">Degree *</label>
+              <label className="text-sm font-semibold text-[#F4F8FC] block mb-2">Degree *</label>
               <input
                 value={degree}
                 onChange={(e) => setDegree(e.target.value)}
@@ -620,23 +652,23 @@ export default function DocumentChecker() {
         </div>
 
         {/* ADMISSION DOCS */}
-        <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8 mb-6">
+        <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8 mb-6">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#dff1e8] flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-[#0F2D2A] flex items-center justify-center text-2xl">
                 🎓
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-[#063b36]">Admission Documents</h2>
-                <p className="text-[#6b7280] text-sm mt-1">
+                <h2 className="text-2xl font-bold text-[#F4F8FC]">Admission Documents</h2>
+                <p className="text-[#7488A3] text-sm mt-1">
                   Upload all academic documents in PDF format
                 </p>
               </div>
             </div>
 
             {level && (
-              <span className="text-xs font-bold text-[#0c8f6f] bg-[#dff1e8] px-4 py-2 rounded-full">
+              <span className="text-xs font-bold text-[#00D6A0] bg-[#0F2D2A] px-4 py-2 rounded-full">
                 {coreUploaded} of {coreKeys.length} core documents added
               </span>
             )}
@@ -645,9 +677,9 @@ export default function DocumentChecker() {
           {level ? (
             <div className="grid md:grid-cols-3 gap-5">{academicKeys.map(renderDocCard)}</div>
           ) : (
-            <div className="rounded-2xl bg-[#f7faf8] border border-dashed border-[#d7e7de] px-6 py-10 text-center text-sm text-[#6b7280]">
-              Choose <b className="text-[#063b36]">Bachelor&apos;s (BS)</b> or{' '}
-              <b className="text-[#063b36]">Master&apos;s (MS)</b> above to see the documents you
+            <div className="rounded-2xl bg-[#12233A] border border-dashed border-[#1D3350] px-6 py-10 text-center text-sm text-[#7488A3]">
+              Choose <b className="text-[#F4F8FC]">Bachelor&apos;s (BS)</b> or{' '}
+              <b className="text-[#F4F8FC]">Master&apos;s (MS)</b> above to see the documents you
               need.
             </div>
           )}
@@ -655,15 +687,15 @@ export default function DocumentChecker() {
 
         {/* VISA DOCS */}
         {level && (
-          <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8 mb-6">
+          <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8 mb-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-2xl bg-[#dff1e8] flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-[#0F2D2A] flex items-center justify-center text-2xl">
                 🛂
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-[#063b36]">Visa Documents (optional)</h2>
-                <p className="text-[#6b7280] text-sm mt-1">
+                <h2 className="text-2xl font-bold text-[#F4F8FC]">Visa Documents (optional)</h2>
+                <p className="text-[#7488A3] text-sm mt-1">
                   Add these too if you are already preparing your visa application
                 </p>
               </div>
@@ -674,11 +706,11 @@ export default function DocumentChecker() {
         )}
 
         {/* SUBMIT */}
-        <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8 mb-8">
+        <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8 mb-8">
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold px-5 py-3"
+              className="mb-5 rounded-2xl bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm font-semibold px-5 py-3"
             >
               {error}
             </div>
@@ -688,12 +720,12 @@ export default function DocumentChecker() {
             type="button"
             onClick={checkDocuments}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-[#0c8f6f] to-[#28b487] text-white py-4 rounded-2xl text-lg font-bold shadow-lg hover:scale-[1.01] transition disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+            className="w-full bg-[#00D6A0] text-[#03150F] py-4 rounded-full text-lg font-bold hover:brightness-110 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? 'Checking your documents…' : '🔍 Check My Documents'}
           </button>
 
-          <p className="text-xs text-[#6b7280] text-center mt-4 leading-relaxed">
+          <p className="text-xs text-[#7488A3] text-center mt-4 leading-relaxed">
             We read each PDF to check names, stamps and attestations. Pages are sent securely to
             our AI reader only for this check and are not saved by UniQuest. Tip: put your
             IBCC / HEC / MOFA e-certificate pages in the same PDF as the document, so we can see them.
@@ -705,7 +737,7 @@ export default function DocumentChecker() {
           <div id="results" className="space-y-6 scroll-mt-6">
 
             {/* Level headline */}
-            <div className="rounded-[32px] bg-gradient-to-r from-[#0c8f6f] to-[#28b487] text-white p-8 shadow-sm">
+            <div className="rounded-2xl bg-gradient-to-r from-[#0E6B55] to-[#0B4A44] border border-[#1A8F73] text-white p-8">
               <p className="text-xs font-bold uppercase tracking-widest opacity-80 mb-2">
                 Your verification plan · {LEVEL_INFO[submitted.level].title}
               </p>
@@ -715,7 +747,7 @@ export default function DocumentChecker() {
             </div>
 
             {/* Apostille vs embassy */}
-            <div className={`rounded-[28px] border p-6 ${adviceCls}`}>
+            <div className={`rounded-2xl border p-6 ${adviceCls}`}>
               <p className="font-bold text-lg mb-2">
                 {adviceIcon} {advice.title}
               </p>
@@ -723,14 +755,14 @@ export default function DocumentChecker() {
             </div>
 
             {/* What we found in the uploaded files */}
-            <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8">
+            <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-12 h-12 rounded-2xl bg-[#dff1e8] flex items-center justify-center text-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-[#0F2D2A] flex items-center justify-center text-2xl">
                   🔬
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-[#063b36]">Your uploaded documents, checked</h2>
-                  <p className="text-[#6b7280] text-sm mt-1">
+                  <h2 className="text-2xl font-bold text-[#F4F8FC]">Your uploaded documents, checked</h2>
+                  <p className="text-[#7488A3] text-sm mt-1">
                     We read each PDF and looked for the Board, IBCC, HEC and MOFA marks.
                   </p>
                 </div>
@@ -738,17 +770,17 @@ export default function DocumentChecker() {
 
               {findings.length > 0 && (
                 <div className="flex flex-wrap gap-3 my-5">
-                  <span className="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-4 py-2 rounded-full">
+                  <span className="text-xs font-bold bg-[#0F2D2A] text-[#34E0B1] border border-[#1F7F68] px-4 py-2 rounded-full">
                     ✅ {findingCounts.good} look good
                   </span>
-                  <span className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-4 py-2 rounded-full">
+                  <span className="text-xs font-bold bg-[#3A3016] text-[#FBBF24] border border-[#FBBF24]/30 px-4 py-2 rounded-full">
                     ⚠️ {findingCounts.attention} need attention
                   </span>
-                  <span className="text-xs font-bold bg-red-50 text-red-800 border border-red-200 px-4 py-2 rounded-full">
+                  <span className="text-xs font-bold bg-[#2A1219] text-[#FB7185] border border-[#5B2230] px-4 py-2 rounded-full">
                     ❌ {findingCounts.problem} with problems
                   </span>
                   {findingCounts.unchecked > 0 && (
-                    <span className="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-4 py-2 rounded-full">
+                    <span className="text-xs font-bold bg-[#12233A] text-[#A9B8CC] border border-[#1D3350] px-4 py-2 rounded-full">
                       ⏸️ {findingCounts.unchecked} not checked
                     </span>
                   )}
@@ -756,7 +788,7 @@ export default function DocumentChecker() {
               )}
 
               {aiError && findingCounts.unchecked > 0 && (
-                <div className="mb-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm px-5 py-4 leading-relaxed">
+                <div className="mb-4 rounded-2xl bg-[#3A3016] border border-[#FBBF24]/30 text-[#FBBF24] text-sm px-5 py-4 leading-relaxed">
                   {aiError}
                 </div>
               )}
@@ -769,10 +801,10 @@ export default function DocumentChecker() {
                   return (
                     <div
                       key={key}
-                      className="rounded-3xl border border-[#e5eee9] bg-[#fbfcfb] p-6 flex items-center justify-between gap-3"
+                      className="rounded-2xl border border-[#1D3350] bg-[#12233A] p-6 flex items-center justify-between gap-3"
                     >
-                      <span className="font-bold text-[#063b36]">{DOC_LABELS[key]}</span>
-                      <span className="text-xs font-semibold text-[#6b7280] animate-pulse">
+                      <span className="font-bold text-[#F4F8FC]">{DOC_LABELS[key]}</span>
+                      <span className="text-xs font-semibold text-[#7488A3] animate-pulse">
                         ⏳ {stageText[state?.stage ?? 'queued']}
                       </span>
                     </div>
@@ -780,7 +812,7 @@ export default function DocumentChecker() {
                 })}
               </div>
 
-              <p className="mt-5 text-xs text-[#6b7280] leading-relaxed">
+              <p className="mt-5 text-xs text-[#7488A3] leading-relaxed">
                 An AI reads your scans, so a faint or partly hidden stamp can be missed. If we say a
                 mark is missing but you do have it, upload a clearer, full-page scan with the
                 attestation pages in the same PDF. Only IBCC, HEC and MOFA can officially confirm
@@ -790,11 +822,11 @@ export default function DocumentChecker() {
 
             {/* Missing core documents */}
             {roadmap.coreMissing.length > 0 && (
-              <div className="rounded-[28px] border border-red-200 bg-red-50 p-6">
-                <p className="font-bold text-red-800 mb-2">
+              <div className="rounded-2xl border border-[#5B2230] bg-[#2A1219] p-6">
+                <p className="font-bold text-[#FB7185] mb-2">
                   ❌ Core documents not added yet ({roadmap.coreMissing.length})
                 </p>
-                <p className="text-sm text-red-800 mb-3">
+                <p className="text-sm text-[#FB7185] mb-3">
                   Most {LEVEL_INFO[submitted.level].title} programs expect these. Check your
                   university&apos;s list, then add them:
                 </p>
@@ -802,7 +834,7 @@ export default function DocumentChecker() {
                   {roadmap.coreMissing.map((k) => (
                     <span
                       key={k}
-                      className="bg-white border border-red-200 text-red-800 text-xs font-semibold px-3 py-1.5 rounded-full"
+                      className="bg-[#0E1A2B] border border-[#5B2230] text-[#FB7185] text-xs font-semibold px-3 py-1.5 rounded-full"
                     >
                       {DOC_LABELS[k]}
                     </span>
@@ -812,16 +844,16 @@ export default function DocumentChecker() {
             )}
 
             {/* Roadmap */}
-            <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8">
+            <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-12 h-12 rounded-2xl bg-[#dff1e8] flex items-center justify-center text-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-[#0F2D2A] flex items-center justify-center text-2xl">
                   🗺️
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-[#063b36]">
+                  <h2 className="text-2xl font-bold text-[#F4F8FC]">
                     Where &amp; how to verify your documents
                   </h2>
-                  <p className="text-[#6b7280] text-sm mt-1">
+                  <p className="text-[#7488A3] text-sm mt-1">
                     Follow the steps in order: each authority checks the one before it.
                   </p>
                 </div>
@@ -829,10 +861,10 @@ export default function DocumentChecker() {
 
               <div className="space-y-6 mt-6">
                 {roadmap.groups.map(({ chain, docs }) => (
-                  <div key={chain.id} className="rounded-3xl border border-[#e5eee9] bg-[#fbfcfb] p-6">
+                  <div key={chain.id} className="rounded-2xl border border-[#1D3350] bg-[#12233A] p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <span className="text-2xl">{chain.icon}</span>
-                      <h3 className="text-lg font-bold text-[#063b36]">{chain.title}</h3>
+                      <h3 className="text-lg font-bold text-[#F4F8FC]">{chain.title}</h3>
                     </div>
 
                     <div className="flex flex-wrap gap-2 mb-5">
@@ -841,8 +873,8 @@ export default function DocumentChecker() {
                           key={d.key}
                           className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${
                             d.uploaded
-                              ? 'bg-[#effaf6] border-[#28b487] text-[#0c8f6f]'
-                              : 'bg-white border-[#d7e7de] text-[#6b7280]'
+                              ? 'bg-[#0F2D2A] border-[#1F7F68] text-[#00D6A0]'
+                              : 'bg-[#0E1A2B] border-[#1D3350] text-[#7488A3]'
                           }`}
                         >
                           {d.uploaded ? '✅' : '⬜'} {plainLabel(d.key)}
@@ -853,19 +885,19 @@ export default function DocumentChecker() {
                     <ol className="space-y-4">
                       {chain.steps.map((step, i) => (
                         <li key={i} className="flex gap-4">
-                          <div className="w-8 h-8 shrink-0 rounded-full bg-[#0c8f6f] text-white text-sm font-bold flex items-center justify-center">
+                          <div className="w-8 h-8 shrink-0 rounded-full bg-[#00D6A0] text-[#03150F] text-sm font-bold flex items-center justify-center">
                             {i + 1}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-[#063b36] text-sm">
+                            <p className="font-bold text-[#F4F8FC] text-sm">
                               {step.authority}
                               {step.optional && (
-                                <span className="ml-2 text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
+                                <span className="ml-2 text-[10px] font-bold uppercase tracking-wide bg-[#3A3016] text-[#FBBF24] px-2 py-0.5 rounded-full">
                                   only if required
                                 </span>
                               )}
                             </p>
-                            <p className="text-sm text-[#4b5563] leading-relaxed mt-1">
+                            <p className="text-sm text-[#A9B8CC] leading-relaxed mt-1">
                               {step.action}
                             </p>
                             {step.links && (
@@ -876,7 +908,7 @@ export default function DocumentChecker() {
                                     href={l.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-xs font-semibold text-[#0c8f6f] border border-[#d7e7de] bg-white px-3 py-1.5 rounded-full hover:border-[#0c8f6f] transition"
+                                    className="text-xs font-semibold text-[#00D6A0] border border-[#1D3350] bg-[#0E1A2B] px-3 py-1.5 rounded-full hover:border-[#00D6A0] transition"
                                   >
                                     {l.label} ↗
                                   </a>
@@ -888,11 +920,11 @@ export default function DocumentChecker() {
                       ))}
                     </ol>
 
-                    <div className="mt-5 rounded-2xl bg-white border border-[#e5eee9] p-4">
-                      <p className="text-xs font-bold text-[#063b36] mb-2">💡 Good to know</p>
+                    <div className="mt-5 rounded-2xl bg-[#0E1A2B] border border-[#1D3350] p-4">
+                      <p className="text-xs font-bold text-[#F4F8FC] mb-2">💡 Good to know</p>
                       <ul className="space-y-1.5">
                         {chain.tips.map((t) => (
-                          <li key={t} className="text-xs text-[#4b5563] leading-relaxed">
+                          <li key={t} className="text-xs text-[#A9B8CC] leading-relaxed">
                             • {t}
                           </li>
                         ))}
@@ -902,18 +934,18 @@ export default function DocumentChecker() {
                 ))}
 
                 {roadmap.prepare.length > 0 && (
-                  <div className="rounded-3xl border border-[#e5eee9] bg-[#fbfcfb] p-6">
-                    <h3 className="text-lg font-bold text-[#063b36] mb-1">
+                  <div className="rounded-2xl border border-[#1D3350] bg-[#12233A] p-6">
+                    <h3 className="text-lg font-bold text-[#F4F8FC] mb-1">
                       📎 Documents with no government attestation
                     </h3>
-                    <p className="text-xs text-[#6b7280] mb-4">
+                    <p className="text-xs text-[#7488A3] mb-4">
                       These need correct preparation, not a stamp from IBCC, HEC or MOFA.
                     </p>
                     <ul className="space-y-3">
                       {roadmap.prepare.map(({ key, tip }) => (
                         <li key={key} className="text-sm">
-                          <span className="font-semibold text-[#063b36]">{DOC_LABELS[key]}</span>
-                          <span className="text-[#4b5563]"> — {tip}</span>
+                          <span className="font-semibold text-[#F4F8FC]">{DOC_LABELS[key]}</span>
+                          <span className="text-[#A9B8CC]"> — {tip}</span>
                         </li>
                       ))}
                     </ul>
@@ -921,7 +953,7 @@ export default function DocumentChecker() {
                 )}
               </div>
 
-              <div className="mt-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 leading-relaxed">
+              <div className="mt-6 rounded-2xl bg-[#3A3016] border border-[#FBBF24]/30 p-4 text-xs text-[#FBBF24] leading-relaxed">
                 <p className="font-bold mb-1">⚠️ Use official channels only</p>
                 Apply directly through the IBCC, HEC and MOFA portals, or a legitimate service.
                 Fake apostille stickers and stamps have been seized in Pakistan, and a forged
@@ -932,21 +964,21 @@ export default function DocumentChecker() {
             </div>
 
             {/* AI review */}
-            <div className="bg-white rounded-[32px] border border-[#e5eee9] shadow-sm p-8">
+            <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-8">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-[#dff1e8] flex items-center justify-center text-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-[#0F2D2A] flex items-center justify-center text-2xl">
                   🤖
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-[#063b36]">University &amp; country review</h2>
-                  <p className="text-[#6b7280] text-sm mt-1">
+                  <h2 className="text-2xl font-bold text-[#F4F8FC]">University &amp; country review</h2>
+                  <p className="text-[#7488A3] text-sm mt-1">
                     For {university || 'your university'}, {submitted.country}
                   </p>
                 </div>
               </div>
 
               {loading && (
-                <div className="rounded-2xl bg-[#f7faf8] border border-[#e5eee9] py-10 text-center text-sm font-semibold text-[#6b7280]">
+                <div className="rounded-2xl bg-[#12233A] border border-[#1D3350] py-10 text-center text-sm font-semibold text-[#7488A3]">
                   {findings.length < submitted.uploaded.length
                     ? 'Reading your documents first…'
                     : 'Preparing the university and country review…'}
@@ -954,7 +986,7 @@ export default function DocumentChecker() {
               )}
 
               {!loading && aiError && (
-                <div className="rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold px-5 py-4">
+                <div className="rounded-2xl bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm font-semibold px-5 py-4">
                   {aiError}
                   <button
                     type="button"
@@ -969,13 +1001,13 @@ export default function DocumentChecker() {
               {!loading && !aiError && results.length > 0 && (
                 <>
                   <div className="flex flex-wrap gap-3 mb-6">
-                    <span className="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-4 py-2 rounded-full">
+                    <span className="text-xs font-bold bg-[#0F2D2A] text-[#34E0B1] border border-[#1F7F68] px-4 py-2 rounded-full">
                       ✅ {counts.ok} OK
                     </span>
-                    <span className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-4 py-2 rounded-full">
+                    <span className="text-xs font-bold bg-[#3A3016] text-[#FBBF24] border border-[#FBBF24]/30 px-4 py-2 rounded-full">
                       ⚠️ {counts.attention} need attention
                     </span>
-                    <span className="text-xs font-bold bg-red-50 text-red-800 border border-red-200 px-4 py-2 rounded-full">
+                    <span className="text-xs font-bold bg-[#2A1219] text-[#FB7185] border border-[#5B2230] px-4 py-2 rounded-full">
                       ❌ {counts.missing} missing
                     </span>
                   </div>
@@ -1008,5 +1040,6 @@ export default function DocumentChecker() {
         )}
       </div>
     </div>
+    </>
   );
 }

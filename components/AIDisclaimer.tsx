@@ -22,9 +22,15 @@ const EXTRA: Record<Context, string | null> = {
 type Props = {
   variant?: 'full' | 'compact';
   context?: Context;
+  // Dark dashboard theme. Off by default so pages that are still light look the same as before.
+  dark?: boolean;
 };
 
-export default function AIDisclaimer({ variant = 'full', context = 'default' }: Props) {
+const LIGHT = { bg: '#FFF8E6', border: '#F5DFA3', title: '#7A5A00', body: '#6B5200', link: '#1D9E75', dot: '#B4B2A9' };
+const DARK  = { bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.32)', title: '#FBBF24', body: '#E6D9A8', link: '#00D6A0', dot: '#5E7391' };
+
+export default function AIDisclaimer({ variant = 'full', context = 'default', dark = false }: Props) {
+  const p = dark ? DARK : LIGHT;
   if (variant === 'compact') {
     return (
       <p
@@ -32,12 +38,12 @@ export default function AIDisclaimer({ variant = 'full', context = 'default' }: 
         style={{
           margin: '0 0 16px',
           padding: '8px 14px',
-          background: '#FFF8E6',
-          border: '1px solid #F5DFA3',
+          background: p.bg,
+          border: `1px solid ${p.border}`,
           borderRadius: 12,
           fontSize: 12,
           lineHeight: 1.6,
-          color: '#7A5A00',
+          color: p.title,
           fontWeight: 600,
           fontFamily: "'Nunito', sans-serif",
         }}
@@ -45,7 +51,7 @@ export default function AIDisclaimer({ variant = 'full', context = 'default' }: 
         🤖 AI-generated guidance for information only. It may contain errors or outdated details and
         is not official admission, immigration or legal advice. Verify with the university and
         official authorities.{' '}
-        <Link href="/terms#ai-disclaimer" style={{ color: '#1D9E75', fontWeight: 800 }}>
+        <Link href="/terms#ai-disclaimer" style={{ color: p.link, fontWeight: 800 }}>
           Learn more
         </Link>
       </p>
@@ -61,34 +67,35 @@ export default function AIDisclaimer({ variant = 'full', context = 'default' }: 
       style={{
         margin: '0 0 20px',
         padding: '14px 18px',
-        background: '#FFF8E6',
-        border: '1.5px solid #F5DFA3',
+        background: p.bg,
+        border: `1px solid ${p.border}`,
         borderRadius: 16,
         fontFamily: "'Nunito', sans-serif",
       }}
     >
-      <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, color: '#7A5A00', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+      <p style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, color: p.title, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
         🤖 AI-generated assistance · Beta
       </p>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.65, color: '#6B5200', fontWeight: 600 }}>
+      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.65, color: p.body, fontWeight: 600 }}>
         {MAIN}
       </p>
       {extra && (
-        <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: 1.65, color: '#6B5200', fontWeight: 600 }}>
+        <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: 1.65, color: p.body, fontWeight: 600 }}>
           {extra}
         </p>
       )}
       <p style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 700 }}>
-        <Link href="/terms#ai-disclaimer" style={{ color: '#1D9E75' }}>Terms</Link>
-        <span style={{ color: '#B4B2A9' }}> · </span>
-        <Link href="/privacy" style={{ color: '#1D9E75' }}>Privacy Policy</Link>
+        <Link href="/terms#ai-disclaimer" style={{ color: p.link }}>Terms</Link>
+        <span style={{ color: p.dot }}> · </span>
+        <Link href="/privacy" style={{ color: p.link }}>Privacy Policy</Link>
       </p>
     </aside>
   );
 }
 
 // Short notice shown beside generated SOPs, CVs and letters.
-export function DraftNotice() {
+export function DraftNotice({ dark = false }: { dark?: boolean }) {
+  const p = dark ? DARK : LIGHT;
   return (
     <div
       role="note"
@@ -98,12 +105,12 @@ export function DraftNotice() {
         alignItems: 'flex-start',
         margin: '0 0 14px',
         padding: '10px 14px',
-        background: '#FFF8E6',
-        border: '1px solid #F5DFA3',
+        background: p.bg,
+        border: `1px solid ${p.border}`,
         borderRadius: 12,
         fontSize: 13,
         lineHeight: 1.6,
-        color: '#6B5200',
+        color: p.body,
         fontWeight: 700,
         fontFamily: "'Nunito', sans-serif",
       }}

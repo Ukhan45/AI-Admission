@@ -8,60 +8,62 @@ import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { useState, useEffect } from 'react';
 import {
-  Home, User, FileText, History, BarChart, Globe,
-  GraduationCap, BookOpen, MessageCircle, FolderCheck,
-  LogOut, ChevronRight, Compass, Menu, X, Star, Users
+  Home, User, FileText, History, BarChart,
+  BookOpen, MessageCircle, FolderCheck, Landmark, Trophy,
+  LogOut, ChevronRight, Compass, Menu, X, Star, Users, Settings, Rocket, ArrowRight
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 const allNavItems = [
-  // Student
-  { href: '/dashboard',          label: 'Dashboard',        icon: Home          },
-  { href: '/profile',            label: 'Profile',          icon: User          },
-  { href: '/sop-generator',      label: 'Letters & SOPs',   icon: FileText      },
-  { href: '/sop-history',        label: 'Document History', icon: History       },
-  { href: '/profile-analyzer',   label: 'Profile Analyzer', icon: BarChart      },
-  { href: '/university-finder',  label: 'Universities',     icon: Globe         },
-  { href: '/scholarship-finder', label: 'Scholarships',     icon: GraduationCap },
-  { href: '/abroad-guide',       label: 'Abroad Guide',     icon: BookOpen      },
-  { href: '/chatbot',            label: 'AI Chat',          icon: MessageCircle },
-  { href: '/document-checker',   label: 'Document Checker', icon: FolderCheck   },
+  { href: '/dashboard',          label: 'Dashboard',          icon: Home          },
+  { href: '/profile',            label: 'My Profile',         icon: User          },
+  { href: '/sop-generator',      label: 'SOP & Letters',      icon: FileText      },
+  { href: '/profile-analyzer',   label: 'Profile Analyzer',   icon: BarChart      },
+  { href: '/document-checker',   label: 'Document Checker',   icon: FolderCheck   },
+  { href: '/chatbot',            label: 'AI Assistant',       icon: MessageCircle },
+  { href: '/sop-history',        label: 'History',            icon: History       },
+  { href: '/university-finder',  label: 'Universities',       icon: Landmark      },
+  { href: '/scholarship-finder', label: 'Scholarships',       icon: Trophy        },
+  { href: '/abroad-guide',       label: 'Study Abroad Guide', icon: BookOpen      },
 ];
+
+const SIDEBAR_W = 224;
 
 // Reusable nav link component for Help section items
 function HelpLink({
   href, label, icon: Icon, active, badge,
 }: {
-  href: string; label: string; icon: any; active: boolean; badge?: string;
+  href: string; label: string; icon: LucideIcon; active: boolean; badge?: string;
 }) {
   return (
     <Link
       href={href}
       style={{
         display: 'flex', alignItems: 'center', gap: 10,
-        padding: '9px 10px', borderRadius: 10, textDecoration: 'none',
+        padding: '7px 8px', borderRadius: 8, textDecoration: 'none',
         marginBottom: 1,
-        background: active ? '#E1F5EE' : 'transparent',
-        color: active ? '#085041' : '#5F5E5A',
+        background: active ? '#142338' : 'transparent',
+        color: active ? '#00D6A0' : '#A9B8CC',
         fontWeight: active ? 800 : 600,
         fontSize: 13, transition: 'background 0.15s, color 0.15s',
         position: 'relative',
       }}
-      onMouseEnter={e => { if (!active) { e.currentTarget.style.background = '#F5FDFB'; e.currentTarget.style.color = '#085041'; } }}
-      onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#5F5E5A'; } }}
+      onMouseEnter={e => { if (!active) { e.currentTarget.style.background = '#101D2E'; e.currentTarget.style.color = '#F8FAFC'; } }}
+      onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#A9B8CC'; } }}
     >
       {active && (
         <div style={{
           position: 'absolute', left: 0, top: '20%', bottom: '20%',
-          width: 3, borderRadius: '0 3px 3px 0', background: '#1D9E75',
+          width: 3, borderRadius: '0 3px 3px 0', background: '#00D6A0',
         }} />
       )}
       <div style={{
         width: 30, height: 30, borderRadius: 8,
-        background: active ? '#fff' : (badge ? '#FFF9EC' : '#F5FDFB'),
-        border: `1.5px solid ${active ? '#9FE1CB' : (badge ? '#FDE9A2' : '#E1F5EE')}`,
+        background: active ? '#142338' : '#101D2E',
+        border: `1px solid ${active ? '#24516A' : '#20344B'}`,
         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
       }}>
-        <Icon size={14} color={active ? '#1D9E75' : (badge ? '#F5A623' : '#888780')} />
+        <Icon size={14} color={active ? '#00D6A0' : (badge ? '#FBBF24' : '#718096')} />
       </div>
       <span style={{ flex: 1 }}>{label}</span>
       {active
@@ -86,10 +88,9 @@ export default function Sidebar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const groups = [
-    { label: 'Main',      items: ['/dashboard', '/profile'] },
-    { label: 'AI Tools',  items: ['/sop-generator', '/sop-history', '/profile-analyzer'] },
+    { label: 'Workspace', items: ['/dashboard', '/profile'] },
+    { label: 'AI Tools',  items: ['/sop-generator', '/profile-analyzer', '/document-checker', '/chatbot', '/sop-history'] },
     { label: 'Discover',  items: ['/university-finder', '/scholarship-finder', '/abroad-guide'] },
-    { label: 'Assistant', items: ['/chatbot', '/document-checker'] },
   ];
 
   useEffect(() => {
@@ -105,8 +106,6 @@ export default function Sidebar() {
     });
     return () => unsub();
   }, []);
-
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
@@ -134,18 +133,19 @@ export default function Sidebar() {
 
   const sidebarContent = (
     <aside style={{
-      width: 280, background: '#fff',
-      borderRight: '1.5px solid #E1F5EE', display: 'flex',
+      width: SIDEBAR_W, background: '#091321',
+      borderRight: '1px solid #20344B', display: 'flex',
       flexDirection: 'column', fontFamily: "'Nunito', sans-serif",
-      height: '100vh', overflowY: 'auto', flexShrink: 0,
+      height: '100%', overflowY: 'auto', flexShrink: 0,
+      color: '#A9B8CC',
     }}>
 
       {/* Logo */}
-      <div style={{ padding: '16px 20px', borderBottom: '1.5px solid #E1F5EE', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <img src="/logo.png" alt="UniQuest" style={{ height: '52px', width: 'auto', objectFit: 'contain' }} />
+      <div style={{ height: 68, padding: '12px 16px', borderBottom: '1px solid #20344B', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <img src="/logo.png" alt="UniQuest" style={{ height: '34px', width: '34px', objectFit: 'contain', borderRadius: 9 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 17, fontWeight: 900, color: '#1a4fa0', margin: 0, lineHeight: 1.2 }}>UniQuest AI</p>
-          <p style={{ fontSize: 10, fontWeight: 700, color: '#5a7ec4', margin: 0, marginTop: 3, letterSpacing: '0.03em' }}>by Ariesian Tech</p>
+          <p style={{ fontSize: 14, fontWeight: 900, color: '#F8FAFC', margin: 0, lineHeight: 1.2 }}>UniQuest AI</p>
+          <p style={{ fontSize: 8, fontWeight: 700, color: '#718096', margin: 0, marginTop: 3 }}>by Ariesian Tech</p>
         </div>
         {!isDesktop && (
           <button onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1.5px solid #E1F5EE', background: '#F5FDFB', cursor: 'pointer', flexShrink: 0 }} aria-label="Close sidebar">
@@ -155,12 +155,12 @@ export default function Sidebar() {
       </div>
 
       {/* Nav */}
-      <nav style={{ flex: 1, padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <nav style={{ flex: 1, padding: '10px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {groups.map((group) => {
           const groupItems = allNavItems.filter(n => group.items.includes(n.href));
           return (
             <div key={group.label} style={{ marginBottom: 8 }}>
-              <p style={{ fontSize: 10, fontWeight: 800, color: '#B4B2A9', textTransform: 'uppercase', letterSpacing: '0.09em', padding: '6px 8px 4px', margin: 0 }}>
+              <p style={{ fontSize: 9, fontWeight: 800, color: '#718096', textTransform: 'uppercase', letterSpacing: '0.10em', padding: '6px 8px 4px', margin: 0 }}>
                 {group.label}
               </p>
               {groupItems.map((item) => {
@@ -170,21 +170,20 @@ export default function Sidebar() {
                   <Link key={item.href} href={item.href}
                     style={{
                       display: 'flex', alignItems: 'center', gap: 10,
-                      padding: '9px 10px', borderRadius: 10, textDecoration: 'none', marginBottom: 1,
-                      background: active ? '#E1F5EE' : 'transparent',
-                      color: active ? '#085041' : '#5F5E5A',
+                      padding: '7px 8px', borderRadius: 8, textDecoration: 'none', marginBottom: 1,
+                      background: active ? 'linear-gradient(90deg, #0E6B55 0%, #0B4A44 100%)' : 'transparent',
+                      border: `1px solid ${active ? '#1A8F73' : 'transparent'}`,
+                      color: active ? '#FFFFFF' : '#A9B8CC',
                       fontWeight: active ? 800 : 600, fontSize: 13,
                       transition: 'background 0.15s, color 0.15s', position: 'relative',
                     }}
-                    onMouseEnter={e => { if (!active) { e.currentTarget.style.background = '#F5FDFB'; e.currentTarget.style.color = '#085041'; } }}
-                    onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#5F5E5A'; } }}
+                    onMouseEnter={e => { if (!active) { e.currentTarget.style.background = '#101D2E'; e.currentTarget.style.color = '#F8FAFC'; } }}
+                    onMouseLeave={e => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#A9B8CC'; } }}
                   >
-                    {active && <div style={{ position: 'absolute', left: 0, top: '20%', bottom: '20%', width: 3, borderRadius: '0 3px 3px 0', background: '#1D9E75' }} />}
-                    <div style={{ width: 30, height: 30, borderRadius: 8, background: active ? '#fff' : '#F5FDFB', border: `1.5px solid ${active ? '#9FE1CB' : '#E1F5EE'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <Icon size={14} color={active ? '#1D9E75' : '#888780'} />
+                    <div style={{ width: 27, height: 27, borderRadius: 7, background: active ? 'rgba(0,214,160,0.16)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Icon size={15} color={active ? '#19F0B8' : '#7488A3'} />
                     </div>
                     <span style={{ flex: 1 }}>{item.label}</span>
-                    {active && <ChevronRight size={12} color="#1D9E75" />}
                   </Link>
                 );
               })}
@@ -194,24 +193,31 @@ export default function Sidebar() {
 
         {/* Help group */}
         <div style={{ marginBottom: 8 }}>
-          <p style={{ fontSize: 10, fontWeight: 800, color: '#B4B2A9', textTransform: 'uppercase', letterSpacing: '0.09em', padding: '6px 8px 4px', margin: 0 }}>
+          <p style={{ fontSize: 9, fontWeight: 800, color: '#718096', textTransform: 'uppercase', letterSpacing: '0.10em', padding: '6px 8px 4px', margin: 0 }}>
             Help
           </p>
+
+          <HelpLink
+            href="/profile"
+            label="Settings"
+            icon={Settings}
+            active={pathname === '/profile'}
+          />
 
           {/* Take a Tour */}
           <button onClick={handleRestartTour}
             style={{
               display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-              padding: '9px 10px', borderRadius: 10, background: 'transparent',
-              border: 'none', cursor: 'pointer', color: '#5F5E5A', fontSize: 13,
+              padding: '7px 8px', borderRadius: 8, background: 'transparent',
+              border: 'none', cursor: 'pointer', color: '#A9B8CC', fontSize: 13,
               fontWeight: 600, fontFamily: "'Nunito', sans-serif",
               transition: 'background 0.15s, color 0.15s', marginBottom: 1,
             }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#F5FDFB'; e.currentTarget.style.color = '#085041'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#5F5E5A'; }}
+            onMouseEnter={e => { e.currentTarget.style.background = '#101D2E'; e.currentTarget.style.color = '#F8FAFC'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#A9B8CC'; }}
           >
-            <div style={{ width: 30, height: 30, borderRadius: 8, background: '#F5FDFB', border: '1.5px solid #E1F5EE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Compass size={14} color="#888780" />
+            <div style={{ width: 27, height: 27, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Compass size={13} color="#8299c2" />
             </div>
             Take a Tour
           </button>
@@ -236,43 +242,30 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div style={{ padding: '12px', borderTop: '1.5px solid #E1F5EE' }}>
-        <button onClick={handleSignOut}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-            padding: '9px 10px', borderRadius: 10, background: 'transparent',
-            border: 'none', cursor: 'pointer', color: '#B4B2A9', fontSize: 13,
-            fontWeight: 600, fontFamily: "'Nunito', sans-serif", transition: 'background 0.15s, color 0.15s',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = '#FFF0F0'; e.currentTarget.style.color = '#E24B4A'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#B4B2A9'; }}
-        >
-          <div style={{ width: 30, height: 30, borderRadius: 8, background: '#FFF5F5', border: '1.5px solid #FFD9D9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <LogOut size={14} color="#E24B4A" />
-          </div>
-          Sign Out
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}>
-          {!isLoggedIn && (
-            <>
-              <Link href="/login" style={{ fontSize: 13, fontWeight: 700, color: '#1D9E75', textDecoration: 'none' }}
-                onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
-                onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>
-                Sign In
-              </Link>
-              <span style={{ color: '#D3D1C7', fontSize: 13 }}>·</span>
-              <Link href="/signup" style={{ fontSize: 13, fontWeight: 700, color: '#085041', textDecoration: 'none' }}
-                onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
-                onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>
-                Sign Up
-              </Link>
-            </>
-          )}
-        </div>
-        <p style={{ fontSize: 10, color: '#D3D1C7', textAlign: 'center', margin: '10px 0 0', fontWeight: 600 }}>
-          UniQuest v1.0 · Built for Pakistan 🇵🇰
-        </p>
+      <div style={{ padding: '8px 10px 12px', borderTop: '1px solid #20344B' }}>
+        <Link href="/university-finder" onClick={() => setMobileOpen(false)} style={{
+          display: 'flex', alignItems: 'center', gap: 10, padding: '12px 10px', borderRadius: 12,
+          textDecoration: 'none', color: '#F8FAFC',
+          background: 'linear-gradient(135deg, #0E5A49 0%, #0B3B3A 100%)', border: '1px solid #1A8F73',
+        }}>
+          <Rocket size={26} color="#19F0B8" style={{ flexShrink: 0 }} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 13, fontWeight: 900 }}>Dream Bigger</span>
+            <span style={{ display: 'block', marginTop: 2, fontSize: 10.5, color: '#BFE9DE', lineHeight: 1.3 }}>Study Abroad with UniQuest AI</span>
+          </span>
+          <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#00D6A0', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <ArrowRight size={14} color="#03150F" />
+          </span>
+        </Link>
+        {isLoggedIn && (
+          <button onClick={handleSignOut} aria-label="Sign out" style={{
+            marginTop: 8, width: '100%', height: 30, display: 'flex', alignItems: 'center',
+            justifyContent: 'center', gap: 6, border: 0, background: 'transparent',
+            color: '#7488A3', cursor: 'pointer', fontSize: 11, fontFamily: "'Nunito', sans-serif",
+          }}>
+            <LogOut size={12} /> Sign Out
+          </button>
+        )}
       </div>
     </aside>
   );
@@ -281,13 +274,13 @@ export default function Sidebar() {
     <>
       {/* Mobile top bar */}
       {!isDesktop && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: '#fff', borderBottom: '1.5px solid #E1F5EE', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', height: 56, fontFamily: "'Nunito', sans-serif" }}>
-          <button onClick={() => setMobileOpen(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: 9, border: '1.5px solid #E1F5EE', background: '#F5FDFB', cursor: 'pointer' }} aria-label="Open menu">
-            <Menu size={18} color="#1D9E75" />
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40, background: '#091321', borderBottom: '1px solid #20344B', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', height: 56, fontFamily: "'Nunito', sans-serif" }}>
+          <button onClick={() => setMobileOpen(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: 9, border: '1px solid #24516A', background: '#142338', cursor: 'pointer' }} aria-label="Open menu">
+            <Menu size={18} color="#00D6A0" />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <img src="/logo.png" alt="UniQuest" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
-            <p style={{ fontSize: 15, fontWeight: 900, color: '#1a4fa0', margin: 0 }}>UniQuest AI</p>
+            <p style={{ fontSize: 15, fontWeight: 900, color: '#fff', margin: 0 }}>UniQuest AI</p>
           </div>
           <div style={{ width: 36 }} />
         </div>
@@ -295,8 +288,12 @@ export default function Sidebar() {
 
       {/* Desktop sidebar */}
       {isDesktop && (
-        <div style={{ position: 'sticky', top: 0, height: '100vh', flexShrink: 0 }}>
-          {sidebarContent}
+        // Fixed (not sticky): globals.css sets overflow-x:hidden on html/body, which
+        // stops sticky from working. The outer div keeps the space in the layout.
+        <div style={{ width: SIDEBAR_W, flexShrink: 0 }}>
+          <div style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: SIDEBAR_W, zIndex: 30 }}>
+            {sidebarContent}
+          </div>
         </div>
       )}
 
@@ -307,7 +304,7 @@ export default function Sidebar() {
 
       {/* Mobile drawer */}
       {!isDesktop && (
-        <div style={{ position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 50, transform: mobileOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)', width: 280, overflowY: 'auto' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 50, transform: mobileOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)', width: SIDEBAR_W, overflowY: 'auto' }}>
           {sidebarContent}
         </div>
       )}

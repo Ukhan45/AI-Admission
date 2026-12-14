@@ -41,3 +41,28 @@ export function countUniversitySearch(): void {
     console.warn('Could not count university search:', e)
   );
 }
+
+// Keeps the best matches of the latest university search on the signed-in
+// user's own record so the Dashboard can show them. Only a few short fields are
+// stored. Never throws.
+export function saveRecentUniversityMatches(
+  list: Array<{ name?: unknown; country?: unknown; city?: unknown; admissionChance?: unknown; website?: unknown }>
+): void {
+  const uid = auth.currentUser?.uid;
+  if (!uid || !Array.isArray(list)) return;
+  const text = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const matches = list
+    .map((u) => ({
+      name: text(u?.name, 120),
+      country: text(u?.country, 60),
+      city: text(u?.city, 60),
+      admissionChance: u?.admissionChance === 'High' || u?.admissionChance === 'Low' ? u.admissionChance : 'Medium',
+      website: text(u?.website, 120),
+    }))
+    .filter((u) => u.name)
+    .slice(0, 6);
+  if (!matches.length) return;
+  updateDoc(doc(db, 'users', uid), { recent_university_matches: matches }).catch((e) =>
+    console.warn('Could not save university matches:', e)
+  );
+}

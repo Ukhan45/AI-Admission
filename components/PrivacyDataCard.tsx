@@ -25,8 +25,8 @@ import {
 import { PROFILE_COLLECTION, deleteAcademicProfile, clearProfileCache } from '@/lib/userProfile';
 
 const T = {
-  border: '#E1F5EE', teal: '#1D9E75', tealDark: '#085041', muted: '#888780',
-  text: '#2C2C2A', red: '#B91C1C', redBg: '#FEF2F2', redBorder: '#FECACA',
+  card: '#0E1A2B', tile: '#12233A', border: '#1D3350', teal: '#00D6A0', tealDark: '#F4F8FC', muted: '#7488A3',
+  text: '#F4F8FC', red: '#FB7185', redBg: '#2A1219', redBorder: '#5B2230',
   fontBase: "'Nunito', sans-serif", fontHead: "'Bricolage Grotesque', sans-serif",
 };
 
@@ -220,7 +220,7 @@ export default function PrivacyDataCard() {
             onClick={action}
             disabled={busy !== null}
             style={{
-              background: danger ? T.red : T.teal, color: '#fff', border: 'none', borderRadius: 12,
+              background: danger ? T.red : T.teal, color: '#06110D', border: 'none', borderRadius: 12,
               padding: '9px 16px', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: T.fontBase,
             }}
           >
@@ -231,7 +231,7 @@ export default function PrivacyDataCard() {
             onClick={() => setConfirming(null)}
             disabled={busy !== null}
             style={{
-              background: '#fff', color: T.text, border: `1.5px solid ${T.border}`, borderRadius: 12,
+              background: T.tile, color: T.text, border: `1px solid ${T.border}`, borderRadius: 12,
               padding: '9px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: T.fontBase,
             }}
           >
@@ -248,8 +248,8 @@ export default function PrivacyDataCard() {
           }}
           disabled={busy !== null}
           style={{
-            background: '#fff', color: danger ? T.red : T.teal,
-            border: `1.5px solid ${danger ? T.redBorder : T.border}`, borderRadius: 12,
+            background: T.tile, color: danger ? T.red : T.teal,
+            border: `1px solid ${danger ? T.redBorder : T.border}`, borderRadius: 12,
             padding: '9px 16px', fontSize: 13, fontWeight: 800,
             cursor: busy ? 'not-allowed' : 'pointer', fontFamily: T.fontBase,
           }}
@@ -264,11 +264,11 @@ export default function PrivacyDataCard() {
     <div
       id="privacy-data"
       style={{
-        background: '#fff', borderRadius: 20, border: `1.5px solid ${T.border}`,
-        boxShadow: '0 2px 16px rgba(29,158,117,0.06)', overflow: 'hidden', fontFamily: T.fontBase,
+        background: T.card, borderRadius: 16, border: `1px solid ${T.border}`,
+        overflow: 'hidden', fontFamily: T.fontBase,
       }}
     >
-      <div style={{ padding: '18px 24px', borderBottom: `1.5px solid ${T.border}` }}>
+      <div style={{ padding: '18px 24px', borderBottom: `1px solid ${T.border}` }}>
         <p style={{ fontSize: 11, fontWeight: 800, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 3px' }}>
           You are in control
         </p>
@@ -280,7 +280,7 @@ export default function PrivacyDataCard() {
           UniQuest AI. Read how we handle data in our{' '}
           <Link href="/privacy" style={{ color: T.teal, fontWeight: 800 }}>Privacy Policy</Link>.
         </p>
-        <p style={{ fontSize: 12, color: '#7A5A00', margin: '8px 0 0', fontWeight: 700, lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: '#FBBF24', margin: '8px 0 0', fontWeight: 700, lineHeight: 1.6 }}>
           Beta tip: when testing, use sample documents or hide sensitive details such as CNIC and
           passport numbers.
         </p>
@@ -308,7 +308,7 @@ export default function PrivacyDataCard() {
                   value={typed}
                   onChange={(e) => setTyped(e.target.value)}
                   autoComplete="off"
-                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, padding: '9px 12px', borderRadius: 10, border: `1.5px solid ${T.redBorder}`, fontSize: 14, fontFamily: T.fontBase }}
+                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, padding: '9px 12px', borderRadius: 10, border: `1px solid ${T.redBorder}`, background: T.tile, color: T.text, fontSize: 14, fontFamily: T.fontBase }}
                 />
               </label>
               <label style={{ fontSize: 12, fontWeight: 800, color: T.red }}>
@@ -318,7 +318,7 @@ export default function PrivacyDataCard() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
-                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, padding: '9px 12px', borderRadius: 10, border: `1.5px solid ${T.redBorder}`, fontSize: 14, fontFamily: T.fontBase }}
+                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, padding: '9px 12px', borderRadius: 10, border: `1px solid ${T.redBorder}`, background: T.tile, color: T.text, fontSize: 14, fontFamily: T.fontBase }}
                 />
               </label>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -326,7 +326,7 @@ export default function PrivacyDataCard() {
                   type="button"
                   onClick={delAccount}
                   disabled={busy !== null}
-                  style={{ background: T.red, color: '#fff', border: 'none', borderRadius: 12, padding: '9px 16px', fontSize: 13, fontWeight: 800, cursor: busy ? 'not-allowed' : 'pointer', fontFamily: T.fontBase }}
+                  style={{ background: T.red, color: '#06110D', border: 'none', borderRadius: 12, padding: '9px 16px', fontSize: 13, fontWeight: 800, cursor: busy ? 'not-allowed' : 'pointer', fontFamily: T.fontBase }}
                 >
                   {busy === 'account' ? 'Deleting…' : 'Delete my account'}
                 </button>
@@ -334,7 +334,7 @@ export default function PrivacyDataCard() {
                   type="button"
                   onClick={() => { setConfirming(null); setTyped(''); setPassword(''); }}
                   disabled={busy !== null}
-                  style={{ background: '#fff', color: T.text, border: `1.5px solid ${T.border}`, borderRadius: 12, padding: '9px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: T.fontBase }}
+                  style={{ background: T.tile, color: T.text, border: `1px solid ${T.border}`, borderRadius: 12, padding: '9px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: T.fontBase }}
                 >
                   Cancel
                 </button>
@@ -345,7 +345,7 @@ export default function PrivacyDataCard() {
               type="button"
               onClick={() => { setMsg(null); setConfirming('account'); }}
               disabled={busy !== null}
-              style={{ background: '#fff', color: T.red, border: `1.5px solid ${T.redBorder}`, borderRadius: 12, padding: '9px 16px', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: T.fontBase }}
+              style={{ background: T.tile, color: T.red, border: `1px solid ${T.redBorder}`, borderRadius: 12, padding: '9px 16px', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: T.fontBase }}
             >
               Delete account…
             </button>
@@ -357,9 +357,9 @@ export default function PrivacyDataCard() {
             role={msg.kind === 'error' ? 'alert' : 'status'}
             style={{
               margin: '16px 0 0', padding: '10px 14px', borderRadius: 12, fontSize: 13, fontWeight: 700,
-              background: msg.kind === 'ok' ? '#F0FAF6' : T.redBg,
-              border: `1px solid ${msg.kind === 'ok' ? '#B6E8D4' : T.redBorder}`,
-              color: msg.kind === 'ok' ? '#0F6E56' : T.red,
+              background: msg.kind === 'ok' ? '#0F2D2A' : T.redBg,
+              border: `1px solid ${msg.kind === 'ok' ? '#1F7F68' : T.redBorder}`,
+              color: msg.kind === 'ok' ? '#34E0B1' : T.red,
             }}
           >
             {msg.text}

@@ -18,14 +18,24 @@ type Generation = {
 };
 
 const TYPE_LABELS: Record<string, { label: string; badge: string }> = {
-  sop: { label: 'SOP', badge: 'bg-[#2d9e7a]/10 text-[#2d9e7a] border-[#b6e8d4]' },
-  lor_academic: { label: 'Academic LOR', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  lor_professional: { label: 'Professional LOR', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
-  motivation_letter: { label: 'Motivation Letter', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-  visa_letter: { label: 'Visa Cover Letter', badge: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+  sop: { label: 'SOP', badge: 'bg-[#0F2D2A] text-[#34E0B1] border-[#1F7F68]' },
+  lor_academic: { label: 'Academic LOR', badge: 'bg-[#1E2A55] text-[#A5B4FC] border-[#3B4A8F]' },
+  lor_professional: { label: 'Professional LOR', badge: 'bg-[#2A2350] text-[#C4B5FD] border-[#4C3F8F]' },
+  motivation_letter: { label: 'Motivation Letter', badge: 'bg-[#3A3016] text-[#FBBF24] border-[#FBBF24]/30' },
+  visa_letter: { label: 'Visa Cover Letter', badge: 'bg-[#0F2433] text-[#7DD3FC] border-[#24516A]' },
 };
 
 export default function SopHistory() {
+  // Load the page fonts once
+  useEffect(() => {
+    const href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }, []);
+
   const [generations, setGenerations] = useState<Generation[]>([]);
   const [selected, setSelected] = useState<Generation | null>(null);
   const [loading, setLoading] = useState(true);
@@ -142,46 +152,67 @@ export default function SopHistory() {
     return true;
   });
 
+  // Scoped rules: globals.css forces dark text on all inputs, which would be unreadable on this dark page
+  const pageStyle = (
+    <style>{`
+      .hs-page { color-scheme: dark; }
+      .hs-page input {
+        color: #F4F8FC !important;
+        -webkit-text-fill-color: #F4F8FC !important;
+        caret-color: #00D6A0;
+      }
+      .hs-page input::placeholder {
+        color: #5E7391 !important;
+        -webkit-text-fill-color: #5E7391 !important;
+      }
+      .hs-page * { scrollbar-width: thin; scrollbar-color: #2A4666 transparent; }
+      .hs-page a:focus-visible, .hs-page button:focus-visible, .hs-page input:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+      @media (max-width: 1023px) { .hs-page { padding-top: 56px !important; } }
+    `}</style>
+  );
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f5f5f0] px-4 py-8" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-        <div className="max-w-6xl mx-auto space-y-4 animate-pulse">
-          <div className="h-8 bg-gray-200 rounded-xl w-48" />
-          <div className="h-4 bg-gray-200 rounded-xl w-64" />
-          <div className="h-96 bg-gray-200 rounded-2xl" />
+      <div className="hs-page min-h-screen bg-[#060D19] px-4 py-8" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
+        {pageStyle}
+        <div className="max-w-[1100px] mx-auto space-y-4 animate-pulse">
+          <div className="h-8 bg-[#12233A] rounded-xl w-48" />
+          <div className="h-4 bg-[#12233A] rounded-xl w-64" />
+          <div className="h-96 bg-[#12233A] rounded-2xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f0]" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+    <div className="hs-page min-h-screen bg-[#060D19] text-[#F4F8FC]" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
+      {pageStyle}
       {/* ── Page Header ── */}
-      <div className="bg-white border-b border-gray-100 px-6 py-5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-[#091321] border-b border-[#1D3350] px-6 py-5">
+        <div className="max-w-[1100px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 bg-[#f0faf6] border border-[#b6e8d4] text-[#2d9e7a] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f5a623] inline-block" />
+            <span className="inline-flex items-center gap-1.5 bg-[#0F2D2A] border border-[#1F7F68] text-[#00D6A0] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] inline-block" />
               Document Vault
             </span>
-            <h1 className="text-2xl font-bold text-gray-900">Document & Letter History</h1>
-            <p className="text-sm text-gray-400 mt-0.5">
+            <h1 className="text-2xl font-bold text-[#F4F8FC]">Document & Letter History</h1>
+            <p className="text-sm text-[#7488A3] mt-0.5">
               Access, search, and download your Statements of Purpose, Recommendation Letters, and Visa Plans.
             </p>
           </div>
           <Link
             href="/sop-generator"
-            className="self-start sm:self-auto bg-[#1a7a5e] hover:bg-[#145d47] text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-sm"
+            className="self-start sm:self-auto bg-[#00D6A0] hover:brightness-110 text-[#03150F] text-sm font-bold px-5 py-2.5 rounded-full transition"
           >
             + Generate New Document
           </Link>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8 space-y-4">
+      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-6 md:py-8 space-y-4">
         {/* Filter bar */}
         {generations.length > 0 && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-[#0E1A2B] rounded-2xl border border-[#1D3350] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {[
                 { id: 'all', label: 'All Documents' },
@@ -196,8 +227,8 @@ export default function SopHistory() {
                   onClick={() => setFilterType(tab.id)}
                   className={`text-xs px-3 py-1.5 rounded-lg font-bold transition border ${
                     filterType === tab.id
-                      ? 'bg-[#1a7a5e] text-white border-[#1a7a5e]'
-                      : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                      ? 'bg-gradient-to-r from-[#0E6B55] to-[#0B4A44] text-white border-[#1A8F73]'
+                      : 'bg-[#12233A] text-[#A9B8CC] border-[#1D3350] hover:border-[#2A6B63]'
                   }`}
                 >
                   {tab.label}
@@ -210,31 +241,31 @@ export default function SopHistory() {
               placeholder="Search by university or program…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="text-xs bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-full sm:w-64 focus:outline-none focus:border-[#2d9e7a]"
+              className="text-xs bg-[#12233A] border border-[#1D3350] text-[#F4F8FC] placeholder-[#5E7391] rounded-lg px-3 py-2 w-full sm:w-64 focus:outline-none focus:border-[#2A6B63]"
             />
           </div>
         )}
 
         {/* Empty state */}
         {generations.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-gray-100 text-center py-24 px-6 shadow-sm">
-            <div className="w-16 h-16 rounded-full bg-[#f0faf6] border border-[#b6e8d4] flex items-center justify-center text-3xl mx-auto mb-4">
+          <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] text-center py-24 px-6">
+            <div className="w-16 h-16 rounded-full bg-[#0F2D2A] border border-[#1F7F68] flex items-center justify-center text-3xl mx-auto mb-4">
               📝
             </div>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">No documents generated yet</h2>
-            <p className="text-gray-400 text-sm mb-6">
+            <h2 className="text-lg font-semibold text-[#F4F8FC] mb-2">No documents generated yet</h2>
+            <p className="text-[#7488A3] text-sm mb-6">
               Generate Statements of Purpose, LORs, European Motivation Letters, or Visa Cover Letters.
             </p>
             <Link
               href="/sop-generator"
-              className="inline-block bg-[#1a7a5e] hover:bg-[#145d47] text-white text-sm font-bold px-5 py-2.5 rounded-xl transition"
+              className="inline-block bg-[#00D6A0] hover:brightness-110 text-[#03150F] text-sm font-bold px-5 py-2.5 rounded-full transition"
             >
               Generate First Document →
             </Link>
           </div>
         ) : filteredGens.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-gray-100 text-center py-16 px-6 shadow-sm">
-            <p className="text-gray-600 text-sm">No documents found matching the selected filter.</p>
+          <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] text-center py-16 px-6">
+            <p className="text-[#A9B8CC] text-sm">No documents found matching the selected filter.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -243,7 +274,7 @@ export default function SopHistory() {
               {filteredGens.map((gen) => {
                 const typeInfo = TYPE_LABELS[gen.type] || {
                   label: gen.type.toUpperCase(),
-                  badge: 'bg-gray-100 text-gray-600 border-gray-200',
+                  badge: 'bg-[#12233A] text-[#A9B8CC] border-[#1D3350]',
                 };
                 const isSelected = selected?.id === gen.id;
                 return (
@@ -252,15 +283,15 @@ export default function SopHistory() {
                     onClick={() => setSelected(gen)}
                     className={`cursor-pointer rounded-xl p-4 border transition ${
                       isSelected
-                        ? 'bg-[#f0faf6] border-[#b6e8d4] shadow-sm'
-                        : 'bg-white border-gray-100 hover:border-[#b6e8d4]/60'
+                        ? 'bg-[#0F2D2A] border-[#1F7F68]'
+                        : 'bg-[#0E1A2B] border-[#1D3350] hover:border-[#2A6B63]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${typeInfo.badge}`}>
                         {typeInfo.label}
                       </span>
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[10px] text-[#7488A3]">
                         {new Date(gen.createdAt).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',
@@ -268,10 +299,10 @@ export default function SopHistory() {
                         })}
                       </span>
                     </div>
-                    <p className={`text-sm font-semibold truncate ${isSelected ? 'text-[#1a7a5e]' : 'text-gray-800'}`}>
+                    <p className={`text-sm font-semibold truncate ${isSelected ? 'text-[#00D6A0]' : 'text-[#F4F8FC]'}`}>
                       {gen.title || gen.university}
                     </p>
-                    <p className="text-[11px] text-gray-400 mt-1 line-clamp-2">
+                    <p className="text-[11px] text-[#7488A3] mt-1 line-clamp-2">
                       {gen.content.slice(0, 90)}…
                     </p>
                   </div>
@@ -281,18 +312,18 @@ export default function SopHistory() {
 
             {/* Right — viewer */}
             {selected && (
-              <div className="md:col-span-2 rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden flex flex-col">
-                <div className="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div className="md:col-span-2 rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden flex flex-col">
+                <div className="px-6 py-4 border-b border-[#1D3350] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
                     <span
                       className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border mb-1 ${
-                        TYPE_LABELS[selected.type]?.badge || 'bg-gray-100 text-gray-600'
+                        TYPE_LABELS[selected.type]?.badge || 'bg-[#12233A] text-[#A9B8CC] border-[#1D3350]'
                       }`}
                     >
                       {TYPE_LABELS[selected.type]?.label || selected.type.toUpperCase()}
                     </span>
-                    <h2 className="text-gray-900 font-bold text-base">{selected.title || selected.university}</h2>
-                    <p className="text-gray-400 text-xs mt-0.5">
+                    <h2 className="text-[#F4F8FC] font-bold text-base">{selected.title || selected.university}</h2>
+                    <p className="text-[#7488A3] text-xs mt-0.5">
                       Generated on{' '}
                       {new Date(selected.createdAt).toLocaleDateString('en-US', {
                         weekday: 'short',
@@ -305,19 +336,19 @@ export default function SopHistory() {
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     <button
                       onClick={handleCopy}
-                      className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 transition"
+                      className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1D3350] text-[#A9B8CC] bg-[#12233A] hover:border-[#2A6B63] hover:text-[#F4F8FC] transition"
                     >
                       {copied ? '✅ Copied' : '📋 Copy'}
                     </button>
                     <button
                       onClick={handleDownloadTxt}
-                      className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 transition"
+                      className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1D3350] text-[#A9B8CC] bg-[#12233A] hover:border-[#2A6B63] hover:text-[#F4F8FC] transition"
                     >
                       💾 .txt
                     </button>
                     <button
                       onClick={handleDownloadDoc}
-                      className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1a7a5e] hover:bg-[#145d47] text-white transition"
+                      className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#00D6A0] hover:brightness-110 text-[#03150F] transition"
                     >
                       📄 .doc
                     </button>
@@ -326,14 +357,14 @@ export default function SopHistory() {
                         <button
                           onClick={handleDelete}
                           disabled={deleting}
-                          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-60"
+                          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#FB7185] hover:brightness-110 text-[#2A0A10] transition disabled:opacity-60"
                         >
                           {deleting ? 'Deleting…' : 'Yes, delete'}
                         </button>
                         <button
                           onClick={() => { setConfirmingId(null); setDeleteError(''); }}
                           disabled={deleting}
-                          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 transition"
+                          className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1D3350] text-[#A9B8CC] bg-[#12233A] hover:border-[#2A6B63] hover:text-[#F4F8FC] transition"
                         >
                           Cancel
                         </button>
@@ -341,7 +372,7 @@ export default function SopHistory() {
                     ) : (
                       <button
                         onClick={() => { setConfirmingId(selected.id); setDeleteError(''); }}
-                        className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-200 text-red-600 bg-white hover:bg-red-50 transition"
+                        className="flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#5B2230] text-[#FB7185] bg-[#12233A] hover:bg-[#2A1219] transition"
                       >
                         🗑️ Delete
                       </button>
@@ -350,18 +381,18 @@ export default function SopHistory() {
                 </div>
 
                 {(confirmingId === selected.id || deleteError) && (
-                  <div role="alert" className={`mx-5 md:mx-6 mt-3 rounded-xl border px-4 py-2 text-xs font-semibold ${deleteError ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                  <div role="alert" className={`mx-5 md:mx-6 mt-3 rounded-xl border px-4 py-2 text-xs font-semibold ${deleteError ? 'border-[#5B2230] bg-[#2A1219] text-[#FB7185]' : 'border-[#FBBF24]/30 bg-[#3A3016] text-[#FBBF24]'}`}>
                     {deleteError || 'Delete this document permanently? This cannot be undone.'}
                   </div>
                 )}
 
                 <div className="flex-1 p-5 md:p-6">
-                  <div className="bg-[#f9f9f7] border border-gray-100 rounded-xl p-5 overflow-y-auto max-h-[60vh]">
-                    <p className="text-gray-800 text-sm leading-8 whitespace-pre-wrap font-sans">
+                  <div className="bg-[#12233A] border border-[#1D3350] rounded-xl p-5 overflow-y-auto max-h-[60vh]">
+                    <p className="text-[#F4F8FC] text-sm leading-8 whitespace-pre-wrap font-sans">
                       {selected.content}
                     </p>
                   </div>
-                  <p className="text-[11px] text-gray-400 mt-3 text-right">
+                  <p className="text-[11px] text-[#7488A3] mt-3 text-right">
                     Review and personalize specifics before final submission to institutions or embassies.
                   </p>
                 </div>

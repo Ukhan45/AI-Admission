@@ -15,17 +15,22 @@ type ProfileRecord = { sop_used: number; analyzer_used: number; chat_used: numbe
 type Generation    = { id: string; type: string; university: string | null; created_at: string };
 
 const T = {
-  bg:         '#FFFBF5',
-  border:     '#E1F5EE',
-  teal:       '#1D9E75',
-  tealDark:   '#085041',
-  tealDeep:   '#04342C',
-  tealLight:  '#E1F5EE',
-  amber:      '#EF9F27',
-  amberLight: '#FAEEDA',
-  muted:      '#888780',
-  text:       '#2C2C2A',
-  textSub:    '#5F5E5A',
+  bg:         '#060D19',
+  card:       '#0E1A2B',
+  tile:       '#12233A',
+  border:     '#1D3350',
+  teal:       '#00D6A0',
+  tealDark:   '#F4F8FC',   // headings
+  tealDeep:   '#0F2433',
+  tealLight:  '#0F2D2A',   // mint-tinted chips and icon circles
+  amber:      '#FBBF24',
+  amberLight: '#3A3016',
+  muted:      '#7488A3',
+  text:       '#F4F8FC',
+  textSub:    '#A9B8CC',
+  red:        '#FB7185',
+  redBg:      '#2A1219',
+  redBorder:  '#5B2230',
   fontBase:   "'Nunito', sans-serif",
   fontHead:   "'Bricolage Grotesque', sans-serif",
 };
@@ -55,19 +60,19 @@ function RadialProgress({ score }: { score: number }) {
   const off = circ - (score / 100) * circ;
   return (
     <svg width="130" height="130" viewBox="0 0 140 140">
-      <circle cx="70" cy="70" r={r} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="10" />
-      <circle cx="70" cy="70" r={r} fill="none" stroke="white" strokeWidth="10"
+      <circle cx="70" cy="70" r={r} fill="none" stroke="#17304A" strokeWidth="10" />
+      <circle cx="70" cy="70" r={r} fill="none" stroke="#00D6A0" strokeWidth="10"
         strokeDasharray={circ} strokeDashoffset={off} strokeLinecap="round"
         transform="rotate(-90 70 70)" style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)' }} />
       <text x="70" y="65" textAnchor="middle" fill="white" fontSize="26" fontWeight="800">{score}</text>
-      <text x="70" y="82" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="11">out of 100</text>
+      <text x="70" y="82" textAnchor="middle" fill="#A9B8CC" fontSize="11">out of 100</text>
     </svg>
   );
 }
 
 function Card({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
-    <div style={{ background: '#fff', borderRadius: 22, border: `1.5px solid ${T.border}`, boxShadow: '0 2px 16px rgba(29,158,117,0.06)', overflow: 'hidden', ...style }}>
+    <div style={{ background: T.card, borderRadius: 16, border: `1px solid ${T.border}`, boxShadow: 'none', overflow: 'hidden', ...style }}>
       {children}
     </div>
   );
@@ -75,7 +80,7 @@ function Card({ children, style }: { children: React.ReactNode; style?: React.CS
 
 function CardHeader({ label, title, right }: { label: string; title?: string; right?: React.ReactNode }) {
   return (
-    <div style={{ padding: '18px 24px', borderBottom: `1.5px solid ${T.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <div style={{ padding: '18px 24px', borderBottom: `1px solid ${T.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <div>
         <p style={{ fontFamily: T.fontBase, fontSize: 11, fontWeight: 800, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 3px' }}>{label}</p>
         {title && <h3 style={{ fontFamily: T.fontHead, fontSize: 17, fontWeight: 700, color: T.tealDark, margin: 0 }}>{title}</h3>}
@@ -89,7 +94,7 @@ function UsageCount({ label, emoji, used }: {
   label: string; emoji: string; used: number;
 }) {
   return (
-    <div style={{ background: T.tealLight, border: `1.5px solid #C0EDDE`, borderRadius: 14, padding: '14px 16px' }}>
+    <div style={{ background: T.tile, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <span style={{ fontFamily: T.fontBase, fontSize: 13, fontWeight: 600, color: T.textSub, display: 'flex', alignItems: 'center', gap: 7 }}>
           <span>{emoji}</span>{label}
@@ -155,11 +160,11 @@ export default function ProfilePage() {
   const s: React.CSSProperties = { fontFamily: T.fontBase };
 
   return (
-    <div style={{ minHeight: '100vh', background: T.bg, ...s }}>
+    <div className="pf" style={{ minHeight: '100vh', background: T.bg, ...s }}>
 
       {/* ── PAGE HEADER ── */}
-      <div style={{ background: '#fff', borderBottom: `1.5px solid ${T.border}`, padding: '20px 16px' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+      <div style={{ background: '#091321', borderBottom: `1px solid ${T.border}`, padding: '20px 24px' }}>
+        <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: T.tealLight, borderRadius: 50, padding: '4px 12px', marginBottom: 8 }}>
               <span style={{ color: T.amber, fontSize: 14 }}>◉</span>
@@ -169,15 +174,15 @@ export default function ProfilePage() {
             <p style={{ fontSize: 13, color: T.muted, fontWeight: 600, margin: 0 }}>Your account, free access, and activity in one place.</p>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Link href="/dashboard" style={{ border: `1.5px solid ${T.border}`, color: T.textSub, fontWeight: 700, fontSize: 14, padding: '10px 18px', borderRadius: 50, textDecoration: 'none', background: '#fff', transition: 'border-color 0.15s, color 0.15s', whiteSpace: 'nowrap' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = '#9FE1CB'; e.currentTarget.style.color = T.teal; }}
+            <Link href="/dashboard" style={{ border: `1px solid ${T.border}`, color: T.textSub, fontWeight: 700, fontSize: 14, padding: '10px 18px', borderRadius: 50, textDecoration: 'none', background: T.card, transition: 'border-color 0.15s, color 0.15s', whiteSpace: 'nowrap' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = '#2A6B63'; e.currentTarget.style.color = T.teal; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = T.border; e.currentTarget.style.color = T.textSub; }}
             >Dashboard</Link>
           </div>
         </div>
       </div>
 
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '20px 24px 32px', display: 'flex', flexDirection: 'column', gap: 18 }}>
 
         {/* ── LOADING ── */}
         {loading && (
@@ -194,8 +199,8 @@ export default function ProfilePage() {
               <h2 style={{ fontFamily: T.fontHead, fontSize: 22, fontWeight: 700, color: T.tealDark, margin: '0 0 8px' }}>Please sign in to view your profile</h2>
               <p style={{ fontSize: 14, color: T.muted, marginBottom: 28 }}>You need to be logged in to manage your account.</p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
-                <Link href="/login" style={{ background: T.teal, color: '#fff', fontWeight: 800, fontSize: 14, padding: '11px 24px', borderRadius: 14, textDecoration: 'none', boxShadow: '0 4px 14px rgba(29,158,117,0.2)' }}>Sign In</Link>
-                <Link href="/signup" style={{ border: `1.5px solid ${T.border}`, color: T.textSub, fontWeight: 700, fontSize: 14, padding: '11px 22px', borderRadius: 14, textDecoration: 'none' }}>Sign Up</Link>
+                <Link href="/login" style={{ background: T.teal, color: '#03150F', fontWeight: 800, fontSize: 14, padding: '11px 24px', borderRadius: 999, textDecoration: 'none' }}>Sign In</Link>
+                <Link href="/signup" style={{ border: `1px solid ${T.border}`, color: T.textSub, fontWeight: 700, fontSize: 14, padding: '11px 22px', borderRadius: 999, textDecoration: 'none' }}>Sign Up</Link>
               </div>
             </div>
           </Card>
@@ -205,7 +210,7 @@ export default function ProfilePage() {
         {!loading && email && (
           <>
             {error && (
-              <div style={{ background: '#FEF2F2', border: '1.5px solid #F7C1C1', color: '#B91C1C', fontSize: 13, fontWeight: 600, borderRadius: 14, padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ background: T.redBg, border: `1px solid ${T.redBorder}`, color: T.red, fontSize: 13, fontWeight: 600, borderRadius: 14, padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 8 }}>
                 ⚠️ {error}
               </div>
             )}
@@ -219,12 +224,12 @@ export default function ProfilePage() {
                 <CardHeader label="Account Info" />
                 <div style={{ padding: 24 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-                    <div style={{ width: 62, height: 62, borderRadius: 18, flexShrink: 0, background: `linear-gradient(135deg, ${T.tealDark}, ${T.teal})`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 24, fontWeight: 800, fontFamily: T.fontHead, boxShadow: '0 4px 16px rgba(29,158,117,0.25)' }}>
+                    <div style={{ width: 62, height: 62, borderRadius: '50%', flexShrink: 0, background: '#8B7CF6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 24, fontWeight: 800, fontFamily: T.fontHead }}>
                       {email.charAt(0).toUpperCase()}
                     </div>
                     <div style={{ minWidth: 0 }}>
                       <p style={{ fontFamily: T.fontHead, fontSize: 15, fontWeight: 700, color: T.tealDark, margin: '0 0 6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email}</p>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', fontSize: 11, fontWeight: 800, padding: '4px 12px', borderRadius: 50, background: T.tealLight, color: T.teal, border: `1.5px solid #9FE1CB` }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', fontSize: 11, fontWeight: 800, padding: '4px 12px', borderRadius: 50, background: T.tealLight, color: T.teal, border: `1px solid #1F7F68` }}>
                         Free Account
                       </span>
                     </div>
@@ -235,7 +240,7 @@ export default function ProfilePage() {
                       { label: 'Access', value: 'Free — Unlimited', sub: 'All tools are available at no cost.' },
                       { label: 'Last Active',  value: lastActive, sub: 'Based on your last sign-in.' },
                     ].map(({ label, value, sub }) => (
-                      <div key={label} style={{ background: T.tealLight, border: `1.5px solid #C0EDDE`, borderRadius: 14, padding: 16 }}>
+                      <div key={label} style={{ background: T.tile, border: `1px solid ${T.border}`, borderRadius: 12, padding: 16 }}>
                         <p style={{ fontSize: 10, fontWeight: 800, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 6px' }}>{label}</p>
                         <p style={{ fontFamily: T.fontHead, fontSize: 14, fontWeight: 700, color: T.tealDark, margin: '0 0 4px' }}>{value}</p>
                         <p style={{ fontSize: 11, color: T.muted, margin: 0 }}>{sub}</p>
@@ -246,15 +251,15 @@ export default function ProfilePage() {
               </Card>
 
               {/* Profile Score card */}
-              <div style={{ borderRadius: 22, overflow: 'hidden', position: 'relative', minHeight: 220, background: `linear-gradient(145deg, ${T.tealDeep} 0%, ${T.tealDark} 50%, ${T.teal} 100%)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                <div style={{ position: 'absolute', top: -30, right: -30, width: 130, height: 130, borderRadius: '50%', background: 'rgba(239,159,39,0.15)' }} />
-                <div style={{ position: 'absolute', bottom: -20, left: -20, width: 90, height: 90, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
+              <div style={{ borderRadius: 16, overflow: 'hidden', position: 'relative', minHeight: 220, border: `1px solid ${T.border}`, background: `linear-gradient(145deg, ${T.tealDeep} 0%, ${T.card} 75%)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                <div style={{ position: 'absolute', top: -30, right: -30, width: 130, height: 130, borderRadius: '50%', background: 'rgba(251,191,36,0.10)' }} />
+                <div style={{ position: 'absolute', bottom: -20, left: -20, width: 90, height: 90, borderRadius: '50%', background: 'rgba(0,214,160,0.08)' }} />
                 <div style={{ position: 'absolute', top: 16, left: 16 }}>
-                  <span style={{ background: T.amber, color: '#412402', fontSize: 10, fontWeight: 800, padding: '4px 12px', borderRadius: 50, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Profile Score</span>
+                  <span style={{ background: T.amber, color: '#3A2A00', fontSize: 10, fontWeight: 800, padding: '4px 12px', borderRadius: 50, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Profile Score</span>
                 </div>
                 <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '56px 20px 24px' }}>
                   <RadialProgress score={score} />
-                  <p style={{ color: '#9FE1CB', fontSize: 13, fontWeight: 600, marginTop: 12, lineHeight: 1.5 }}>
+                  <p style={{ color: '#7FE9CF', fontSize: 13, fontWeight: 600, marginTop: 12, lineHeight: 1.5 }}>
                     {score === 0  && 'Use tools to build your score'}
                     {score > 0  && score < 50  && 'Good start! Keep exploring 👍'}
                     {score >= 50 && score < 85 && 'Great progress! Keep going 🚀'}
@@ -297,10 +302,10 @@ export default function ProfilePage() {
                   <div>
                     {recent.map((item) => (
                       <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 20px', borderBottom: `1px solid ${T.border}`, transition: 'background 0.15s' }}
-                        onMouseEnter={e => (e.currentTarget.style.background = T.bg)}
+                        onMouseEnter={e => (e.currentTarget.style.background = T.tile)}
                         onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                       >
-                        <div style={{ width: 42, height: 42, borderRadius: 13, background: T.tealLight, border: `1.5px solid #9FE1CB`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
+                        <div style={{ width: 42, height: 42, borderRadius: 13, background: T.tealLight, border: `1px solid #1F7F68`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>
                           {item.type === 'sop' ? '📝' : item.type === 'cv' ? '📄' : '✉️'}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -308,7 +313,7 @@ export default function ProfilePage() {
                           <p style={{ fontSize: 11, color: T.muted, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.university ?? 'No university specified'}</p>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
-                          <span style={{ fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 50, background: T.tealLight, color: T.teal, border: `1.5px solid #9FE1CB` }}>
+                          <span style={{ fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 50, background: T.tealLight, color: T.teal, border: `1px solid #1F7F68` }}>
                             {item.type.toUpperCase()}
                           </span>
                           <span style={{ fontSize: 10, color: T.muted }}>
@@ -337,9 +342,9 @@ export default function ProfilePage() {
                     <Link key={href} href={href} style={{ textDecoration: 'none' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10, cursor: 'pointer' }}
                         onMouseEnter={e => { const ic = (e.currentTarget as HTMLDivElement).querySelector('.ql-icon') as HTMLDivElement; if (ic) { ic.style.borderColor = T.teal; ic.style.background = T.tealLight; ic.style.transform = 'translateY(-3px)'; } }}
-                        onMouseLeave={e => { const ic = (e.currentTarget as HTMLDivElement).querySelector('.ql-icon') as HTMLDivElement; if (ic) { ic.style.borderColor = '#9FE1CB'; ic.style.background = '#F5FDFB'; ic.style.transform = 'translateY(0)'; } }}
+                        onMouseLeave={e => { const ic = (e.currentTarget as HTMLDivElement).querySelector('.ql-icon') as HTMLDivElement; if (ic) { ic.style.borderColor = '#1F7F68'; ic.style.background = T.tile; ic.style.transform = 'translateY(0)'; } }}
                       >
-                        <div className="ql-icon" style={{ width: 56, height: 56, borderRadius: '50%', background: '#F5FDFB', border: `2px solid #9FE1CB`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, transition: 'all 0.18s' }}>{icon}</div>
+                        <div className="ql-icon" style={{ width: 56, height: 56, borderRadius: '50%', background: T.tile, border: `2px solid #1F7F68`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, transition: 'all 0.18s' }}>{icon}</div>
                         <p style={{ fontSize: 13, fontWeight: 700, color: T.tealDark, margin: 0 }}>{label}</p>
                       </div>
                     </Link>
@@ -354,6 +359,29 @@ export default function ProfilePage() {
       </div>
 
       <style>{`
+        /* globals.css forces dark text on every input; this scoped block makes the
+           form fields in this dark page readable (also used by the cards inside it). */
+        .pf { color-scheme: dark; }
+        .pf input, .pf textarea, .pf select {
+          color: #F4F8FC !important;
+          -webkit-text-fill-color: #F4F8FC !important;
+          caret-color: #00D6A0;
+        }
+        .pf input::placeholder, .pf textarea::placeholder {
+          color: #5E7391 !important;
+          -webkit-text-fill-color: #5E7391 !important;
+        }
+        .pf input:-webkit-autofill, .pf input:-webkit-autofill:hover, .pf input:-webkit-autofill:focus,
+        .pf textarea:-webkit-autofill, .pf select:-webkit-autofill {
+          -webkit-text-fill-color: #F4F8FC !important;
+          -webkit-box-shadow: 0 0 0 1000px #12233A inset !important;
+          box-shadow: 0 0 0 1000px #12233A inset !important;
+          caret-color: #00D6A0 !important;
+        }
+        .pf input:focus, .pf textarea:focus, .pf select:focus { border-color: #2A6B63 !important; outline: none; }
+        .pf select option { background: #0E1A2B; color: #F4F8FC; }
+        .pf a:focus-visible, .pf button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+        @media (max-width: 1023px) { .pf { padding-top: 56px; } }
         @media (min-width: 640px) {
           .profile-row1 { grid-template-columns: 2fr 1fr !important; }
           .profile-row2 { grid-template-columns: 1fr 1fr !important; }
