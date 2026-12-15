@@ -2,21 +2,30 @@ import FeedbackForm from '@/components/FeedbackForm';
 
 export default function FeedbackPage() {
   return (
-    <div style={{
+    <div className="fbp-page" style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #f0fdf8 0%, #e8f5f0 50%, #f0f9ff 100%)',
+      background: '#060D19',
+      color: '#F4F8FC',
       fontFamily: "'Nunito', sans-serif",
       padding: '48px 24px',
     }}>
+      {/* Page fonts (React hoists this into <head>) */}
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap"
+        precedence="default"
+      />
+      <style>{`@media (max-width: 1023px) { .fbp-page { padding-top: 104px !important; } }`}</style>
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 36 }}>
           <div style={{
             display: 'inline-block',
-            background: 'rgba(29, 158, 117, 0.1)',
-            color: '#1D9E75',
-            border: '1px solid rgba(29, 158, 117, 0.25)',
+            background: '#0F2D2A',
+            color: '#00D6A0',
+            border: '1px solid #1F7F68',
             borderRadius: 999,
             padding: '4px 16px',
             fontSize: 12,
@@ -30,14 +39,14 @@ export default function FeedbackPage() {
           <h1 style={{
             fontSize: 'clamp(24px, 4vw, 36px)',
             fontWeight: 900,
-            color: '#085041',
+            color: '#F4F8FC',
             margin: '0 0 12px',
             lineHeight: 1.2,
           }}>
             Help us improve UniQuest AI 🎓
           </h1>
           <p style={{
-            color: '#5a7ec4',
+            color: '#A9B8CC',
             fontSize: 15,
             maxWidth: 460,
             margin: '0 auto',
@@ -48,13 +57,12 @@ export default function FeedbackPage() {
           </p>
         </div>
 
-        {/* Form card — light themed */}
+        {/* Form card */}
         <div style={{
-          background: '#fff',
-          border: '1.5px solid #E1F5EE',
-          borderRadius: 24,
+          background: '#0E1A2B',
+          border: '1px solid #1D3350',
+          borderRadius: 16,
           padding: '40px',
-          boxShadow: '0 4px 32px rgba(29,158,117,0.08)',
         }}>
           <FeedbackForm lightMode />
         </div>
@@ -62,7 +70,7 @@ export default function FeedbackPage() {
         <p style={{
           textAlign: 'center',
           fontSize: 12,
-          color: '#B4B2A9',
+          color: '#7488A3',
           fontWeight: 600,
           marginTop: 20,
         }}>

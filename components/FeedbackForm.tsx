@@ -72,33 +72,39 @@ export default function FeedbackForm({ lightMode = false }: Props) {
     return () => unsub();
   }, []);
 
+  // lightMode is the page palette used on /feedback (now the dark dashboard theme);
+  // the default palette is the landing-page one and is unchanged.
   const c = lightMode ? {
-    label:       '#5F5E5A',
-    input_bg:    '#F5FDFB',
-    input_border:'#E1F5EE',
-    input_text:  '#085041',
-    input_focus_border: '#1D9E75',
-    input_focus_bg: 'rgba(29,158,117,0.04)',
-    placeholder: '#B4B2A9',
-    emoji_bg:    '#F5FDFB',
-    emoji_border:'#E1F5EE',
-    emoji_active_bg:    'rgba(29,158,117,0.1)',
-    emoji_active_border:'#1D9E75',
-    emoji_active_label: '#085041',
-    btn_gradient:'linear-gradient(135deg, #1D9E75, #085041)',
-    btn_shadow:  '0 4px 24px rgba(29,158,117,0.3)',
-    btn_shadow_hover: '0 8px 32px rgba(29,158,117,0.45)',
-    error_bg:    'rgba(239,68,68,0.06)',
-    error_border:'rgba(239,68,68,0.2)',
-    error_text:  '#dc2626',
-    privacy:     '#B4B2A9',
-    success_bg:  '#F5FDFB',
-    success_border:'#E1F5EE',
-    success_h:   '#085041',
-    success_p:   '#5a7ec4',
-    sec_btn_bg:  'rgba(29,158,117,0.08)',
-    sec_btn_color:'#1D9E75',
-    sec_btn_border:'rgba(29,158,117,0.25)',
+    label:       '#A9B8CC',
+    input_bg:    '#12233A',
+    input_border:'#1D3350',
+    input_text:  '#F4F8FC',
+    input_focus_border: '#2A6B63',
+    input_focus_bg: '#12233A',
+    placeholder: '#5E7391',
+    emoji_bg:    '#12233A',
+    emoji_border:'#1D3350',
+    emoji_active_bg:    '#0F2D2A',
+    emoji_active_border:'#00D6A0',
+    emoji_active_label: '#34E0B1',
+    btn_gradient:'#00D6A0',
+    btn_text:    '#03150F',
+    btn_radius:  999,
+    spin_track:  'rgba(3,21,15,0.25)',
+    spin_top:    '#03150F',
+    btn_shadow:  'none',
+    btn_shadow_hover: '0 0 0 3px rgba(0,214,160,0.25)',
+    error_bg:    'rgba(251,113,133,0.08)',
+    error_border:'rgba(251,113,133,0.3)',
+    error_text:  '#FB7185',
+    privacy:     '#7488A3',
+    success_bg:  '#12233A',
+    success_border:'#1D3350',
+    success_h:   '#F4F8FC',
+    success_p:   '#A9B8CC',
+    sec_btn_bg:  '#0F2D2A',
+    sec_btn_color:'#00D6A0',
+    sec_btn_border:'#1F7F68',
   } : {
     label:       '#94a3b8',
     input_bg:    'rgba(255,255,255,0.04)',
@@ -113,6 +119,10 @@ export default function FeedbackForm({ lightMode = false }: Props) {
     emoji_active_border:'#6366f1',
     emoji_active_label: '#818cf8',
     btn_gradient:'linear-gradient(135deg, #6366f1, #8b5cf6)',
+    btn_text:    '#fff',
+    btn_radius:  14,
+    spin_track:  'rgba(255,255,255,0.3)',
+    spin_top:    '#fff',
     btn_shadow:  '0 4px 24px rgba(99,102,241,0.3)',
     btn_shadow_hover: '0 8px 32px rgba(99,102,241,0.45)',
     error_bg:    'rgba(248,113,113,0.08)',
@@ -223,7 +233,7 @@ export default function FeedbackForm({ lightMode = false }: Props) {
           person who tried UniQuest AI.
         </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-          <Link href="/login" style={{ background: c.btn_gradient, color: "#fff", borderRadius: 12, padding: "11px 26px", fontWeight: 800, fontSize: 14, textDecoration: "none" }}>
+          <Link href="/login" style={{ background: c.btn_gradient, color: c.btn_text, borderRadius: 12, padding: "11px 26px", fontWeight: 800, fontSize: 14, textDecoration: "none" }}>
             Sign in
           </Link>
           <Link href="/signup" style={{ background: c.sec_btn_bg, color: c.sec_btn_color, border: `1.5px solid ${c.sec_btn_border}`, borderRadius: 12, padding: "11px 26px", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>
@@ -308,7 +318,7 @@ export default function FeedbackForm({ lightMode = false }: Props) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22, fontFamily: "'Nunito', sans-serif" }}>
+    <div className={lightMode ? "fb-dark" : undefined} style={{ display: "flex", flexDirection: "column", gap: 22, fontFamily: "'Nunito', sans-serif" }}>
 
       {hadPrevious && (
         <p style={{ margin: 0, fontSize: 13, color: c.success_p, background: c.success_bg, border: `1px solid ${c.success_border}`, borderRadius: 12, padding: "10px 14px" }}>
@@ -464,7 +474,7 @@ export default function FeedbackForm({ lightMode = false }: Props) {
         onClick={handleSubmit}
         disabled={loading}
         style={{
-          background: c.btn_gradient, color: "#fff", border: "none", borderRadius: 14,
+          background: c.btn_gradient, color: c.btn_text, border: "none", borderRadius: c.btn_radius,
           padding: "15px 32px", fontSize: 16, fontWeight: 800,
           cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
           fontFamily: "inherit", boxShadow: c.btn_shadow, transition: "all 0.2s",
@@ -474,7 +484,7 @@ export default function FeedbackForm({ lightMode = false }: Props) {
         onMouseLeave={(e) => { e.currentTarget.style.boxShadow = c.btn_shadow; }}
       >
         {loading
-          ? <span style={{ width: 20, height: 20, border: "2.5px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", borderRadius: "50%", display: "inline-block", animation: "spin 0.7s linear infinite" }} />
+          ? <span style={{ width: 20, height: 20, border: `2.5px solid ${c.spin_track}`, borderTopColor: c.spin_top, borderRadius: "50%", display: "inline-block", animation: "spin 0.7s linear infinite" }} />
           : hadPrevious ? "✨ Save my feedback" : "✨ Submit Feedback"}
       </button>
 
@@ -484,6 +494,24 @@ export default function FeedbackForm({ lightMode = false }: Props) {
       </p>
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      {lightMode && (
+        <style>{`
+          /* globals.css forces dark text on all inputs; this scoped block keeps the dark form readable. */
+          .fb-dark { color-scheme: dark; }
+          .fb-dark input, .fb-dark textarea, .fb-dark select {
+            color: #F4F8FC !important;
+            -webkit-text-fill-color: #F4F8FC !important;
+            caret-color: #00D6A0;
+          }
+          .fb-dark input::placeholder, .fb-dark textarea::placeholder {
+            color: #5E7391 !important;
+            -webkit-text-fill-color: #5E7391 !important;
+          }
+          .fb-dark input[type="checkbox"] { accent-color: #00D6A0; }
+          .fb-dark select option { background: #0E1A2B; color: #F4F8FC; }
+          .fb-dark button:focus-visible, .fb-dark a:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+        `}</style>
+      )}
     </div>
   );
 }
