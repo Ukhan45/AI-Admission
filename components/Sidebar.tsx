@@ -199,10 +199,10 @@ export default function Sidebar() {
           </p>
 
           <HelpLink
-            href="/profile"
+            href="/settings"
             label="Settings"
             icon={Settings}
-            active={pathname === '/profile'}
+            active={pathname === '/settings'}
           />
 
           {/* Take a Tour */}
