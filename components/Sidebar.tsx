@@ -10,7 +10,8 @@ import { useState, useEffect } from 'react';
 import {
   Home, User, FileText, History, BarChart,
   BookOpen, MessageCircle, FolderCheck, Landmark, Trophy,
-  LogOut, ChevronRight, Compass, Menu, X, Star, Users, Settings, Rocket, ArrowRight
+  LogOut, ChevronRight, Compass, Menu, X, Star, Users, Settings, Rocket, ArrowRight,
+  ScrollText, ShieldCheck
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -237,6 +238,20 @@ export default function Sidebar() {
             icon={Star}
             active={pathname === '/feedback'}
             badge="NEW"
+          />
+
+          {/* Legal pages, so signed-in users can always reach them */}
+          <HelpLink
+            href="/terms"
+            label="Terms & Conditions"
+            icon={ScrollText}
+            active={pathname === '/terms'}
+          />
+          <HelpLink
+            href="/privacy"
+            label="Privacy Policy"
+            icon={ShieldCheck}
+            active={pathname === '/privacy'}
           />
         </div>
       </nav>
