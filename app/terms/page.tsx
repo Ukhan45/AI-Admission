@@ -1,38 +1,45 @@
 import Link from 'next/link';
+import LegalHeaderAction from '@/components/LegalHeaderAction';
 
 export default function TermsAndConditions() {
   return (
-    <div className="min-h-screen bg-[#FFFBF5] text-[#2C2C2A]" style={{ fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+    <div className="legal-page min-h-screen bg-[#060D19] text-[#F4F8FC]" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
+      {/* Page fonts (React hoists this into <head>) */}
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap"
+        precedence="default"
+      />
+      <style>{`@media (max-width: 1023px) { .legal-page { padding-top: 56px; } }`}</style>
       {/* Navbar */}
-      <nav className="border-b border-[#E1F5EE] bg-white/90 backdrop-blur-lg">
+      <nav className="border-b border-[#1D3350] bg-[#091321]/90 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-xl bg-[#1D9E75] flex items-center justify-center font-bold text-base text-white">AI</div>
-            <span className="font-bold text-base text-[#2C2C2A]">UniQuest AI</span>
+            <div className="h-9 w-9 rounded-xl bg-[#00D6A0] flex items-center justify-center font-bold text-base text-[#03150F]">AI</div>
+            <span className="font-bold text-base text-[#F4F8FC]">UniQuest AI</span>
           </Link>
-          <Link href="/signup" className="rounded-xl bg-[#1D9E75] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F6E56] transition">
-            Get Started
-          </Link>
+          <LegalHeaderAction />
         </div>
       </nav>
 
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="mb-10">
-          <p className="text-sm text-[#1D9E75] uppercase tracking-widest">Legal</p>
-          <h1 className="mt-3 text-4xl font-bold text-[#085041]">Terms & Conditions</h1>
-          <p className="mt-3 text-[#5F5E5A] text-sm">Last updated: November 2026 · UniQuest AI is currently in beta</p>
+          <p className="text-sm text-[#00D6A0] uppercase tracking-widest">Legal</p>
+          <h1 className="mt-3 text-4xl font-bold text-[#F4F8FC]">Terms & Conditions</h1>
+          <p className="mt-3 text-[#A9B8CC] text-sm">Last updated: November 2026 · UniQuest AI is currently in beta</p>
         </div>
 
-        <div className="space-y-10 text-gray-700 text-sm leading-7">
+        <div className="space-y-10 text-[#A9B8CC] text-sm leading-7">
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">1. Acceptance of Terms</h2>
-            <p className="text-[#5F5E5A]">By accessing or using UniQuest AI (&quot;the Platform&quot;), operated by Ariesian Tech, you agree to be bound by these Terms and Conditions (&quot;Terms&quot;). If you do not agree to these Terms, please do not use the Platform. These Terms apply to all visitors, users, and others who access or use the Platform.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">1. Acceptance of Terms</h2>
+            <p className="text-[#A9B8CC]">By accessing or using UniQuest AI (&quot;the Platform&quot;), operated by Ariesian Tech, you agree to be bound by these Terms and Conditions (&quot;Terms&quot;). If you do not agree to these Terms, please do not use the Platform. These Terms apply to all visitors, users, and others who access or use the Platform.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">2. Description of Service</h2>
-            <p className="text-[#5F5E5A] mb-3">UniQuest AI is an AI-powered university admission assistance platform that provides the following services:</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">2. Description of Service</h2>
+            <p className="text-[#A9B8CC] mb-3">UniQuest AI is an AI-powered university admission assistance platform that provides the following services:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>AI-generated Statements of Purpose (SOPs) based on user-provided information</li>
               <li>Academic profile analysis and admission scoring</li>
@@ -44,8 +51,8 @@ export default function TermsAndConditions() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">3. User Accounts</h2>
-            <p className="text-[#5F5E5A] mb-3">To access certain features of the Platform, you must create an account. You agree to:</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">3. User Accounts</h2>
+            <p className="text-[#A9B8CC] mb-3">To access certain features of the Platform, you must create an account. You agree to:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>Provide accurate, current, and complete information during registration</li>
               <li>Maintain and promptly update your account information</li>
@@ -57,13 +64,13 @@ export default function TermsAndConditions() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">4. Free Access During Beta</h2>
-            <p className="text-[#5F5E5A]">During the beta, the student features are free to use and no subscription or payment method is required. We may introduce usage limits or paid plans in the future, and we will give clear notice before we do.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">4. Free Access During Beta</h2>
+            <p className="text-[#A9B8CC]">During the beta, the student features are free to use and no subscription or payment method is required. We may introduce usage limits or paid plans in the future, and we will give clear notice before we do.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">5. Acceptable Use</h2>
-            <p className="text-[#5F5E5A] mb-3">You agree not to use the Platform to:</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">5. Acceptable Use</h2>
+            <p className="text-[#A9B8CC] mb-3">You agree not to use the Platform to:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>Submit false or misleading information about your academic credentials</li>
               <li>Use AI-generated SOPs to misrepresent your abilities or qualifications to universities</li>
@@ -76,8 +83,8 @@ export default function TermsAndConditions() {
           </section>
 
           <section id="ai-disclaimer" className="scroll-mt-24">
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">6. AI-Generated Content Disclaimer</h2>
-            <p className="text-[#5F5E5A] mb-3">UniQuest AI provides AI-generated assistance for educational and informational purposes only. You acknowledge and agree that:</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">6. AI-Generated Content Disclaimer</h2>
+            <p className="text-[#A9B8CC] mb-3">UniQuest AI provides AI-generated assistance for educational and informational purposes only. You acknowledge and agree that:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>Recommendations, eligibility assessments, document checklists, university matches, scholarship suggestions and generated letters may contain errors or outdated information.</li>
               <li>They are not official admission, scholarship, immigration or legal advice.</li>
@@ -89,14 +96,14 @@ export default function TermsAndConditions() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">7. Intellectual Property</h2>
-            <p className="text-[#5F5E5A] mb-3">The Platform and its original content, features, and functionality are owned by Ariesian Tech and are protected by international copyright, trademark, and other intellectual property laws.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">7. Intellectual Property</h2>
+            <p className="text-[#A9B8CC] mb-3">The Platform and its original content, features, and functionality are owned by Ariesian Tech and are protected by international copyright, trademark, and other intellectual property laws.</p>
             <p>You retain ownership of the personal information you provide. By using the Platform, you grant us a non-exclusive, worldwide, royalty-free license to use your data solely to provide and improve our services.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">8. Limitation of Liability</h2>
-            <p className="text-[#5F5E5A] mb-3">To the fullest extent permitted by applicable law, Ariesian Tech shall not be liable for:</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">8. Limitation of Liability</h2>
+            <p className="text-[#A9B8CC] mb-3">To the fullest extent permitted by applicable law, Ariesian Tech shall not be liable for:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>Any indirect, incidental, special, consequential, or punitive damages</li>
               <li>Loss of profits, data, goodwill, or other intangible losses</li>
@@ -108,31 +115,31 @@ export default function TermsAndConditions() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">9. Disclaimer of Warranties</h2>
-            <p className="text-[#5F5E5A]">The Platform is provided on an &quot;as is&quot; and &quot;as available&quot; basis without warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement. We do not warrant that the Platform will be uninterrupted, secure, or error-free.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">9. Disclaimer of Warranties</h2>
+            <p className="text-[#A9B8CC]">The Platform is provided on an &quot;as is&quot; and &quot;as available&quot; basis without warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement. We do not warrant that the Platform will be uninterrupted, secure, or error-free.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">10. Termination</h2>
-            <p className="text-[#5F5E5A]">We reserve the right to suspend or terminate your access to the Platform at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users, third parties, or the Platform. Upon termination, your right to use the Platform ceases immediately.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">10. Termination</h2>
+            <p className="text-[#A9B8CC]">We reserve the right to suspend or terminate your access to the Platform at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users, third parties, or the Platform. Upon termination, your right to use the Platform ceases immediately.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">11. Governing Law</h2>
-            <p className="text-[#5F5E5A]">These Terms shall be governed and construed in accordance with the laws of Pakistan, without regard to its conflict of law provisions. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts located in Pakistan.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">11. Governing Law</h2>
+            <p className="text-[#A9B8CC]">These Terms shall be governed and construed in accordance with the laws of Pakistan, without regard to its conflict of law provisions. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts located in Pakistan.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">12. Changes to Terms</h2>
-            <p className="text-[#5F5E5A]">We reserve the right to modify these Terms at any time. We will provide notice of significant changes by updating the effective date at the top of this page. Your continued use of the Platform after changes are posted constitutes your acceptance of the revised Terms.</p>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">12. Changes to Terms</h2>
+            <p className="text-[#A9B8CC]">We reserve the right to modify these Terms at any time. We will provide notice of significant changes by updating the effective date at the top of this page. Your continued use of the Platform after changes are posted constitutes your acceptance of the revised Terms.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#085041] mb-3">13. Contact Us</h2>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">13. Contact Us</h2>
             <p>If you have questions about these Terms, please contact us:</p>
-            <div className="mt-3 rounded-2xl border border-[#DDEDE8] bg-white p-5">
-              <p className="font-semibold text-[#085041]">Ariesian Tech</p>
-              <p className="mt-1">Email: <a href="mailto:ariesiantech.officiall@gmail.com" className="text-[#1D9E75] hover:text-[#0F6E56]">ariesiantech.officiall@gmail.com</a></p>
+            <div className="mt-3 rounded-2xl border border-[#1D3350] bg-[#0E1A2B] p-5">
+              <p className="font-semibold text-[#F4F8FC]">Ariesian Tech</p>
+              <p className="mt-1">Email: <a href="mailto:ariesiantech.officiall@gmail.com" className="text-[#00D6A0] hover:text-[#34E0B1]">ariesiantech.officiall@gmail.com</a></p>
               <p className="mt-1">Platform: UniQuest AI</p>
             </div>
           </section>
@@ -141,13 +148,13 @@ export default function TermsAndConditions() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#E1F5EE] bg-white">
+      <footer className="border-t border-[#1D3350] bg-[#091321]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-10 text-center sm:px-6 md:flex-row md:text-left">
-          <p className="text-sm text-[#5F5E5A]">© 2026 Ariesian Tech. All rights reserved.</p>
-          <div className="flex flex-wrap justify-center gap-6 text-sm text-[#5F5E5A]">
-            <Link href="/privacy" className="hover:text-[#1D9E75] transition">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-[#1D9E75] transition">Terms & Conditions</Link>
-            <Link href="/contact" className="hover:text-[#1D9E75] transition">Contact</Link>
+          <p className="text-sm text-[#A9B8CC]">© 2026 Ariesian Tech. All rights reserved.</p>
+          <div className="flex flex-wrap justify-center gap-6 text-sm text-[#A9B8CC]">
+            <Link href="/privacy" className="hover:text-[#00D6A0] transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-[#00D6A0] transition">Terms & Conditions</Link>
+            <Link href="/contact" className="hover:text-[#00D6A0] transition">Contact</Link>
           </div>
         </div>
       </footer>
