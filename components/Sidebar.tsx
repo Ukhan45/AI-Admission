@@ -11,7 +11,7 @@ import {
   Home, User, FileText, History, BarChart,
   BookOpen, MessageCircle, FolderCheck, Landmark, Trophy,
   LogOut, ChevronRight, Compass, Menu, X, Star, Users, Settings, Rocket, ArrowRight,
-  ScrollText, ShieldCheck
+  ScrollText, ShieldCheck, Mail
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -252,6 +252,12 @@ export default function Sidebar() {
             label="Privacy Policy"
             icon={ShieldCheck}
             active={pathname === '/privacy'}
+          />
+          <HelpLink
+            href="/contact"
+            label="Contact Us"
+            icon={Mail}
+            active={pathname === '/contact'}
           />
         </div>
       </nav>
