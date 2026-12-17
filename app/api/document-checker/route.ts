@@ -1,6 +1,7 @@
 import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
+import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
 
 type DocumentUpload = {
   name: string;
@@ -19,20 +20,26 @@ async function verifyUser(token: string) {
   try {
     const decoded = await getAuth().verifyIdToken(token);
     const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
-    return userDoc.exists;
+    return userDoc.exists ? decoded.uid : null;
   } catch (error) {
     console.error('Auth error in document checker:', error);
-    return false;
+    return null;
   }
 }
 
 export async function POST(req: Request) {
+  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
+  return withCreditRefund((ctx) => handle(req, ctx));
+}
+
+async function handle(req: Request, ctx: CreditContext) {
   try {
     const authHeader = req.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) {
       return Response.json({ error: 'unauthorized' }, { status: 401 });
     }
-    if (!(await verifyUser(authHeader.substring(7)))) {
+    const uid = await verifyUser(authHeader.substring(7));
+    if (!uid) {
       return Response.json({ error: 'unauthorized' }, { status: 401 });
     }
 
@@ -130,6 +137,10 @@ Return ONLY a valid JSON array matching this exact schema:
     "action": "Exact step-by-step action the applicant must take"
   }
 ]`;
+
+    // Beta daily limit (per user, shared by all AI tools)
+    const limited = await takeCredit(ctx, uid);
+    if (limited) return limited;
 
     // gpt-oss is a reasoning model: reasoning tokens count toward max_tokens,
     // so the limit is higher and reasoning_effort is kept low.

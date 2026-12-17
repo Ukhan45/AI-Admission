@@ -168,7 +168,7 @@ export default function DocumentChecker() {
       const data = await res.json().catch(() => ({}));
 
       if (res.status === 401) throw new Error('Your session has expired. Please sign in again.');
-      if (res.status === 429 && attempt === 0) {
+      if (res.status === 429 && data?.code !== 'daily_limit' && attempt === 0) {
         await new Promise((r) => setTimeout(r, 4000));
         continue;
       }

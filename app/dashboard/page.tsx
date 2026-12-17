@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import {
   ArrowRight,
@@ -278,6 +278,8 @@ export default function Dashboard() {
   const [searchText, setSearchText] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  // Beta daily AI limit: how many requests were used today
+  const [usage, setUsage] = useState<{ used: number; limit: number; remaining: number } | null>(null);
 
   // Load the page fonts once (same stylesheet the Profile page uses)
   useEffect(() => {
@@ -350,16 +352,31 @@ export default function Dashboard() {
     }
   }, []);
 
+  const loadUsage = useCallback(async (user: User) => {
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/usage', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (typeof d.used === 'number' && typeof d.limit === 'number') {
+        setUsage({ used: d.used, limit: d.limit, remaining: Math.max(d.limit - d.used, 0) });
+      }
+    } catch (e) {
+      console.warn('Could not load daily usage:', e);
+    }
+  }, []);
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       if (user) {
         const authName = user.displayName || '';
         if (authName) setDisplayName(authName.trim().split(/\s+/)[0]);
         loadFirestoreData(user.uid, lastSignInIso(user), authName);
+        loadUsage(user);
       }
     });
     return () => unsub();
-  }, [loadFirestoreData]);
+  }, [loadFirestoreData, loadUsage]);
 
   /* ── Derived, real values ── */
   const { score, missing } = useMemo(() => readiness(profile, displayName), [profile, displayName]);
@@ -518,10 +535,17 @@ export default function Dashboard() {
           {/* ───────── Hero ───────── */}
           <section className="db-hero">
             <div className="db-hero-copy">
+              <span className="db-beta-tag" title="This app is in beta. Some things may change or break.">Beta Launch</span>
               <h1>
                 {greeting}{displayName ? <>, <span>{displayName}</span></> : null} <span className="db-wave" aria-hidden="true">👋</span>
               </h1>
               <p>Your journey to studying abroad starts here.</p>
+              {usage && (
+                <p className={`db-usage${usage.remaining <= Math.ceil(usage.limit * 0.15) ? ' low' : ''}`} title="Free beta limit. Resets every day at midnight (Pakistan time).">
+                  <Zap size={13} aria-hidden="true" />
+                  <span><strong>{usage.remaining}</strong> of {usage.limit} free AI requests left today</span>
+                </p>
+              )}
             </div>
             <HeroArt />
           </section>
@@ -735,6 +759,19 @@ export default function Dashboard() {
         .db-pop-empty { padding: 10px; font-size: 12px; color: var(--mute); }
         .db-pop-title { padding: 8px 10px 4px; font-size: 11px; font-weight: 800; color: var(--mute); }
         .db-topbar-actions { display: flex; align-items: center; gap: 10px; }
+        .db-beta-tag {
+          display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 12px; margin-bottom: 10px;
+          border-radius: 999px; border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.12);
+          color: var(--gold); font-size: 11px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase;
+        }
+        .db-beta-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+        .db .db-usage {
+          margin-top: 10px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+          border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 12px; color: var(--soft);
+        }
+        .db .db-usage strong { color: var(--ink); font-weight: 900; }
+        .db .db-usage.low { border-color: rgba(251,191,36,.45); }
+        .db .db-usage.low strong { color: var(--gold); }
         .db-bell-wrap { position: relative; }
         .db-bell-pop { left: auto; right: 0; width: 300px; }
         .db-icon-btn {

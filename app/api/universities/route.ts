@@ -1,6 +1,7 @@
 import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
+import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
 import { checkFinderInput, formatToolProblems, parseBudget } from '@/lib/toolInputs';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -13,10 +14,10 @@ async function verifyUser(token: string) {
   try {
     const decoded = await getAuth().verifyIdToken(token);
     const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
-    return userDoc.exists;
+    return userDoc.exists ? decoded.uid : null;
   } catch (error) {
     console.error('Auth error in university search:', error instanceof Error ? error.message : 'unknown error');
-    return false;
+    return null;
   }
 }
 
@@ -24,9 +25,15 @@ const INTAKES = ['Any', 'Fall (Sep)', 'Spring (Jan)', 'Winter (Jan/Feb)', 'Summe
 const RANKINGS = ['Any', 'Top 100', 'Top 200', 'Top 500'];
 
 export async function POST(req: Request) {
+  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
+  return withCreditRefund((ctx) => handle(req, ctx));
+}
+
+async function handle(req: Request, ctx: CreditContext) {
   try {
     const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ') || !(await verifyUser(authHeader.substring(7)))) {
+    const uid = authHeader?.startsWith('Bearer ') ? await verifyUser(authHeader.substring(7)) : null;
+    if (!uid) {
       return Response.json({ error: 'unauthorized' }, { status: 401 });
     }
 
@@ -122,6 +129,10 @@ Return ONLY a valid JSON array in this exact schema, with no markdown code block
     "website": "official-domain.edu"
   }
 ]`;
+
+    // Beta daily limit (per user, shared by all AI tools)
+    const limited = await takeCredit(ctx, uid);
+    if (limited) return limited;
 
     // gpt-oss is a reasoning model: reasoning tokens count toward max_tokens,
     // so the limit is higher and reasoning_effort is kept low.

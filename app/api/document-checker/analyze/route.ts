@@ -1,6 +1,7 @@
 import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
+import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
 import { normalizeExtraction } from '@/lib/documentAnalysis';
 
 // Reading scanned pages with a vision model can take a while.
@@ -48,10 +49,10 @@ async function verifyUser(token: string) {
   try {
     const decoded = await getAuth().verifyIdToken(token);
     const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
-    return userDoc.exists;
+    return userDoc.exists ? decoded.uid : null;
   } catch (error) {
     console.error('Auth error in document analyze:', error);
-    return false;
+    return null;
   }
 }
 
@@ -111,9 +112,15 @@ ${text ? text : '(no text layer)'}`;
 }
 
 export async function POST(req: Request) {
+  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
+  return withCreditRefund((ctx) => handle(req, ctx));
+}
+
+async function handle(req: Request, ctx: CreditContext) {
   try {
     const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ') || !(await verifyUser(authHeader.substring(7)))) {
+    const uid = authHeader?.startsWith('Bearer ') ? await verifyUser(authHeader.substring(7)) : null;
+    if (!uid) {
       return Response.json({ error: 'unauthorized' }, { status: 401 });
     }
 
@@ -145,6 +152,10 @@ export async function POST(req: Request) {
     if (!process.env.GROQ_API_KEY) {
       return Response.json({ error: 'Document analysis failed: GROQ_API_KEY is not set on the server.' }, { status: 500 });
     }
+
+    // Beta daily limit (per user, shared by all AI tools)
+    const limited = await takeCredit(ctx, uid);
+    if (limited) return limited;
 
     const baseRequest = {
       messages: [{ role: 'user', content }],

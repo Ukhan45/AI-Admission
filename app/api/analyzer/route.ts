@@ -2,6 +2,7 @@ import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
+import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
 import { checkAnalyzerInput, formatToolProblems, parseBudget } from '@/lib/toolInputs';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -39,6 +40,11 @@ async function trackUsage(userId: string) {
 }
 
 export async function POST(req: Request) {
+  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
+  return withCreditRefund((ctx) => handle(req, ctx));
+}
+
+async function handle(req: Request, ctx: CreditContext) {
   try {
     const authHeader = req.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) {
@@ -185,6 +191,10 @@ SCHEMA:
     }
   ]
 }`;
+
+    // Beta daily limit (per user, shared by all AI tools)
+    const limited = await takeCredit(ctx, user.userId);
+    if (limited) return limited;
 
     // gpt-oss is a reasoning model: reasoning tokens count toward max_tokens,
     // so the limit is higher and reasoning_effort is kept low.

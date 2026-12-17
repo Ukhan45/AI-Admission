@@ -137,6 +137,7 @@ export default function ScholarshipFinder() {
       });
       const data = await res.json();
       if (res.status === 401) { setError('Session expired. Please log in again.'); return; }
+      if (data?.code === 'daily_limit') { setError(data.error); return; }
       if (!res.ok) throw new Error('Search failed');
       setResults(data.scholarships || []);
       setSearched(true);
