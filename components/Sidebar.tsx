@@ -143,14 +143,20 @@ export default function Sidebar() {
 
       {/* Logo */}
       <div style={{ height: 68, padding: '12px 16px', borderBottom: '1px solid #20344B', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <img src="/logo.png" alt="UniQuest" style={{ height: '34px', width: '34px', objectFit: 'contain', borderRadius: 9 }} />
+        <span style={{
+          width: 54, height: 42, flexShrink: 0, display: 'grid', placeItems: 'center',
+          borderRadius: 12, border: '1px solid #1D3350',
+          background: 'linear-gradient(135deg, #12233A 0%, #0B1B2D 100%)',
+        }}>
+          <img src="/logo-mark.png" alt="UniQuest AI" style={{ width: 40, height: 'auto', maxHeight: 30, objectFit: 'contain' }} />
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ fontSize: 14, fontWeight: 900, color: '#F8FAFC', margin: 0, lineHeight: 1.2 }}>UniQuest AI</p>
           <p style={{ fontSize: 8, fontWeight: 700, color: '#718096', margin: 0, marginTop: 3 }}>by Ariesian Tech</p>
         </div>
         {!isDesktop && (
-          <button onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1.5px solid #E1F5EE', background: '#F5FDFB', cursor: 'pointer', flexShrink: 0 }} aria-label="Close sidebar">
-            <X size={16} color="#5F5E5A" />
+          <button onClick={() => setMobileOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1px solid #1D3350', background: '#12233A', cursor: 'pointer', flexShrink: 0 }} aria-label="Close sidebar">
+            <X size={16} color="#A9B8CC" />
           </button>
         )}
       </div>
@@ -300,7 +306,13 @@ export default function Sidebar() {
             <Menu size={18} color="#00D6A0" />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <img src="/logo.png" alt="UniQuest" style={{ height: 32, width: 'auto', objectFit: 'contain' }} />
+            <span style={{
+              width: 46, height: 36, display: 'grid', placeItems: 'center',
+              borderRadius: 10, border: '1px solid #1D3350',
+              background: 'linear-gradient(135deg, #12233A 0%, #0B1B2D 100%)',
+            }}>
+              <img src="/logo-mark.png" alt="UniQuest AI" style={{ width: 34, height: 'auto', maxHeight: 26, objectFit: 'contain' }} />
+            </span>
             <p style={{ fontSize: 15, fontWeight: 900, color: '#fff', margin: 0 }}>UniQuest AI</p>
           </div>
           <div style={{ width: 36 }} />
