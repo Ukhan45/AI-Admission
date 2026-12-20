@@ -1,8 +1,9 @@
 import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
+import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
-import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
 import { checkFinderInput, formatToolProblems, parseBudget } from '@/lib/toolInputs';
+import { runWithQuota, type QuotaHandle } from '@/lib/usageLimits';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -10,7 +11,8 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const MODEL = process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b';
 
 // Like the other AI tools, only signed-in users with an account may search.
-async function verifyUser(token: string) {
+// Returns the user's id, or null when the token or account is not valid.
+async function verifyUser(token: string): Promise<string | null> {
   try {
     const decoded = await getAuth().verifyIdToken(token);
     const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
@@ -24,12 +26,7 @@ async function verifyUser(token: string) {
 const INTAKES = ['Any', 'Fall (Sep)', 'Spring (Jan)', 'Winter (Jan/Feb)', 'Summer'];
 const RANKINGS = ['Any', 'Top 100', 'Top 200', 'Top 500'];
 
-export async function POST(req: Request) {
-  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
-  return withCreditRefund((ctx) => handle(req, ctx));
-}
-
-async function handle(req: Request, ctx: CreditContext) {
+async function handle(req: Request, quota: QuotaHandle): Promise<Response> {
   try {
     const authHeader = req.headers.get('authorization');
     const uid = authHeader?.startsWith('Bearer ') ? await verifyUser(authHeader.substring(7)) : null;
@@ -67,6 +64,10 @@ async function handle(req: Request, ctx: CreditContext) {
     const cleanGpa = gpa != null && String(gpa).trim() ? String(gpa).trim() : 'Not specified';
     const cleanIntake = intake && intake !== 'Any' ? intake : 'Next upcoming intake (Fall/Spring)';
     const cleanRanking = ranking && ranking !== 'Any' ? ranking : 'Any recognized accredited institution';
+
+    // Daily limit for this user (reserved now, handed back automatically if the request fails)
+    const limited = await quota.reserve(uid, 'universities');
+    if (limited) return limited;
 
     const systemPrompt = `You are a world-class international university admissions counselor with comprehensive, authoritative knowledge of global higher education institutions, accreditation, tuition structures, intake cycles, and admission selectivity standards.
 Your mission is to return REAL, currently accredited, highly accurate university recommendations matching the student's exact profile and EXACT study level.
@@ -130,10 +131,6 @@ Return ONLY a valid JSON array in this exact schema, with no markdown code block
   }
 ]`;
 
-    // Beta daily limit (per user, shared by all AI tools)
-    const limited = await takeCredit(ctx, uid);
-    if (limited) return limited;
-
     // gpt-oss is a reasoning model: reasoning tokens count toward max_tokens,
     // so the limit is higher and reasoning_effort is kept low.
     const response = await groq.chat.completions.create({
@@ -174,9 +171,36 @@ Return ONLY a valid JSON array in this exact schema, with no markdown code block
       website: (u.website || '').replace(/^https?:\/\//i, '').replace(/\/$/, ''),
     }));
 
+    // Count this search and keep the best matches for the Dashboard. This is done
+    // here on the server (not in the browser) so people cannot edit their own counters.
+    try {
+      const update: Record<string, unknown> = { university_searches_used: FieldValue.increment(1) };
+      const text = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+      const matches = universities
+        .map((u: any) => ({
+          name: text(u?.name, 120),
+          country: text(u?.country, 60),
+          city: text(u?.city, 60),
+          admissionChance: u.admissionChance,
+          website: text(u?.website, 120),
+        }))
+        .filter((u: { name: string }) => u.name)
+        .slice(0, 6);
+      if (matches.length) update.recent_university_matches = matches;
+      await adminDb.collection('users').doc(uid).update(update);
+    } catch (trackError) {
+      // Never fail the search just because the counter could not be updated.
+      console.error('Failed to track university search:', trackError instanceof Error ? trackError.message : 'unknown error');
+    }
+
     return Response.json({ universities });
   } catch (error) {
     console.error('Universities API error:', error);
     return Response.json({ error: 'Failed to fetch universities. Please try again.' }, { status: 500 });
   }
+}
+
+// Daily per-user limit: reserved before the AI call, handed back if the request fails
+export async function POST(req: Request) {
+  return runWithQuota(req, handle);
 }

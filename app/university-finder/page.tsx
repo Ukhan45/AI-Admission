@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { countUniversitySearch, saveRecentUniversityMatches } from '@/lib/accountStats';
 import { auth } from '@/lib/firebase';
 import { checkFinderInput, formatToolProblems } from '@/lib/toolInputs';
 import { useAcademicProfile, rememberProfile, fillEmpty } from '@/lib/userProfile';
@@ -149,8 +148,6 @@ export default function Universities() {
       if (!res.ok) { setError(data?.error || 'Something went wrong. Please try again.'); return; }
       setResults(data.universities || []);
       setSearched(true);
-      countUniversitySearch();
-      saveRecentUniversityMatches(data.universities || []);
 
       // Remember these details so the user never has to re-enter them
       rememberProfile({

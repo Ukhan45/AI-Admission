@@ -1,9 +1,9 @@
 import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
-import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
 import { FieldValue } from 'firebase-admin/firestore';
 import { checkField } from '@/lib/inputQuality';
+import { runWithQuota, type QuotaHandle } from '@/lib/usageLimits';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -64,12 +64,7 @@ function buildLink(rawLink: unknown, name: string, provider: string): string {
   }
 }
 
-export async function POST(req: Request) {
-  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
-  return withCreditRefund((ctx) => handle(req, ctx));
-}
-
-async function handle(req: Request, ctx: CreditContext) {
+async function handle(req: Request, quota: QuotaHandle): Promise<Response> {
   try {
     const authHeader = req.headers.get('authorization');
     const token = authHeader?.replace('Bearer ', '');
@@ -154,8 +149,8 @@ Return ONLY a valid JSON array matching this exact schema:
   }
 ]`;
 
-    // Beta daily limit (per user, shared by all AI tools)
-    const limited = await takeCredit(ctx, user.userId);
+    // Daily limit for this user (reserved now, handed back automatically if the request fails)
+    const limited = await quota.reserve(user.userId, 'scholarships');
     if (limited) return limited;
 
     // gpt-oss is a reasoning model: reasoning tokens count toward max_tokens,
@@ -188,6 +183,7 @@ Return ONLY a valid JSON array matching this exact schema:
       scholarships = Array.isArray(parsed) ? parsed : [];
     } catch (parseErr) {
       console.error('Failed to parse scholarships JSON:', parseErr instanceof Error ? parseErr.message : 'parse error', '(output length', raw.length, ')');
+      quota.refund = true; // the search produced nothing, so do not charge it
       return Response.json({ scholarships: [] });
     }
 
@@ -206,4 +202,9 @@ Return ONLY a valid JSON array matching this exact schema:
     console.error('Scholarship finder route error:', error);
     return Response.json({ error: 'Search failed. Please try again.' }, { status: 500 });
   }
+}
+
+// Daily per-user limit: reserved before the AI call, handed back if the request fails
+export async function POST(req: Request) {
+  return runWithQuota(req, handle);
 }

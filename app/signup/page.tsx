@@ -23,10 +23,14 @@ function EyeIcon({ show }: { show: boolean }) {
 
 type Step = 'form' | 'otp' | 'success';
 
+// Must match OTP_LENGTH in lib/otp.ts (the server)
+const OTP_LENGTH = 6;
+const emptyOtp = () => Array<string>(OTP_LENGTH).fill('');
+
 export default function Signup() {
   const [step, setStep] = useState<Step>('form');
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
-  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otp, setOtp] = useState<string[]>(emptyOtp);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,6 +45,8 @@ export default function Signup() {
   const checking = useRedirectIfAuthenticated(busyRef);
 
   const otpRefs = [
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
     useRef<HTMLInputElement>(null),
     useRef<HTMLInputElement>(null),
     useRef<HTMLInputElement>(null),
@@ -76,7 +82,7 @@ export default function Signup() {
     setOtp(newOtp);
     setError('');
     // Auto-focus next
-    if (value && index < 3) {
+    if (value && index < OTP_LENGTH - 1) {
       otpRefs[index + 1].current?.focus();
     }
   };
@@ -89,10 +95,11 @@ export default function Signup() {
   };
 
   const handleOtpPaste = (e: React.ClipboardEvent) => {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
-    if (pasted.length === 4) {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
+    if (pasted.length === OTP_LENGTH) {
+      e.preventDefault();
       setOtp(pasted.split(''));
-      otpRefs[3].current?.focus();
+      otpRefs[OTP_LENGTH - 1].current?.focus();
     }
   };
 
@@ -141,8 +148,8 @@ export default function Signup() {
   // Step 2: Verify OTP then create account
   const handleVerifyOtp = async () => {
     const code = otp.join('');
-    if (code.length < 4) {
-      setError('Please enter the 4-digit code.');
+    if (code.length < OTP_LENGTH) {
+      setError(`Please enter the ${OTP_LENGTH}-digit code.`);
       return;
     }
 
@@ -157,7 +164,11 @@ export default function Signup() {
         body: JSON.stringify({ email: form.email, otp: code }),
       });
       const verifyData = await verifyRes.json();
-      if (!verifyRes.ok) throw new Error(verifyData.error);
+      if (!verifyRes.ok) {
+        // Too many wrong guesses: that code is gone, so start the boxes fresh
+        if (verifyData.locked) setOtp(emptyOtp());
+        throw new Error(verifyData.error);
+      }
 
       // Pause the "already signed in" redirect while the account is being set up
       busyRef.current = true;
@@ -192,7 +203,7 @@ export default function Signup() {
   const handleResend = async () => {
     setResendLoading(true);
     setError('');
-    setOtp(['', '', '', '']);
+    setOtp(emptyOtp());
     try {
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
@@ -200,7 +211,13 @@ export default function Signup() {
         body: JSON.stringify({ email: form.email }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) {
+        // Follow the server's wait time when it is a short one
+        if (res.status === 429 && Number(data.retryAfter) > 0 && Number(data.retryAfter) <= 120) {
+          setCountdown(Math.ceil(Number(data.retryAfter)));
+        }
+        throw new Error(data.error);
+      }
       setCountdown(60);
       otpRefs[0].current?.focus();
     } catch (err: unknown) {
@@ -265,12 +282,12 @@ export default function Signup() {
             <div className="text-4xl mb-3">📬</div>
             <h1 className="text-2xl font-bold text-[#F4F8FC]">Enter OTP</h1>
             <p className="text-[#A9B8CC] text-sm mt-1">
-              We sent a 4-digit code to{' '}
+              We sent a {OTP_LENGTH}-digit code to{' '}
               <span className="font-semibold text-[#F4F8FC]">{form.email}</span>
             </p>
           </div>
 
-          <div className="flex justify-center gap-3 mb-6" onPaste={handleOtpPaste}>
+          <div className="flex justify-center gap-2 mb-6" onPaste={handleOtpPaste}>
             {otp.map((digit, i) => (
               <input
                 key={i}
@@ -281,7 +298,7 @@ export default function Signup() {
                 value={digit}
                 onChange={(e) => handleOtpChange(i, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                className="w-14 h-14 text-center text-2xl font-bold border-2 border-[#1D3350] rounded-xl focus:outline-none focus:border-[#00D6A0] focus:ring-2 focus:ring-[#00D6A0]/15 transition bg-[#12233A] text-[#F4F8FC]"
+                className="min-w-0 flex-1 max-w-12 h-12 text-center text-xl font-bold border-2 border-[#1D3350] rounded-xl focus:outline-none focus:border-[#00D6A0] focus:ring-2 focus:ring-[#00D6A0]/15 transition bg-[#12233A] text-[#F4F8FC]"
               />
             ))}
           </div>
@@ -314,7 +331,7 @@ export default function Signup() {
             )}
           </div>
 
-          <button onClick={() => { setStep('form'); setOtp(['', '', '', '']); setError(''); }}
+          <button onClick={() => { setStep('form'); setOtp(emptyOtp()); setError(''); }}
             className="mt-3 w-full text-center text-sm text-[#7488A3] hover:text-[#F4F8FC]">
             ← Change email
           </button>

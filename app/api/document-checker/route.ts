@@ -1,7 +1,7 @@
 import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
-import { takeCredit, withCreditRefund, type CreditContext } from '@/lib/usageLimit';
+import { runWithQuota, type QuotaHandle } from '@/lib/usageLimits';
 
 type DocumentUpload = {
   name: string;
@@ -15,8 +15,8 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 // Model can be changed from Vercel env vars (GROQ_MODEL) without touching code.
 const MODEL = process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b';
 
-// Only verifies the user is signed in and has a profile.
-async function verifyUser(token: string) {
+// Only verifies the user is signed in and has a profile. Returns the user's id, or null.
+async function verifyUser(token: string): Promise<string | null> {
   try {
     const decoded = await getAuth().verifyIdToken(token);
     const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
@@ -27,12 +27,7 @@ async function verifyUser(token: string) {
   }
 }
 
-export async function POST(req: Request) {
-  // Daily limit: the credit is taken right before the AI call and given back if the request fails.
-  return withCreditRefund((ctx) => handle(req, ctx));
-}
-
-async function handle(req: Request, ctx: CreditContext) {
+async function handle(req: Request, quota: QuotaHandle): Promise<Response> {
   try {
     const authHeader = req.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) {
@@ -138,8 +133,8 @@ Return ONLY a valid JSON array matching this exact schema:
   }
 ]`;
 
-    // Beta daily limit (per user, shared by all AI tools)
-    const limited = await takeCredit(ctx, uid);
+    // Daily limit for this user (reserved now, handed back automatically if the request fails)
+    const limited = await quota.reserve(uid, 'doc_review');
     if (limited) return limited;
 
     // gpt-oss is a reasoning model: reasoning tokens count toward max_tokens,
@@ -190,4 +185,9 @@ Return ONLY a valid JSON array matching this exact schema:
       { status: 500 }
     );
   }
+}
+
+// Daily per-user limit: reserved before the AI call, handed back if the request fails
+export async function POST(req: Request) {
+  return runWithQuota(req, handle);
 }

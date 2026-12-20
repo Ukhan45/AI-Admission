@@ -62,9 +62,9 @@ export default function PrivacyPolicy() {
                   </tr>
                   <tr>
                     <td className="border border-[#1D3350] px-3 py-2 align-top"><strong className="text-[#F4F8FC]">Login verification code</strong></td>
-                    <td className="border border-[#1D3350] px-3 py-2 align-top">Your email address and a 4-digit code.</td>
+                    <td className="border border-[#1D3350] px-3 py-2 align-top">Your email address and a 6-digit code (we keep only a one-way hash of the code, plus a count of wrong attempts). To prevent abuse we also keep short-lived request counters tied to a one-way hash of your email address or IP address.</td>
                     <td className="border border-[#1D3350] px-3 py-2 align-top">To confirm your email when you sign up.</td>
-                    <td className="border border-[#1D3350] px-3 py-2 align-top">The code expires after 5 minutes. It is deleted when it is used or when an expired code is checked. An unused code may remain until a new one replaces it.</td>
+                    <td className="border border-[#1D3350] px-3 py-2 align-top">The code expires after 5 minutes. It is deleted when it is used, after too many wrong attempts, or when an expired code is checked. An unused code may remain until a new one replaces it. Abuse-prevention counters are kept only for as long as needed to enforce the limits.</td>
                   </tr>
                   <tr>
                     <td className="border border-[#1D3350] px-3 py-2 align-top"><strong className="text-[#F4F8FC]">Saved academic profile</strong></td>

@@ -102,18 +102,13 @@ export default function Chatbot() {
 
       const data = await res.json();
 
-      if (!res.ok) {
-        // Beta daily limit reached: show the real message instead of a generic error
-        if (data?.code === 'daily_limit') {
-          setMessages([...updated, {
-            role: 'assistant',
-            content: data.error,
-            timestamp: new Date(),
-          }]);
-          return;
-        }
-        throw new Error('Failed');
+      // A limit message from the server (e.g. today's chat allowance is used up) is shown as is
+      if (res.status === 429 && typeof data?.error === 'string') {
+        setMessages([...updated, { role: 'assistant', content: data.error, timestamp: new Date() }]);
+        return;
       }
+
+      if (!res.ok) throw new Error('Failed');
 
       setMessages([...updated, {
         role: 'assistant',
