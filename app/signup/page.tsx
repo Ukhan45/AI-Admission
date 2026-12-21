@@ -413,6 +413,14 @@ export default function Signup() {
             ) : 'Continue'}
           </button>
 
+          {/* Opens in a new tab so the form the person is filling in is not lost */}
+          <p className="text-center text-xs leading-5 text-[#7488A3]">
+            By creating an account, you agree to our{' '}
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#00D6A0] hover:text-[#34E0B1] hover:underline">Terms &amp; Conditions</Link>
+            {' '}and{' '}
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#00D6A0] hover:text-[#34E0B1] hover:underline">Privacy Policy</Link>.
+          </p>
+
           <p className="text-center text-sm text-[#A9B8CC]">
             Already have an account?{' '}
             <Link href="/login" className="text-[#00D6A0] hover:text-[#34E0B1] hover:underline font-medium">Sign in</Link>

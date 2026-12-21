@@ -11,7 +11,7 @@ import {
   Home, User, FileText, History, BarChart,
   BookOpen, MessageCircle, FolderCheck, Landmark, Trophy,
   LogOut, ChevronRight, Compass, Menu, X, Star, Users, Settings, Rocket, ArrowRight,
-  ScrollText, ShieldCheck, Mail
+  Mail
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -66,14 +66,14 @@ function HelpLink({
       }}>
         <Icon size={14} color={active ? '#00D6A0' : (badge ? '#FBBF24' : '#718096')} />
       </div>
-      <span style={{ flex: 1 }}>{label}</span>
+      <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap' }}>{label}</span>
       {active
         ? <ChevronRight size={12} color="#1D9E75" />
         : badge && (
           <span style={{
-            fontSize: 10, fontWeight: 800, color: '#F5A623',
-            background: '#FFF3CC', border: '1px solid #FDE9A2',
-            borderRadius: 999, padding: '1px 7px', letterSpacing: '0.04em',
+            fontSize: 9.5, fontWeight: 800, color: '#FBBF24',
+            background: '#3A3016', border: '1px solid rgba(251,191,36,0.3)',
+            borderRadius: 999, padding: '1px 7px', letterSpacing: '0.04em', flexShrink: 0,
           }}>{badge}</span>
         )
       }
@@ -223,8 +223,11 @@ export default function Sidebar() {
             onMouseEnter={e => { e.currentTarget.style.background = '#101D2E'; e.currentTarget.style.color = '#F8FAFC'; }}
             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#A9B8CC'; }}
           >
-            <div style={{ width: 27, height: 27, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Compass size={13} color="#8299c2" />
+            <div style={{
+              width: 30, height: 30, borderRadius: 8, background: '#101D2E', border: '1px solid #20344B',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <Compass size={14} color="#718096" />
             </div>
             Take a Tour
           </button>
@@ -246,19 +249,6 @@ export default function Sidebar() {
             badge="NEW"
           />
 
-          {/* Legal pages, so signed-in users can always reach them */}
-          <HelpLink
-            href="/terms"
-            label="Terms & Conditions"
-            icon={ScrollText}
-            active={pathname === '/terms'}
-          />
-          <HelpLink
-            href="/privacy"
-            label="Privacy Policy"
-            icon={ShieldCheck}
-            active={pathname === '/privacy'}
-          />
           <HelpLink
             href="/contact"
             label="Contact Us"
@@ -284,9 +274,18 @@ export default function Sidebar() {
             <ArrowRight size={14} color="#03150F" />
           </span>
         </Link>
+        <nav aria-label="Legal" style={{ marginTop: 10, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, fontSize: 11 }}>
+          <Link href="/terms" onClick={() => setMobileOpen(false)} style={{
+            color: pathname === '/terms' ? '#00D6A0' : '#7488A3', fontWeight: pathname === '/terms' ? 800 : 600, textDecoration: 'none',
+          }}>Terms</Link>
+          <span aria-hidden="true" style={{ color: '#3B5470' }}>·</span>
+          <Link href="/privacy" onClick={() => setMobileOpen(false)} style={{
+            color: pathname === '/privacy' ? '#00D6A0' : '#7488A3', fontWeight: pathname === '/privacy' ? 800 : 600, textDecoration: 'none',
+          }}>Privacy</Link>
+        </nav>
         {isLoggedIn && (
           <button onClick={handleSignOut} aria-label="Sign out" style={{
-            marginTop: 8, width: '100%', height: 30, display: 'flex', alignItems: 'center',
+            marginTop: 4, width: '100%', height: 30, display: 'flex', alignItems: 'center',
             justifyContent: 'center', gap: 6, border: 0, background: 'transparent',
             color: '#7488A3', cursor: 'pointer', fontSize: 11, fontFamily: "'Nunito', sans-serif",
           }}>
