@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { verifySession } from '@/lib/session';
-import { getUsage } from '@/lib/usageLimit';
+import { getDailyUsage } from '@/lib/usageLimits';
 
-// Tells the signed-in user how many AI requests they have used today.
+// Tells the signed-in user how much of each daily limit they have used today.
 export async function GET(req: NextRequest) {
   let uid: string;
   try {
@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    return Response.json(await getUsage(uid), { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json(await getDailyUsage(uid), { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Usage API error:', error instanceof Error ? error.message : 'unknown error');
     return Response.json({ error: 'Could not load usage.' }, { status: 500 });

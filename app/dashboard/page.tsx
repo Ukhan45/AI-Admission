@@ -278,8 +278,8 @@ export default function Dashboard() {
   const [searchText, setSearchText] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
-  // Beta daily AI limit: how many requests were used today
-  const [usage, setUsage] = useState<{ used: number; limit: number; remaining: number } | null>(null);
+  // Daily limits: today's usage for each AI feature
+  const [usage, setUsage] = useState<{ label: string; used: number; limit: number }[] | null>(null);
 
   // Load the page fonts once (same stylesheet the Profile page uses)
   useEffect(() => {
@@ -358,9 +358,7 @@ export default function Dashboard() {
       const res = await fetch('/api/usage', { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) return;
       const d = await res.json();
-      if (typeof d.used === 'number' && typeof d.limit === 'number') {
-        setUsage({ used: d.used, limit: d.limit, remaining: Math.max(d.limit - d.used, 0) });
-      }
+      if (Array.isArray(d.features)) setUsage(d.features);
     } catch (e) {
       console.warn('Could not load daily usage:', e);
     }
@@ -540,12 +538,23 @@ export default function Dashboard() {
                 {greeting}{displayName ? <>, <span>{displayName}</span></> : null} <span className="db-wave" aria-hidden="true">👋</span>
               </h1>
               <p>Your journey to studying abroad starts here.</p>
-              {usage && (
-                <p className={`db-usage${usage.remaining <= Math.ceil(usage.limit * 0.15) ? ' low' : ''}`} title="Free beta limit. Resets every day at midnight (Pakistan time).">
-                  <Zap size={13} aria-hidden="true" />
-                  <span><strong>{usage.remaining}</strong> of {usage.limit} free AI requests left today</span>
-                </p>
-              )}
+              {usage && (() => {
+                // Name the feature closest to its limit, only once it is running low
+                const low = usage
+                  .filter((f) => f.limit - f.used <= Math.ceil(f.limit * 0.15))
+                  .sort((a, b) => (a.limit - a.used) / a.limit - (b.limit - b.used) / b.limit)[0];
+                return (
+                  <p className={`db-usage${low ? ' low' : ''}`} title="Daily limits reset at midnight (Pakistan time).">
+                    <Zap size={13} aria-hidden="true" />
+                    <span>
+                      {low
+                        ? <><strong>{Math.max(low.limit - low.used, 0)}</strong> of {low.limit} {low.label} left today. </>
+                        : <>Fair daily limits apply. </>}
+                      <Link href="/profile">See today’s usage</Link>
+                    </span>
+                  </p>
+                );
+              })()}
             </div>
             <HeroArt />
           </section>

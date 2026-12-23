@@ -27,7 +27,7 @@ export default function TermsAndConditions() {
         <div className="mb-10">
           <p className="text-sm text-[#00D6A0] uppercase tracking-widest">Legal</p>
           <h1 className="mt-3 text-4xl font-bold text-[#F4F8FC]">Terms & Conditions</h1>
-          <p className="mt-3 text-[#A9B8CC] text-sm">Last updated: November 2026 · UniQuest AI is currently in beta</p>
+          <p className="mt-3 text-[#A9B8CC] text-sm">Last updated: December 2026 · UniQuest AI is currently in beta</p>
         </div>
 
         <div className="space-y-10 text-[#A9B8CC] text-sm leading-7">
@@ -65,7 +65,7 @@ export default function TermsAndConditions() {
 
           <section>
             <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">4. Free Access During Beta</h2>
-            <p className="text-[#A9B8CC]">During the beta, the student features are free to use and no subscription or payment method is required. We may introduce usage limits or paid plans in the future, and we will give clear notice before we do.</p>
+            <p className="text-[#A9B8CC]">During the beta, the student features are free to use and no subscription or payment method is required. Fair daily limits apply to the AI features; you can see your usage and limits on your Profile page. We may change these limits during the beta. We may introduce paid plans in the future, and we will give clear notice before we do.</p>
           </section>
 
           <section>

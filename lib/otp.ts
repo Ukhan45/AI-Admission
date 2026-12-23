@@ -32,3 +32,45 @@ export function hashesMatch(a: unknown, b: string): boolean {
 export function otpDoc(email: string) {
   return adminDb.collection('otps').doc(sha256(`otp:${email}`));
 }
+
+export type OtpOutcome =
+  | { kind: 'ok' }
+  | { kind: 'missing' }
+  | { kind: 'expired' }
+  | { kind: 'locked' }
+  | { kind: 'wrong'; left: number };
+
+// The check, the attempt count and the deletion happen in ONE transaction, so
+// many parallel guesses cannot beat the attempt limit and a code works once.
+export async function consumeOtp(email: string, code: string): Promise<OtpOutcome> {
+  const ref = otpDoc(email);
+  return adminDb.runTransaction(async (tx): Promise<OtpOutcome> => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return { kind: 'missing' };
+
+    const data = snap.data()!;
+    if (typeof data.codeHash !== 'string' || Date.now() > Number(data.expiresAt)) {
+      tx.delete(ref);
+      return { kind: 'expired' };
+    }
+
+    const attempts = Number(data.attempts) || 0;
+    if (attempts >= OTP_MAX_ATTEMPTS) {
+      tx.delete(ref);
+      return { kind: 'locked' };
+    }
+
+    if (hashesMatch(data.codeHash, hashOtp(email, code))) {
+      tx.delete(ref); // single use
+      return { kind: 'ok' };
+    }
+
+    const next = attempts + 1;
+    if (next >= OTP_MAX_ATTEMPTS) {
+      tx.delete(ref);
+      return { kind: 'locked' };
+    }
+    tx.update(ref, { attempts: next });
+    return { kind: 'wrong', left: OTP_MAX_ATTEMPTS - next };
+  });
+}

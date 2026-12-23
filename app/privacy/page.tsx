@@ -27,7 +27,7 @@ export default function PrivacyPolicy() {
         <div className="mb-10">
           <p className="text-sm text-[#00D6A0] uppercase tracking-widest">Legal</p>
           <h1 className="mt-3 text-4xl font-bold text-[#F4F8FC]">Privacy Policy</h1>
-          <p className="mt-3 text-[#A9B8CC] text-sm">Last updated: November 2026 · UniQuest AI is currently in beta</p>
+          <p className="mt-3 text-[#A9B8CC] text-sm">Last updated: December 2026 · UniQuest AI is currently in beta</p>
         </div>
 
         <div className="space-y-10 text-[#A9B8CC] text-sm leading-7">
@@ -56,7 +56,7 @@ export default function PrivacyPolicy() {
                 <tbody>
                   <tr>
                     <td className="border border-[#1D3350] px-3 py-2 align-top"><strong className="text-[#F4F8FC]">Account details</strong></td>
-                    <td className="border border-[#1D3350] px-3 py-2 align-top">Your name, email address and role. Your password is handled by Firebase Authentication and is never visible to us.</td>
+                    <td className="border border-[#1D3350] px-3 py-2 align-top">Your name, email address and role. When you sign up, your password is sent over an encrypted connection to our server, which passes it to Firebase Authentication to create your account. We do not store or log it.</td>
                     <td className="border border-[#1D3350] px-3 py-2 align-top">To create and secure your account.</td>
                     <td className="border border-[#1D3350] px-3 py-2 align-top">Until you delete your account.</td>
                   </tr>

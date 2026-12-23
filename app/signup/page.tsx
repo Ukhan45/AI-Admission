@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import Link from 'next/link';
 import { useRedirectIfAuthenticated } from '@/lib/useRedirectIfAuthenticated';
 import AuthLoading from '@/components/AuthLoading';
@@ -157,44 +156,32 @@ export default function Signup() {
     setError('');
 
     try {
-      // Verify OTP
-      const verifyRes = await fetch('/api/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: form.email, otp: code }),
-      });
-      const verifyData = await verifyRes.json();
-      if (!verifyRes.ok) {
-        // Too many wrong guesses: that code is gone, so start the boxes fresh
-        if (verifyData.locked) setOtp(emptyOtp());
-        throw new Error(verifyData.error);
-      }
-
-      // Pause the "already signed in" redirect while the account is being set up
+      // Pause the "already signed in" redirect until the success screen is shown
       busyRef.current = true;
 
-      // Create Firebase Auth account
-      const { user } = await createUserWithEmailAndPassword(auth, form.email, form.password);
-      await updateProfile(user, { displayName: form.name });
-
-      // Create Firestore user document
-      await setDoc(doc(db, 'users', user.uid), {
-        uid: user.uid,
-        fullName: form.name,
-        email: form.email,
-        role: 'student',
-        createdAt: serverTimestamp(),
+      // The server checks the code and creates the account
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.name, email: form.email, password: form.password, otp: code }),
       });
+      const data = await res.json();
+      if (!res.ok) {
+        // Too many wrong guesses: that code is gone, so start the boxes fresh
+        if (data.locked) setOtp(emptyOtp());
+        throw new Error(data.error);
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, form.email.trim(), form.password);
+      } catch {
+        throw new Error('Your account was created, but we could not sign you in. Please use the Sign in page.');
+      }
 
       setStep('success');
     } catch (err: unknown) {
       busyRef.current = false;
-      const code = (err as { code?: string })?.code ?? '';
-      if (code === 'auth/email-already-in-use') {
-        setError('An account with this email already exists. Please sign in instead.');
-      } else {
-        setError(err instanceof Error ? err.message : 'Verification failed. Please try again.');
-      }
+      setError(err instanceof Error ? err.message : 'Verification failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -305,7 +292,13 @@ export default function Signup() {
 
           {error && (
             <div className="flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3 mb-4">
-              <span className="shrink-0">⚠️</span> {error}
+              <span className="shrink-0">⚠️</span>
+              <span>
+                {error}
+                {(error.includes('already exists') || error.includes('Sign in page')) && (
+                  <> <Link href="/login" className="text-[#00D6A0] underline font-medium">Sign in</Link></>
+                )}
+              </span>
             </div>
           )}
 

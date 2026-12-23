@@ -91,6 +91,20 @@ async function refundDaily(uid: string, feature: UsageFeature): Promise<void> {
   });
 }
 
+/** Today's used count and limit for every feature, for showing to the user. */
+export async function getDailyUsage(uid: string) {
+  const snap = await docRef(uid).get();
+  const counts = (snap.data()?.counts ?? {}) as Record<string, number>;
+  return {
+    features: (Object.keys(FEATURES) as UsageFeature[]).map((key) => ({
+      key,
+      label: FEATURES[key].label,
+      used: Number(counts[key]) || 0,
+      limit: dailyLimit(key),
+    })),
+  };
+}
+
 function limitResponse(feature: UsageFeature, used: number, limit: number): Response {
   const { label } = FEATURES[feature];
   return Response.json(

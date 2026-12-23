@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { type Stats } from '@/lib/stats';
@@ -11,7 +11,6 @@ import AcademicProfileCard from '@/components/AcademicProfileCard';
 import PrivacyDataCard from '@/components/PrivacyDataCard';
 
 
-type ProfileRecord = { sop_used: number; analyzer_used: number; chat_used: number };
 type Generation    = { id: string; type: string; university: string | null; created_at: string };
 
 const T = {
@@ -90,27 +89,30 @@ function CardHeader({ label, title, right }: { label: string; title?: string; ri
   );
 }
 
-function UsageCount({ label, emoji, used }: {
-  label: string; emoji: string; used: number;
+type FeatureUsage = { key: string; label: string; used: number; limit: number };
+
+const USAGE_EMOJI: Record<string, string> = {
+  chat: '💬', sop: '📝', analyzer: '📊', universities: '🎓', scholarships: '💰', doc_analyze: '📎', doc_review: '📄',
+};
+
+function UsageCount({ label, emoji, used, limit }: {
+  label: string; emoji: string; used: number; limit: number;
 }) {
   return (
-    <div style={{ background: T.tile, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <span style={{ fontFamily: T.fontBase, fontSize: 13, fontWeight: 600, color: T.textSub, display: 'flex', alignItems: 'center', gap: 7 }}>
-          <span>{emoji}</span>{label}
-        </span>
-        <span style={{ fontSize: 12, fontWeight: 800, fontFamily: T.fontBase, color: T.teal }}>
-          {used} used
-        </span>
-      </div>
-      <p style={{ fontSize: 11, color: T.muted, fontFamily: T.fontBase }}>Unlimited free usage</p>
+    <div style={{ background: T.tile, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+      <span style={{ fontFamily: T.fontBase, fontSize: 13, fontWeight: 600, color: T.textSub, display: 'flex', alignItems: 'center', gap: 7 }}>
+        <span>{emoji}</span>{label.charAt(0).toUpperCase() + label.slice(1)}
+      </span>
+      <span style={{ fontSize: 12, fontWeight: 800, fontFamily: T.fontBase, color: used >= limit ? T.amber : T.teal }}>
+        {used} used today of {limit}
+      </span>
     </div>
   );
 }
 
 export default function ProfilePage() {
   const [stats,   setStats]   = useState<Stats>({ sopsGenerated: 0, universitiesSearched: 0, profilesAnalyzed: 0, chatMessages: 0, lastActive: '' });
-  const [profile, setProfile] = useState<ProfileRecord | null>(null);
+  const [usage,   setUsage]   = useState<FeatureUsage[] | null | 'error'>(null);
   const [recent,  setRecent]  = useState<Generation[]>([]);
   const [email,   setEmail]   = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,18 +125,27 @@ export default function ProfilePage() {
     document.head.appendChild(link);
     // Numbers come from the signed-in account itself (not from the browser)
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) { setEmail(user.email ?? null); loadProfile(user.uid, lastSignInIso(user)); }
+      if (user) { setEmail(user.email ?? null); loadProfile(user.uid, lastSignInIso(user)); loadUsage(user); }
       else setLoading(false);
     });
     return () => unsub();
   }, []);
+
+  const loadUsage = async (user: User) => {
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch('/api/usage', { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.features)) throw new Error('usage');
+      setUsage(data.features);
+    } catch { setUsage('error'); }
+  };
 
   const loadProfile = async (userId: string, lastActive: string) => {
     try {
       const userDoc = await getDoc(doc(db, 'users', userId));
       if (userDoc.exists()) {
         const d = userDoc.data();
-        setProfile({ sop_used: d.sop_used ?? 0, analyzer_used: d.analyzer_used ?? 0, chat_used: d.chat_used ?? 0 });
         setStats(statsFromUserDoc(d, lastActive));
       }
       // No orderBy: it would need a Firestore composite index and fail without one.
@@ -237,7 +248,7 @@ export default function ProfilePage() {
                   {/* Info grid — 1 col on mobile, 2 col on sm+ */}
                   <div className="info-grid" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
                     {[
-                      { label: 'Access', value: 'Free — Unlimited', sub: 'All tools are available at no cost.' },
+                      { label: 'Access', value: 'Free during beta', sub: 'Fair daily limits apply.' },
                       { label: 'Last Active',  value: lastActive, sub: 'Based on your last sign-in.' },
                     ].map(({ label, value, sub }) => (
                       <div key={label} style={{ background: T.tile, border: `1px solid ${T.border}`, borderRadius: 12, padding: 16 }}>
@@ -281,11 +292,14 @@ export default function ProfilePage() {
 
               {/* Usage */}
               <Card>
-                <CardHeader label="Free access" title="Unlimited Usage" />
+                <CardHeader label="Free access" title="Today&apos;s Usage" />
                 <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <UsageCount label="SOP Generations"  emoji="📝" used={profile?.sop_used ?? 0} />
-                  <UsageCount label="Profile Analyses" emoji="📊" used={profile?.analyzer_used ?? 0} />
-                  <UsageCount label="AI Chat Messages" emoji="💬" used={profile?.chat_used ?? 0} />
+                  {Array.isArray(usage) ? usage.map((f) => (
+                    <UsageCount key={f.key} label={f.label} emoji={USAGE_EMOJI[f.key] ?? '✨'} used={f.used} limit={f.limit} />
+                  )) : (
+                    <p style={{ fontSize: 13, color: T.muted, margin: 0 }}>{usage === 'error' ? 'Could not load today’s usage. Please refresh.' : 'Loading usage…'}</p>
+                  )}
+                  <p style={{ fontSize: 11, color: T.muted, margin: 0 }}>Fair daily limits apply. They reset at midnight (Pakistan time).</p>
                 </div>
               </Card>
 
