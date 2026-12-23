@@ -291,7 +291,7 @@ export default function Signup() {
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3 mb-4">
+            <div role="alert" className="ux-shake flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3 mb-4">
               <span className="shrink-0">⚠️</span>
               <span>
                 {error}
@@ -384,8 +384,21 @@ export default function Signup() {
             </div>
           </div>
 
+          {form.password && (
+            <p aria-live="polite" className="text-xs font-semibold">
+              <span className={form.password.length >= 6 ? 'text-[#00D6A0]' : 'text-[#7488A3]'}>
+                {form.password.length >= 6 ? '✓' : '○'} At least 6 characters
+              </span>
+              {form.confirm && (
+                <span className={`ml-4 ${form.password === form.confirm ? 'text-[#00D6A0]' : 'text-[#FBBF24]'}`}>
+                  {form.password === form.confirm ? '✓ Passwords match' : '○ Passwords don’t match yet'}
+                </span>
+              )}
+            </p>
+          )}
+
           {error && (
-            <div className="flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3">
+            <div role="alert" className="ux-shake flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3">
               <span className="shrink-0">⚠️</span>
               <span>
                 {error}

@@ -162,7 +162,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3">
+            <div role="alert" className="ux-shake flex items-start gap-2 bg-[#2A1219] border border-[#5B2230] text-[#FB7185] text-sm rounded-2xl px-4 py-3">
               <span>⚠️</span> {error}
             </div>
           )}

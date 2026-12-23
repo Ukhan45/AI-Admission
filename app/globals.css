@@ -65,3 +65,32 @@ textarea::placeholder {
   -webkit-text-fill-color: #9ca3af !important;
   opacity: 1 !important;
 }
+
+/* ── Motion and interaction feedback ── */
+@keyframes ux-fade { from { opacity: 0; } }
+@keyframes ux-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ux-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes ux-fill { from { transform: scaleX(0); } }
+
+button:not(:disabled), [role="button"], summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Opacity only: a transform here would break fixed popups inside pages */
+  .ux-page { animation: ux-fade .25s ease-out backwards; }
+
+  /* Landing page: one staggered entrance for the headline block */
+  .ux-hero > * { animation: ux-rise .55s cubic-bezier(.2,.7,.2,1) backwards; }
+  .ux-hero > :nth-child(2) { animation-delay: .08s; }
+  .ux-hero > :nth-child(3) { animation-delay: .16s; }
+  .ux-hero > :nth-child(4) { animation-delay: .24s; }
+  .ux-hero > :nth-child(5) { animation-delay: .32s; }
+
+  /* Press feedback on every button */
+  button:not(:disabled):active, a[class*="rounded-full"]:active { scale: .97; }
+  button, a { transition-property: color, background-color, border-color, opacity, filter, scale, translate; transition-duration: .15s; }
+
+  .ux-shake { animation: ux-shake .4s ease; }
+  .ux-bar { transform-origin: left; animation: ux-fill .8s cubic-bezier(.2,.7,.2,1) backwards; }
+}

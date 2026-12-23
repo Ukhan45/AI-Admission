@@ -106,6 +106,9 @@ function UsageCount({ label, emoji, used, limit }: {
       <span style={{ fontSize: 12, fontWeight: 800, fontFamily: T.fontBase, color: used >= limit ? T.amber : T.teal }}>
         {used} used today of {limit}
       </span>
+      <div aria-hidden="true" style={{ width: '100%', height: 6, borderRadius: 99, background: T.border, overflow: 'hidden' }}>
+        <div className="ux-bar" style={{ width: `${Math.min((used / limit) * 100, 100)}%`, height: '100%', background: used >= limit ? T.amber : T.teal }} />
+      </div>
     </div>
   );
 }

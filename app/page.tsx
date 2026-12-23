@@ -195,7 +195,7 @@ export default function LandingPage() {
           <Skyline />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
-            <div className="text-center lg:text-left">
+            <div className="ux-hero text-center lg:text-left">
               <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-[#1F7F68] bg-[#0F2D2A] px-4 py-2 text-sm font-bold text-[#00D6A0]">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00D6A0] opacity-70" />
