@@ -126,7 +126,7 @@ export default function ReviewsPage() {
         .filter-btn { transition: all 0.15s; }
         .filter-btn:hover { background: rgba(0,214,160,0.12) !important; }
         .rv-page a:focus-visible, .rv-page button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
-        @media (max-width: 1023px) { .rv-page { padding-top: 104px !important; } }
+        @media (max-width: 1023px) { html[data-sidebar="on"] .rv-page { padding-top: 104px !important; } }
         @media (prefers-reduced-motion: reduce) { .review-card { transition: none; } .review-card:hover { transform: none; } }
       `}</style>
 

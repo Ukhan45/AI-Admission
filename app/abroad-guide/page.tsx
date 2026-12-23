@@ -688,7 +688,7 @@ export default function AbroadGuidePage() {
       <style>{`
         .ag-page * { scrollbar-width: thin; scrollbar-color: #2A4666 transparent; }
         .ag-page a:focus-visible, .ag-page button:focus-visible { outline: 2px solid #00D6A0; outline-offset: 2px; }
-        @media (max-width: 1023px) { .ag-page { padding-top: 56px !important; } }
+        @media (max-width: 1023px) { html[data-sidebar="on"] .ag-page { padding-top: 56px !important; } }
       `}</style>
 
       {/* ── Header ── */}

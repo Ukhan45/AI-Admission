@@ -16,7 +16,7 @@ export default function FeedbackPage() {
         href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap"
         precedence="default"
       />
-      <style>{`@media (max-width: 1023px) { .fbp-page { padding-top: 104px !important; } }`}</style>
+      <style>{`@media (max-width: 1023px) { html[data-sidebar="on"] .fbp-page { padding-top: 104px !important; } }`}</style>
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
 
         {/* Header */}

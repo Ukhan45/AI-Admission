@@ -30,6 +30,12 @@ const allNavItems = [
 
 const SIDEBAR_W = 224;
 
+// Pages that visitors can open without an account. While we are still finding out
+// whether someone is signed in, the menu stays hidden on these pages so a visitor
+// never sees it flash up. Everywhere else it is shown until we know better.
+const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/privacy', '/contact', '/reviews', '/abroad-guide'];
+const AUTH_HINT_KEY = 'uniquest_signed_in';
+
 // Reusable nav link component for Help section items
 function HelpLink({
   href, label, icon: Icon, active, badge,
@@ -87,6 +93,8 @@ export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDesktop, setIsDesktop]   = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authReady, setAuthReady]   = useState(false); // has Firebase told us yet?
+  const [signedInHint, setSignedInHint] = useState(false); // remembered from the last visit
 
   const groups = [
     { label: 'Workspace', items: ['/dashboard', '/profile'] },
@@ -102,11 +110,31 @@ export default function Sidebar() {
   }, []);
 
   useEffect(() => {
+    // Remembered from last time, so signed-in people do not see the menu pop in late
+    const hintTimer = setTimeout(() => {
+      try { setSignedInHint(localStorage.getItem(AUTH_HINT_KEY) === '1'); } catch {}
+    }, 0);
+
     const unsub = onAuthStateChanged(auth, (user) => {
       setIsLoggedIn(!!user);
+      setAuthReady(true);
+      try {
+        if (user) localStorage.setItem(AUTH_HINT_KEY, '1');
+        else localStorage.removeItem(AUTH_HINT_KEY);
+      } catch {}
     });
-    return () => unsub();
+    return () => { clearTimeout(hintTimer); unsub(); };
   }, []);
+
+  const isPublicRoute = PUBLIC_ROUTES.includes(pathname ?? '');
+  // The menu is for signed-in users only
+  const showSidebar = authReady ? isLoggedIn : (signedInHint || !isPublicRoute);
+
+  // Lets pages know whether the mobile top bar exists (see the padding rules on public pages)
+  useEffect(() => {
+    document.documentElement.dataset.sidebar = showSidebar ? 'on' : 'off';
+    return () => { delete document.documentElement.dataset.sidebar; };
+  }, [showSidebar]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
@@ -295,6 +323,9 @@ export default function Sidebar() {
       </div>
     </aside>
   );
+
+  // Visitors who are not signed in get the full page, with no menu
+  if (!showSidebar) return null;
 
   return (
     <>

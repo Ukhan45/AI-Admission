@@ -11,7 +11,7 @@ export default function ContactPage() {
         href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bricolage+Grotesque:wght@500;600;700&display=swap"
         precedence="default"
       />
-      <style>{`@media (max-width: 1023px) { .legal-page { padding-top: 56px; } }`}</style>
+      <style>{`@media (max-width: 1023px) { html[data-sidebar="on"] .legal-page { padding-top: 56px; } }`}</style>
       {/* Navbar */}
       <nav className="border-b border-[#1D3350] bg-[#091321]/90 backdrop-blur-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">

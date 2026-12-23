@@ -19,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-[#f5f6fa]">
+      <body className="bg-[#060D19]">
         <GoogleAnalytics gaId="G-LF0PZ2E4B4" />
 
         <div className="flex min-h-screen">
