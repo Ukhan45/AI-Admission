@@ -37,7 +37,7 @@ export default function PrivacyPolicy() {
             <p className="text-[#A9B8CC]">Welcome to UniQuest AI (“we”, “our” or “us”), a product developed and operated by Ariesian Tech. This Privacy Policy explains what information we collect, why we collect it, how long we keep it, who it is shared with, and the choices you have.</p>
             <div className="mt-3 rounded-2xl border border-[#FBBF24]/30 bg-[#2B2410] p-4 text-[#E6D9A8]">
               <p className="font-semibold">UniQuest AI is currently in beta.</p>
-              <p className="mt-1">Features and this policy may change while we test with students. While testing, please use sample documents, or hide sensitive details such as CNIC and passport numbers, home addresses and phone numbers, wherever you can.</p>
+              <p className="mt-1">Features and this policy may change while we test with students. Try the tools on your own application and tell us what would make them more useful.</p>
             </div>
           </section>
 
@@ -108,7 +108,7 @@ export default function PrivacyPolicy() {
               <li>Your PDF files are opened in your own browser. <strong className="text-[#F4F8FC]">UniQuest AI does not save your uploaded PDFs or their page images.</strong></li>
               <li>To check a document, we send the text and up to three page images from each PDF, through our server, to our AI provider (Groq). The AI reports what it can see, such as names and stamps, and the result is shown to you. The result is not saved in your account.</li>
               <li>Our server does not intentionally write your document contents to its logs. Technical logs may record that an error happened.</li>
-              <li>Documents can contain sensitive details, such as CNIC and passport numbers. During the beta, we recommend sample documents or hiding those details where you can.</li>
+              <li>Documents can contain sensitive details, such as CNIC and passport numbers. Their text and page images are sent to our AI provider to run the check, and we do not save your uploaded PDFs.</li>
               <li>The PDF reader is loaded from a content delivery network (jsDelivr), so that provider can see that your browser requested it.</li>
             </ul>
           </section>

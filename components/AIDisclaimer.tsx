@@ -16,7 +16,7 @@ const EXTRA: Record<Context, string | null> = {
   chat:
     'Please do not type passwords, passport or CNIC numbers, or payment details into the chat.',
   documents:
-    'Beta tip: use sample documents, or hide sensitive details (CNIC and passport numbers, addresses, phone numbers) where you can. We do not save your uploaded PDFs, but the text and page images are sent to our AI provider to run the check.',
+    'Check your real documents and see what to fix before you apply. We do not save your uploaded PDFs; the text and page images are sent to our AI provider to run the check.',
 };
 
 type Props = {

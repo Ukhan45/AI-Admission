@@ -280,9 +280,8 @@ export default function PrivacyDataCard() {
           UniQuest AI. Read how we handle data in our{' '}
           <Link href="/privacy" style={{ color: T.teal, fontWeight: 800 }}>Privacy Policy</Link>.
         </p>
-        <p style={{ fontSize: 12, color: '#FBBF24', margin: '8px 0 0', fontWeight: 700, lineHeight: 1.6 }}>
-          Beta tip: when testing, use sample documents or hide sensitive details such as CNIC and
-          passport numbers.
+        <p style={{ fontSize: 12, color: T.teal, margin: '8px 0 0', fontWeight: 700, lineHeight: 1.6 }}>
+          Your application deserves a second look. Check your documents and fix problems before your deadline.
         </p>
       </div>
 
