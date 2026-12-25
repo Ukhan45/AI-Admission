@@ -187,22 +187,32 @@ async function handle(req: Request, quota: QuotaHandle): Promise<Response> {
       placeholders: countPlaceholders(result),
     };
 
-    // Persist usage and record
-    await userDocRef.update({ sop_used: FieldValue.increment(1) });
+    // Save the record and count it. A database problem must never throw away a
+    // letter that was already written, so failures are reported, not fatal.
+    let saved = true;
+    try {
+      await adminDb.collection('generations').add({
+        user_id: userId,
+        type: built.ok ? String(data.letterType || 'sop') : 'sop',
+        title: built.title,
+        content: result,
+        university: String(data.university ?? '').slice(0, 120),
+        field: String(data.field ?? '').slice(0, 120),
+        degreeLevel: String(data.degreeLevel ?? "Master's").slice(0, 20),
+        whyUniversity: String(data.whyUniversity ?? '').slice(0, 1200),
+        createdAt: new Date(),
+      });
+    } catch (saveError) {
+      saved = false;
+      console.error('Could not save the letter:', saveError instanceof Error ? saveError.message : 'unknown error');
+    }
+    try {
+      await userDocRef.update({ sop_used: FieldValue.increment(1) });
+    } catch (countError) {
+      console.error('Could not update the letter counter:', countError instanceof Error ? countError.message : 'unknown error');
+    }
 
-    await adminDb.collection('generations').add({
-      user_id: userId,
-      type: built.ok ? String(data.letterType || 'sop') : 'sop',
-      title: built.title,
-      content: result,
-      university: String(data.university ?? '').slice(0, 120),
-      field: String(data.field ?? '').slice(0, 120),
-      degreeLevel: String(data.degreeLevel ?? "Master's").slice(0, 20),
-      whyUniversity: String(data.whyUniversity ?? '').slice(0, 1200),
-      createdAt: new Date(),
-    });
-
-    return Response.json({ result, title: built.title, letterType: data.letterType || 'sop', warnings });
+    return Response.json({ result, title: built.title, letterType: data.letterType || 'sop', warnings, saved });
   } catch (error) {
     // Log the error type only: letters contain personal details.
     console.error('Letter generation error:', error instanceof Error ? error.message : 'unknown error');

@@ -91,6 +91,7 @@ export default function SopGenerator() {
   const [successMessage, setSuccessMessage] = useState('');
   const [copied, setCopied] = useState(false);
   // Checks returned by the server: figures the AI added by itself, and [placeholders] left to fill in
+  const [notSaved, setNotSaved] = useState(false);
   const [warnings, setWarnings] = useState<{ unsupportedNumbers: string[]; placeholders: number } | null>(null);
   // Boxes whose text does not look real or relevant (highlighted in red)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -191,6 +192,7 @@ export default function SopGenerator() {
     setSuccessMessage('');
     setResult('');
     setWarnings(null);
+    setNotSaved(false);
 
     try {
       const user = auth.currentUser;
@@ -221,6 +223,7 @@ export default function SopGenerator() {
       } else {
         setResult(cleanLetterText(String(data.result ?? '')));
         setWarnings(data.warnings ?? null);
+        setNotSaved(data.saved === false);
         setGeneratedTitle(data.title || currentCfg.label);
         setSuccessMessage(`${currentCfg.label} generated successfully!`);
         incrementStat('sopsGenerated');
@@ -549,6 +552,12 @@ export default function SopGenerator() {
 
             <div className="p-4 sm:p-6">
               <DraftNotice dark />
+
+              {notSaved && (
+                <div role="alert" className="mb-3 rounded-xl border border-[#5B4A22] bg-[#2A2312] px-4 py-3 text-xs leading-relaxed text-[#FBBF24] font-semibold">
+                  ⚠️ Your letter is ready, but we could not save it to your history. Copy or download it now so you do not lose it.
+                </div>
+              )}
 
               {warnings && warnings.unsupportedNumbers.length > 0 && (
                 <div role="alert" className="mb-3 rounded-xl border border-[#5B2230] bg-[#2A1219] px-4 py-3 text-xs leading-relaxed text-[#FDA4AF] font-semibold">
