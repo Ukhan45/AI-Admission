@@ -174,7 +174,7 @@ export function buildLetterPrompt(
       );
     }
     title = `SOP - ${university} (${level} ${field})`;
-    targetWords = pickRange({ 2: [320, 430], 3: [430, 560], 4: [540, 660], 5: [620, 720] }, richness);
+    targetWords = pickRange({ 2: [380, 480], 3: [500, 620], 4: [620, 750], 5: [750, 850] }, richness);
 
     add('Candidate name', name);
     add('Degree level applied for', level);
@@ -202,12 +202,17 @@ export function buildLetterPrompt(
       '',
       '=== HOW TO WRITE IT ===',
       `Opening approach for this draft: ${angle}`,
-      'After the opening, cover the following only where the facts give real material. Merge or drop a part rather than padding it:',
-      '- What the completed degree and academic standing gave them (state the standing exactly as given).',
-      '- Their projects, achievements and experience, in their own terms, and what they learned. Skip this if none were provided.',
-      `- Why this program and university: use only the reason provided. If none was provided, write one sentence with a placeholder such as [add the specific courses, professors or labs at ${university} that attract you].`,
-      '- Their goals, using only what they stated.',
-      '- A short, specific close. No flattery of the university.',
+      'Tell the opening naturally: what happened, what the student did, what they learned and how it shaped their direction, but only the parts the facts contain. Keep technical detail light. It is a motivation story, not an incident report.',
+      'Then follow this order, with each share as a guide. Merge or drop a part rather than padding it:',
+      '- Academic background (about 15%): what the completed degree and academic standing gave them (state the standing exactly as given).',
+      '- Projects and experience (about 20%): their real responsibilities, contributions and lessons. Skip if none were provided.',
+      '- Academic or research interests (10 to 15%): connect each one to a stated experience or goal.',
+      `- Why this program and university (about 20%): use only the reason provided. Explain why each subject or feature they named matters to their interests, how it builds on what they already know, and how it serves their goal. If no reason was provided, write one sentence with a placeholder such as [add the specific courses, professors or labs at ${university} that attract you].`,
+      '- Goals (10 to 15%): short-term and long-term, as specific as the facts allow. If they are only general, add [name the specialisation you want to work in].',
+      '- Conclusion (about 5%): confident and specific. No flattery of the university.',
+      '',
+      'Each paragraph must add something new. Do not restate the same interests in several paragraphs.',
+      'Present the student at their real level. Do not turn occasional exposure into expertise, or add technical actions, tools or responsibilities they did not state.',
       '',
       groundRules(),
       '',

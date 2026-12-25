@@ -3,6 +3,7 @@ import Groq from 'groq-sdk';
 import { getAuth } from 'firebase-admin/auth';
 import { adminDb } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { reviewSop } from '@/lib/sopCheck';
 import { buildLetterPrompt } from '@/lib/letterPrompts';
 import { cleanLetterText, findUnsupportedNumbers, countPlaceholders } from '@/lib/cleanText';
 import { FIELD_LABELS, fieldsForType } from '@/lib/inputQuality';
@@ -185,6 +186,8 @@ async function handle(req: Request, quota: QuotaHandle): Promise<Response> {
     const warnings = {
       unsupportedNumbers: findUnsupportedNumbers(result, built.factsText),
       placeholders: countPlaceholders(result),
+      // Authenticity and quality check, for Statements of Purpose only
+      review: letterType === 'sop' ? await reviewSop(groq, MODEL, built.factsText, result) : null,
     };
 
     // Save the record and count it. A database problem must never throw away a

@@ -92,7 +92,7 @@ export default function SopGenerator() {
   const [copied, setCopied] = useState(false);
   // Checks returned by the server: figures the AI added by itself, and [placeholders] left to fill in
   const [notSaved, setNotSaved] = useState(false);
-  const [warnings, setWarnings] = useState<{ unsupportedNumbers: string[]; placeholders: number } | null>(null);
+  const [warnings, setWarnings] = useState<{ unsupportedNumbers: string[]; placeholders: number; review?: { claims: string[]; tips: string[] } | null } | null>(null);
   // Boxes whose text does not look real or relevant (highlighted in red)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -571,6 +571,20 @@ export default function SopGenerator() {
                 <div className="mb-3 rounded-xl border border-[#24516A] bg-[#0F2433] px-4 py-3 text-xs leading-relaxed text-[#7DD3FC] font-semibold">
                   ✏️ This draft has {warnings.placeholders} [bracketed] part{warnings.placeholders === 1 ? '' : 's'}
                   for details we do not know. Replace each one with your own real information.
+                </div>
+              )}
+
+              {!!warnings?.review?.claims.length && (
+                <div role="alert" className="mb-3 rounded-xl border border-[#5B4A22] bg-[#2A2312] px-4 py-3 text-xs leading-relaxed text-[#FBBF24] font-semibold">
+                  🔍 Check that these are true. We could not match them to your details:
+                  <ul className="list-disc pl-5 mt-1">{warnings.review.claims.map((c) => <li key={c}>{c}</li>)}</ul>
+                </div>
+              )}
+
+              {!!warnings?.review?.tips.length && (
+                <div className="mb-3 rounded-xl border border-[#24516A] bg-[#0F2433] px-4 py-3 text-xs leading-relaxed text-[#7DD3FC] font-semibold">
+                  💡 To make it stronger:
+                  <ul className="list-disc pl-5 mt-1">{warnings.review.tips.map((t) => <li key={t}>{t}</li>)}</ul>
                 </div>
               )}
 
