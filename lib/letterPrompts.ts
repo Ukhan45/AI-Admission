@@ -211,6 +211,8 @@ export function buildLetterPrompt(
       '- Goals (10 to 15%): short-term and long-term, as specific as the facts allow. If they are only general, add [name the specialisation you want to work in].',
       '- Conclusion (about 5%): confident and specific. No flattery of the university.',
       '',
+      'Keep technical cause and effect accurate. The lesson drawn from an incident must match that kind of incident: brute-force login attempts concern authentication (rate limits, lockout, strong passwords); SQL injection concerns input validation and query handling; command injection concerns input handling and command execution; image manipulation concerns digital forensics; suspicious network traffic concerns network security and intrusion detection. Never link a lesson to an unrelated vulnerability, and never change which incident or attack the student described.',
+      'In the university paragraph, do not just list modules. Where the facts allow, say how the student would combine what they already know with those subjects to investigate a question they care about.',
       'Each paragraph must add something new. Do not restate the same interests in several paragraphs.',
       'Present the student at their real level. Do not turn occasional exposure into expertise, or add technical actions, tools or responsibilities they did not state.',
       '',

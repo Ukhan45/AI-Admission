@@ -17,7 +17,7 @@ ${letter}
 
 Return ONLY JSON: {"claims":[],"tips":[]}
 "claims": up to 5 short quotes (under 15 words each) from the letter stating an experience, responsibility, skill, achievement, grade, course or university detail that the FACTS do not support or that overstates them. Ignore bracketed placeholders, opinions and reasonable rewording.
-"tips": up to 3 short, specific suggestions, only for real problems: no clear reason for wanting this degree, career goal vague or not matching the programme, repeated ideas, or generic sentences.
+"tips": up to 3 short, specific suggestions, only for real problems: no clear reason for wanting this degree, career goal vague or not matching the programme, repeated ideas, generic sentences, a university paragraph that only lists modules, or a technical mistake (for example a lesson about input validation drawn from a brute-force login attack, which is an authentication problem). Put technical mistakes first.
 Use empty lists when there is nothing to report.`;
 
   try {
