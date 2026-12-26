@@ -140,7 +140,12 @@ CRITICAL ASSESSMENT GUIDELINES:
      - 1 "Reach" (Ambitious: university has higher ranking or GPA/portfolio bar slightly above current student baseline, but achievable with exceptional SOP/LORs)
 3. SCORING METHODOLOGY:
    - Calculate an overall competitiveness score (0–100) factoring in academic GPA (${calculatedCgpa.toFixed(2)}), English proficiency (${rawIelts || 'Not tested'}), and financial feasibility ($${budget}/mo vs target country requirements).
-4. RETURN FORMAT:
+4. DEPTH AND HONESTY:
+   - Score three parts from 0 to 100 (academics, english, finance), each with one plain sentence of reasoning. The overall score must be consistent with them, weighted about 50/25/25.
+   - Every strength and weakness must refer to this student's actual grades, test score, budget, field or destination. No generic praise. Do not assume experience, projects or research that were not provided.
+   - Recommend universities that teach the student's field, in the preferred destination where possible, and name the relevant program. If unsure of a figure, say "Check official page" instead of guessing. Never call a university Safe if its requirement is unknown.
+   - Give 4 improvements, most important first, each a concrete step this student can start now (with a target score where relevant).
+5. RETURN FORMAT:
    - Return strictly valid JSON with no markdown wrapping, no commentary, and no trailing commas.`;
 
     const userPrompt = `Evaluate this applicant profile and return valid JSON matching the exact schema:
@@ -156,12 +161,16 @@ STUDENT PROFILE:
 SCHEMA:
 {
   "overall_score": <number 0-100>,
+  "score_breakdown": [
+    { "area": "Academics" | "English" | "Finance", "score": <number 0-100>, "reason": "<one sentence>" }
+  ],
   "verdict": "<Honest, precise 1-2 sentence admissions prognosis>",
   "strengths": ["<strength 1>", "<strength 2>", "<strength 3>"],
   "weaknesses": ["<weakness 1>", "<weakness 2>", "<weakness 3>"],
   "universities": [
     {
       "name": "University Name",
+      "program": "<relevant program name>",
       "country": "Country",
       "match": <number 0-100>,
       "requirement_cgpa": "e.g. 2.8 / 4.0",
@@ -232,6 +241,16 @@ SCHEMA:
         verdict: ['Safe', 'Target', 'Reach'].includes(u.verdict) ? u.verdict : 'Target',
       }));
     }
+
+    // A missing list in the AI reply must not crash the results screen
+    for (const key of ['strengths', 'weaknesses', 'universities', 'improvements', 'countries', 'score_breakdown']) {
+      if (!Array.isArray(parsed[key])) parsed[key] = [];
+    }
+    parsed.score_breakdown = parsed.score_breakdown.slice(0, 3).map((b: any) => ({
+      area: String(b?.area ?? ''),
+      score: Math.min(Math.max(Number(b?.score) || 0, 0), 100),
+      reason: String(b?.reason ?? ''),
+    }));
 
     // Count usage only after a successful analysis
     await trackUsage(user.userId);

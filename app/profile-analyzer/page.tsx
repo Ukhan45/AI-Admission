@@ -10,6 +10,7 @@ import { checkAnalyzerInput, formatToolProblems } from '@/lib/toolInputs';
 
 type University = {
   name: string;
+  program?: string;
   country: string;
   match: number;
   requirement_cgpa: string;
@@ -32,6 +33,7 @@ type Country = {
 };
 
 type AnalysisResult = {
+  score_breakdown?: { area: string; score: number; reason: string }[];
   overall_score: number;
   verdict: string;
   strengths: string[];
@@ -357,6 +359,22 @@ export default function ProfileAnalyzer() {
                     </div>
                   </div>
                 </div>
+
+                {!!result.score_breakdown?.length && (
+                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {result.score_breakdown.map((b) => (
+                      <div key={b.area} className="bg-[#12233A] border border-[#1D3350] rounded-xl p-4">
+                        <div className="flex justify-between text-sm font-bold text-[#F4F8FC]">
+                          <span>{b.area}</span><span className="tabular-nums">{b.score}/100</span>
+                        </div>
+                        <div aria-hidden="true" className="mt-2 h-1.5 rounded-full bg-[#1D3350] overflow-hidden">
+                          <div className="h-full bg-[#00D6A0]" style={{ width: `${b.score}%` }} />
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-[#A9B8CC]">{b.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -375,6 +393,7 @@ export default function ProfileAnalyzer() {
                         <div>
                           <p className="font-semibold text-[#F4F8FC] text-sm">{uni.name}</p>
                           <p className="text-xs text-[#7488A3]">{uni.country}</p>
+                          {uni.program && <p className="text-xs text-[#A9B8CC] mt-0.5">{uni.program}</p>}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-sm font-bold text-[#F4F8FC] tabular-nums">{uni.match}%</span>
