@@ -96,6 +96,7 @@ export default function ProfileAnalyzer() {
 
   const [form, setForm] = useState({
     cgpa: '', degree: '', ielts: '', budget: '', country: '', field: '', level: 'MS', matric: '', inter: '',
+    experience: '', research: '',
   });
   const [result, setResult]             = useState<AnalysisResult | null>(null);
   const [error, setError]               = useState('');
@@ -116,12 +117,13 @@ export default function ProfileAnalyzer() {
       ielts: profile.ielts, budget: profile.budget,
       country: /^any/i.test(profile.preferredCountry ?? '') ? '' : profile.preferredCountry,
       field: profile.fieldOfInterest,
+      experience: profile.workExperience,
     };
     setForm((f) => fillEmpty({ ...f, level: profile.targetLevel ? level : f.level }, incoming));
     if (Object.values(incoming).some(Boolean)) setFromProfile(true);
   }, [profile]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError('');
   };
@@ -164,6 +166,7 @@ export default function ProfileAnalyzer() {
         budget: form.budget,
         preferredCountry: /^any/i.test(form.country.trim()) ? '' : form.country,
         fieldOfInterest: form.field,
+        workExperience: form.experience,
       });
     } catch {
       setError('Something went wrong. Please try again.');
@@ -291,6 +294,20 @@ export default function ProfileAnalyzer() {
                   <input name="country" value={form.country} onChange={handleChange}
                     placeholder="e.g. Germany or Any" className={inputCls} />
                   <p className={hintCls}>Type "Any" for global results</p>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="pa-experience" className={labelCls}>Internship / Work Experience</label>
+                  <textarea id="pa-experience" name="experience" value={form.experience} onChange={handleChange} rows={3} maxLength={1000}
+                    placeholder="e.g. Software Developer for 2 years: built web applications and fixed security bugs" className={inputCls} />
+                  <p className={hintCls}>Optional. Role, duration and main tasks</p>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="pa-research" className={labelCls}>Research / Projects</label>
+                  <textarea id="pa-research" name="research" value={form.research} onChange={handleChange} rows={3} maxLength={1000}
+                    placeholder="e.g. Final year project, thesis or published paper" className={inputCls} />
+                  <p className={hintCls}>Optional. What you did and your part in it</p>
                 </div>
               </div>
 
