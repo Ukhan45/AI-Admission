@@ -33,6 +33,7 @@ type Country = {
 };
 
 type AnalysisResult = {
+  verified_programs?: { university: string; program: string; requirements: string; url: string; checked: string; ielts?: { ok: boolean; text: string } | null }[];
   score_breakdown?: { area: string; score: number; reason: string }[];
   overall_score: number;
   verdict: string;
@@ -96,7 +97,7 @@ export default function ProfileAnalyzer() {
 
   const [form, setForm] = useState({
     cgpa: '', degree: '', ielts: '', budget: '', country: '', field: '', level: 'MS', matric: '', inter: '',
-    experience: '', research: '',
+    experience: '', research: '', jobDuration: '', researchLevel: '',
   });
   const [result, setResult]             = useState<AnalysisResult | null>(null);
   const [error, setError]               = useState('');
@@ -296,6 +297,29 @@ export default function ProfileAnalyzer() {
                   <p className={hintCls}>Type "Any" for global results</p>
                 </div>
 
+                <div>
+                  <label htmlFor="pa-jobDuration" className={labelCls}>Work experience length</label>
+                  <select id="pa-jobDuration" name="jobDuration" value={form.jobDuration} onChange={handleChange} className={inputCls}>
+                      <option value="">Select (optional)</option>
+                      <option value="none">None</option>
+                      <option value="under6">Under 6 months</option>
+                      <option value="6to12">6 to 12 months</option>
+                      <option value="1to2">1 to 2 years</option>
+                      <option value="over2">More than 2 years</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="pa-researchLevel" className={labelCls}>Highest research level</label>
+                  <select id="pa-researchLevel" name="researchLevel" value={form.researchLevel} onChange={handleChange} className={inputCls}>
+                      <option value="">Select (optional)</option>
+                      <option value="none">None</option>
+                      <option value="project">Final year project</option>
+                      <option value="thesis">Research thesis</option>
+                      <option value="paper">Published paper</option>
+                  </select>
+                </div>
+
                 <div className="sm:col-span-2">
                   <label htmlFor="pa-experience" className={labelCls}>Internship / Work Experience</label>
                   <textarea id="pa-experience" name="experience" value={form.experience} onChange={handleChange} rows={3} maxLength={1000}
@@ -378,7 +402,7 @@ export default function ProfileAnalyzer() {
                 </div>
 
                 {!!result.score_breakdown?.length && (
-                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {result.score_breakdown.map((b) => (
                       <div key={b.area} className="bg-[#12233A] border border-[#1D3350] rounded-xl p-4">
                         <div className="flex justify-between text-sm font-bold text-[#F4F8FC]">
@@ -394,6 +418,27 @@ export default function ProfileAnalyzer() {
                 )}
               </div>
             </div>
+
+            {!!result.verified_programs?.length && (
+              <div className="rounded-2xl border border-[#00D6A0]/40 bg-[#12233A] p-5">
+                <h3 className="text-base font-bold text-[#F4F8FC]">Checked on official university pages</h3>
+                <div className="mt-3 space-y-4">
+                  {result.verified_programs.map((p) => (
+                    <div key={p.url}>
+                      <p className="text-sm font-bold text-[#F4F8FC]">{p.program}, {p.university}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#A9B8CC]">{p.requirements}</p>
+                      {p.ielts && (
+                        <p className={`mt-1 text-xs font-semibold ${p.ielts.ok ? 'text-[#00D6A0]' : 'text-[#FBBF24]'}`}>
+                          {p.ielts.ok ? '✓' : '!'} {p.ielts.text}
+                        </p>
+                      )}
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#00D6A0] underline">Official page</a>
+                      <span className="text-xs text-[#7488A3]"> · Last checked {p.checked}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Universities */}
             <div className="rounded-2xl bg-[#0E1A2B] border border-[#1D3350] overflow-hidden">
