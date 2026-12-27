@@ -39,6 +39,7 @@ export default function SopHistory() {
   const [generations, setGenerations] = useState<Generation[]>([]);
   const [selected, setSelected] = useState<Generation | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null); // asks "are you sure?" first
   const [deleting, setDeleting] = useState(false);
@@ -82,9 +83,17 @@ export default function SopHistory() {
       if (gens.length > 0) setSelected(gens[0]);
     } catch (e) {
       console.error('Error loading document history:', e);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
+  };
+
+  const retryLoad = () => {
+    if (!auth.currentUser) return;
+    setLoadError(false);
+    setLoading(true);
+    loadHistory(auth.currentUser.uid);
   };
 
   // Permanently deletes one saved document from the signed-in user's history
@@ -179,6 +188,22 @@ export default function SopHistory() {
           <div className="h-8 bg-[#12233A] rounded-xl w-48" />
           <div className="h-4 bg-[#12233A] rounded-xl w-64" />
           <div className="h-96 bg-[#12233A] rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  // A failed load must not look like an empty history
+  if (loadError) {
+    return (
+      <div className="hs-page min-h-screen bg-[#060D19] text-[#F4F8FC] flex items-center justify-center px-4" style={{ fontFamily: "'Nunito', system-ui, sans-serif" }}>
+        {pageStyle}
+        <div role="alert" className="max-w-md text-center bg-[#12233A] border border-[#1D3350] rounded-2xl p-6">
+          <h1 className="text-lg font-bold">We could not load your documents</h1>
+          <p className="mt-2 text-sm text-[#A9B8CC]">Check your internet connection and try again. A loading problem does not delete anything.</p>
+          <button type="button" onClick={retryLoad} className="mt-4 rounded-full bg-[#00D6A0] px-5 py-2 text-sm font-bold text-[#060D19]">
+            Try again
+          </button>
         </div>
       </div>
     );
