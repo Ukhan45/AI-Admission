@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LegalHeaderAction from '@/components/LegalHeaderAction';
+import ContactForm from '@/components/ContactForm';
 
 export default function ContactPage() {
   return (
@@ -54,6 +55,8 @@ export default function ContactPage() {
             <p className="text-sm text-[#A9B8CC]">Monday – Friday · 9 AM – 6 PM PKT</p>
           </div>
         </div>
+
+        <ContactForm />
 
         {/* Topics */}
         <div className="rounded-2xl border border-[#1D3350] bg-[#0E1A2B] p-6 sm:p-8 mb-10">
