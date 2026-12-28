@@ -11,7 +11,7 @@ import {
   Home, User, FileText, History, BarChart,
   BookOpen, MessageCircle, FolderCheck, Landmark, Trophy,
   LogOut, ChevronRight, Compass, Menu, X, Star, Users, Settings, Rocket, ArrowRight,
-  Mail
+  Mail, Info, Newspaper
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -275,6 +275,20 @@ export default function Sidebar() {
             icon={Star}
             active={pathname === '/feedback'}
             badge="NEW"
+          />
+
+          <HelpLink
+            href="/blog"
+            label="Blog"
+            icon={Newspaper}
+            active={(pathname ?? '').startsWith('/blog')}
+          />
+
+          <HelpLink
+            href="/about"
+            label="About Us"
+            icon={Info}
+            active={pathname === '/about'}
           />
 
           <HelpLink
