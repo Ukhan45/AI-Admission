@@ -8,11 +8,17 @@ export default function AboutPage() {
   return (
     <PublicShell label="About" title="About UniQuest AI">
       <p>UniQuest AI helps students, mainly from Pakistan, understand and prepare their applications to universities abroad.</p>
-      <h2>Why we built it</h2>
+      <h2>Why Ariesian Tech developed UniQuest AI</h2>
       <p>UniQuest AI started with our founder’s own study abroad application. Understanding the process was difficult: where to begin, which documents needed verification and from where, and which universities his profile was eligible for and which it was not.</p>
       <p>He also noticed that many other students were facing the same confusion. So he built this platform to make the journey easier.</p>
-      <h2>The problem we want to solve</h2>
-      <p>Information for international students is spread across university, government and scholarship websites. It is easy to miss a step, lose time on an unsuitable university or leave document verification too late.</p>
+      <h2>The challenges students face</h2>
+      <ul className="list-disc space-y-2 pl-5">
+        <li><strong>Not knowing where to start:</strong> the steps and their order are often unclear.</li>
+        <li><strong>Scattered information:</strong> requirements sit across university, government and scholarship websites.</li>
+        <li><strong>Choosing universities:</strong> it is hard to tell which programmes match your grades, tests and budget.</li>
+        <li><strong>Document verification:</strong> students may not know what to verify, where to do it or how early to begin.</li>
+        <li><strong>Writing applications:</strong> a statement of purpose or recommendation letter can be difficult to prepare.</li>
+      </ul>
       <h2>Our mission</h2>
       <p>To make studying abroad easier to understand, so that students can plan with confidence.</p>
       <ul className="list-disc space-y-2 pl-5">
@@ -20,7 +26,10 @@ export default function AboutPage() {
         <li>Help them find universities and scholarships that may suit their profile.</li>
         <li>Help them prepare stronger, honest application documents.</li>
       </ul>
-      <h2>How our tools help at each stage</h2>
+      <h2>Our long-term vision</h2>
+      <p>We want UniQuest AI to become a trusted starting point for students planning to study abroad, where they can understand the whole journey, from the first question to a ready application, whatever their background or city.</p>
+      <h2>How we make preparation easier</h2>
+      <p>You can keep your profile, research and drafts in one place instead of starting again at each step.</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>Learn the process:</strong> the <Link href="/abroad-guide">Study Abroad Guide</Link> and AI Assistant answer early questions.</li>
         <li><strong>Assess your profile:</strong> the Profile Analyzer highlights strengths and gaps.</li>
