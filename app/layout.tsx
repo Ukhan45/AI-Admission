@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'UniQuest AI',
   description: 'Study Abroad AI by Ariesian Tech',
   icons: {
-    icon: '/logo.png',
+    icon: '/logo-mark.png',
   },
 };
 
@@ -19,6 +19,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      {/* AdSense: loads only after NEXT_PUBLIC_ADSENSE_CLIENT is set */}
+      {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && (
+        <head>
+          <script async crossOrigin="anonymous" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`} />
+        </head>
+      )}
       <body className="bg-[#060D19]">
         <GoogleAnalytics gaId="G-LF0PZ2E4B4" />
 

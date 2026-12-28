@@ -108,7 +108,7 @@ function ReadinessRing({ value }: { value: number }) {
 export default function LandingPage() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function LandingPage() {
 
     // Signed-in people go straight to their dashboard
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) router.replace('/dashboard');
+      if (user) { setChecking(true); router.replace('/dashboard'); }
       else setChecking(false);
     });
     return () => unsubscribe();
@@ -382,7 +382,10 @@ export default function LandingPage() {
             <LogoTile size="sm" />
             <span className="text-lg font-extrabold text-[#F4F8FC]">UniQuest AI</span>
           </div>
-          <nav className="flex gap-6 text-sm font-semibold text-[#A9B8CC]" aria-label="Legal">
+          <nav className="flex flex-wrap justify-center gap-6 text-sm font-semibold text-[#A9B8CC]" aria-label="Legal">
+            <Link href="/about" className="transition-colors hover:text-[#00D6A0]">About</Link>
+            <Link href="/blog" className="transition-colors hover:text-[#00D6A0]">Blog</Link>
+            <Link href="/abroad-guide" className="transition-colors hover:text-[#00D6A0]">Study Guide</Link>
             <Link href="/privacy" className="transition-colors hover:text-[#00D6A0]">Privacy Policy</Link>
             <Link href="/terms" className="transition-colors hover:text-[#00D6A0]">Terms of Service</Link>
             <Link href="/contact" className="transition-colors hover:text-[#00D6A0]">Contact</Link>

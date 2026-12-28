@@ -142,6 +142,7 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">6. Cookies, browser storage and analytics</h2>
             <p>We use cookies and browser storage to keep you signed in and to remember settings, for example that you have finished the product tour. We also use Google Analytics to understand how the site is used. It uses cookies or similar identifiers and receives usage data such as the pages you view and your device and browser type. You can block these cookies in your browser settings or with a privacy extension, although blocking sign-in cookies may stop you from signing in.</p>
+            <p className="mt-3"><strong>Advertising.</strong> We may show ads through Google AdSense. When we do, third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this and other websites. You can turn off personalised ads in <a className="text-[#00D6A0]" href="https://adssettings.google.com">Google Ads Settings</a> or at <a className="text-[#00D6A0]" href="https://www.aboutads.info">aboutads.info</a>. See <a className="text-[#00D6A0]" href="https://policies.google.com/technologies/partner-sites">how Google uses data from partner sites</a>.</p>
           </section>
 
           <section>

@@ -33,7 +33,7 @@ const SIDEBAR_W = 224;
 // Pages that visitors can open without an account. While we are still finding out
 // whether someone is signed in, the menu stays hidden on these pages so a visitor
 // never sees it flash up. Everywhere else it is shown until we know better.
-const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/privacy', '/contact', '/reviews', '/abroad-guide'];
+const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/privacy', '/contact', '/reviews', '/abroad-guide', '/about', '/blog'];
 const AUTH_HINT_KEY = 'uniquest_signed_in';
 
 // Reusable nav link component for Help section items
@@ -126,7 +126,7 @@ export default function Sidebar() {
     return () => { clearTimeout(hintTimer); unsub(); };
   }, []);
 
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname ?? '');
+  const isPublicRoute = PUBLIC_ROUTES.includes(pathname ?? '') || (pathname ?? '').startsWith('/blog/');
   // The menu is for signed-in users only
   const showSidebar = authReady ? isLoggedIn : (signedInHint || !isPublicRoute);
 
