@@ -66,6 +66,7 @@ export default function TermsAndConditions() {
           <section>
             <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">4. Free Access During Beta</h2>
             <p className="text-[#A9B8CC]">During the beta, the student features are free to use and no subscription or payment method is required. Fair daily limits apply to the AI features; you can see your usage and limits on your Profile page. We may change these limits during the beta. We may introduce paid plans in the future, and we will give clear notice before we do.</p>
+            <p className="mt-3"><strong>If we introduce paid plans.</strong> We will announce prices, features, limits, billing and refund terms at least 30 days before they start. You will not be charged unless you choose a paid plan and agree to its price. Some features or limits of free access may change. You may stop using the Platform or delete your account instead.</p>
           </section>
 
           <section>
@@ -99,6 +100,7 @@ export default function TermsAndConditions() {
             <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">7. Intellectual Property</h2>
             <p className="text-[#A9B8CC] mb-3">The Platform and its original content, features, and functionality are owned by Ariesian Tech and are protected by international copyright, trademark, and other intellectual property laws.</p>
             <p>You retain ownership of the personal information you provide. By using the Platform, you grant us a non-exclusive, worldwide, royalty-free license to use your data solely to provide and improve our services.</p>
+            <p className="mt-3"><strong>AI-generated documents.</strong> As between you and Ariesian Tech, we do not claim ownership of the drafts generated for you, and you may edit and use them for your own applications, subject to these Terms and to the rules of the university or authority you apply to, including rules on AI use. Because AI can produce similar text for different users, we cannot promise that a draft is unique, original or protected by copyright. Do not sell drafts or present a recommendation letter as coming from a recommender who has not reviewed and approved it.</p>
           </section>
 
           <section>
@@ -122,20 +124,27 @@ export default function TermsAndConditions() {
           <section>
             <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">10. Termination</h2>
             <p className="text-[#A9B8CC]">We reserve the right to suspend or terminate your access to the Platform at our sole discretion, without notice, for conduct that we believe violates these Terms or is harmful to other users, third parties, or the Platform. Upon termination, your right to use the Platform ceases immediately.</p>
+            <p className="mt-3"><strong>Your data after termination.</strong> If you delete your account using the tools on the Platform, your login, account record, saved profile, document history and feedback are removed. If we suspend or terminate your account, that does not by itself delete your data. You can ask us by email for a copy or for deletion, and we will act on the request unless the law requires or permits us to keep some information, for example to deal with fraud or a dispute. Copies held by our service providers follow their retention settings, as explained in our <Link href="/privacy" className="text-[#00D6A0]">Privacy Policy</Link>.</p>
+          </section>
+
+          <section id="complaints" className="scroll-mt-24">
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">11. Complaints and Disputes</h2>
+            <p>Email <a href="mailto:ariesiantech.officiall@gmail.com" className="text-[#00D6A0]">ariesiantech.officiall@gmail.com</a> with the subject “Complaint”. Include your name, account email, what happened, any screenshots and the outcome you want. Do not send passwords or identity documents.</p>
+            <p className="mt-3">We aim to acknowledge complaints within 7 working days and to reply with a decision or an update within 30 days. If you disagree with the decision, reply asking for a review. We will try to resolve disputes in good faith first. This does not limit any right you have to go to a court or a competent authority.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">11. Governing Law</h2>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">12. Governing Law</h2>
             <p className="text-[#A9B8CC]">These Terms shall be governed and construed in accordance with the laws of Pakistan, without regard to its conflict of law provisions. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts located in Pakistan.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">12. Changes to Terms</h2>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">13. Changes to Terms</h2>
             <p className="text-[#A9B8CC]">We reserve the right to modify these Terms at any time. We will provide notice of significant changes by updating the effective date at the top of this page. Your continued use of the Platform after changes are posted constitutes your acceptance of the revised Terms.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">13. Contact Us</h2>
+            <h2 className="text-xl font-semibold text-[#F4F8FC] mb-3">14. Contact Us</h2>
             <p>If you have questions about these Terms, please contact us:</p>
             <div className="mt-3 rounded-2xl border border-[#1D3350] bg-[#0E1A2B] p-5">
               <p className="font-semibold text-[#F4F8FC]">Ariesian Tech</p>
