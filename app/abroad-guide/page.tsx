@@ -60,7 +60,7 @@ const COUNTRIES: { country: string; tuition: string; work: string; links: Source
   {
     country: 'UK',
     tuition: 'Set by each university. International fees are usually higher than for UK students. Check the course page.',
-    work: 'The Graduate visa is currently 2 years (3 for PhD). For applications from 1 January 2027 it is due to be 18 months for bachelor’s and master’s graduates. These rules are changing, so check GOV.UK.',
+    work: 'The Graduate visa is 18 months for applications made on or after 1 January 2027 (3 years for PhD graduates). Conditions apply and rules can change, so check GOV.UK.',
     links: [
       ['Student visa', 'https://www.gov.uk/student-visa'],
       ['Graduate visa', 'https://www.gov.uk/graduate-visa'],
